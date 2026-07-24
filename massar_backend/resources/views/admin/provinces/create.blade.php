@@ -1,0 +1,51 @@
+@extends('admin.layout')
+
+@section('title', 'Create Province - Massar Admin')
+@section('page-title', 'Create New Province')
+
+@section('content')
+    <div class="max-w-2xl">
+        <div class="bg-white rounded-lg shadow p-6">
+            <form action="{{ route('admin.provinces.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                
+                <div class="mb-4">
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">Name *</label>
+                    <input type="text" id="name" name="name" value="{{ old('name') }}" required
+                           class="w-full border rounded-lg px-3 py-2 @error('name') border-red-500 @enderror">
+                    @error('name')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="mb-4">
+                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <textarea id="description" name="description" rows="4"
+                              class="w-full border rounded-lg px-3 py-2 @error('description') border-red-500 @enderror">{{ old('description') }}</textarea>
+                    @error('description')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="mb-6">
+                    <label for="image" class="block text-sm font-medium text-gray-700 mb-2">Image</label>
+                    <input type="file" id="image" name="image" accept="image/*"
+                           class="w-full border rounded-lg px-3 py-2 @error('image') border-red-500 @enderror">
+                    @error('image')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
+                    <p class="text-sm text-gray-500 mt-1">Allowed: jpeg, png, jpg, gif (Max: 2MB)</p>
+                </div>
+
+                <div class="flex space-x-4">
+                    <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
+                        Create Province
+                    </button>
+                    <a href="{{ route('admin.provinces.index') }}" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+@endsection

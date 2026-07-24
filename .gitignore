@@ -1,0 +1,17 @@
+# Workspace-root excludes for the monorepo (massar_backend/ and massar/ each
+# also have their own .gitignore, which git applies automatically in
+# addition to this one — this file only needs to cover things at the
+# workspace root itself).
+
+# Local backups created during development (contain point-in-time copies of
+# .env with real local credentials — must never be committed).
+/backups/
+
+# Local IDE/tool config, not project source.
+/.claude/
+/.vscode/
+/.idea/
+
+# OS cruft.
+.DS_Store
+Thumbs.db

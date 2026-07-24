@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Symfony\Component\HttpFoundation\Response;
+
+class SanitizeInput
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        $input = $request->all();
+
+        $sanitized = $this->sanitize($input);
+
+        $request->merge($sanitized);
+
+        return $next($request);
+    }
+
+    protected function sanitize(array $input): array
+    {
+        $sanitized = [];
+
+        foreach ($input as $key => $value) {
+            if (is_array($value)) {
+                $sanitized[$key] = $this->sanitize($value);
+            } elseif (is_string($value)) {
+                $sanitized[$key] = $this->sanitizeString($value);
+            } else {
+                $sanitized[$key] = $value;
+            }
+        }
+
+        return $sanitized;
+    }
+
+    protected function sanitizeString(string $value): string
+    {
+        $value = trim($value);
+        
+        $value = strip_tags($value);
+        
+        $value = htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+        
+        $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $value);
+        
+        $value = preg_replace('/\s+/', ' ', $value);
+        
+        return $value;
+    }
+}
