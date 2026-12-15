@@ -12,6 +12,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Public pages Google Play requires for an app with sign-up.
+Route::get('/privacy', [\App\Http\Controllers\LegalController::class, 'privacy'])->name('legal.privacy');
+Route::get('/delete-account', [\App\Http\Controllers\LegalController::class, 'deleteAccount'])->name('legal.delete-account');
+
 // Authentication routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', function () {
@@ -60,6 +64,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::resource('provinces', ProvinceController::class);
     
     // Places
+    Route::patch('places/{place}/phone', [PlaceController::class, 'updatePhone'])->name('places.phone');
     Route::resource('places', PlaceController::class);
     
     // Offers

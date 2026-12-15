@@ -102,7 +102,8 @@ massar_workspace/
 
 | Table | Columns | Constraints / Notes |
 |---|---|---|
-| `users` | `id`, `name`, `email`, `email_verified_at`, `password`, `provider`, `provider_id`, `profile_image`, `role` (default `user`), `remember_token`, timestamps | `name` unique, `email` unique, `role` indexed |
+| `users` | `id`, `name`, `email` (nullable since 2026-10-31), `email_verified_at`, `phone` (string 20, nullable), `phone_verified_at`, `password`, `provider`, `provider_id`, `profile_image`, `role` (default `user`), `remember_token`, timestamps | `name` unique, `email` unique, `phone` unique, `role` indexed |
+| `phone_otps` | `id`, `phone`, `code_hash` (HMAC-SHA256 of `phone|code` with `APP_KEY`, 64 chars), `attempts`, `expires_at`, `consumed_at`, timestamps | index `phone, created_at`; one-time codes, 60 s lifetime (`config/otp.php`) |
 | `password_reset_tokens` | `email` (PK), `token`, `created_at` | Not yet used by any endpoint |
 | `sessions` | `id`, `user_id` (FK→users), `ip_address`, `user_agent`, `payload`, `last_activity` | `user_id`, `last_activity` indexed |
 | `personal_access_tokens` | Sanctum standard columns | `token` unique/hashed, `expires_at` indexed |
@@ -151,16 +152,21 @@ Base path: `/api`. All responses use the envelope described in §14. Authenticat
 ### Auth
 | Method | Path | Auth | Body | Notes |
 |---|---|---|---|---|
-| POST | `/auth/register` | none | name, email, password, password_confirmation | Returns user + token |
+| POST | `/auth/register` | none | email, password (`name` and `password_confirmation` optional since 2026-10-31; a unique name is derived from the email) | Email sign-up (for users outside Syria). Returns user + token |
 | POST | `/auth/login` | none | email, password | Returns user + token |
+| POST | `/auth/phone/register` | none | phone, password | Phone sign-up (added 2026-10-31). Creates an **unverified** account and sends a WhatsApp code. 201 → `{phone, expires_in}`; 422 if the number is already registered / not a valid Syrian mobile; 429 too many codes; 503 delivery failed |
+| POST | `/auth/phone/verify` | none | phone, code | Confirms the number. Code valid 5 min (`OTP_TTL_SECONDS`, default 300), 5 attempts, single use. → `{user, token, token_type}`; 422 "The code is incorrect." / "The code has expired. Request a new one."; 429 too many wrong attempts |
+| POST | `/auth/phone/resend` | none | phone | New code (invalidates the previous one); max 5 per hour per number |
+| POST | `/auth/phone/login` | none | phone, password | → `{user, token}`; 404 "No account found with this number"; 401 "Invalid credentials"; 403 "Please confirm your phone number first." with `data:{requires_verification:true, phone}` (unconfirmed number) |
 | POST | `/auth/guest` | none | device_id | ⚠ **Currently broken** — queries a `device_id` column that does not exist anywhere in the `users` schema; every call throws a database error. See [API_AUDIT.md](API_AUDIT.md) §4 for full detail and an open product question about whether this endpoint is even needed under the confirmed Guest Mode rule. Do not build Flutter integration against this until it's resolved. |
 | GET | `/auth/google` | none | — | Redirects to Google OAuth |
 | GET | `/auth/google/callback` | none | — | Creates/updates user, returns token |
 | GET | `/auth/facebook` | none | — | Redirects to Facebook OAuth |
 | GET | `/auth/facebook/callback` | none | — | Creates/updates user, returns token |
 | GET | `/auth/profile` | sanctum | — | Current user |
-| PUT | `/auth/profile` | sanctum | name, email | Update profile |
-| POST | `/auth/change-password` | sanctum | current_password, password, password_confirmation | |
+| PUT | `/auth/profile` | sanctum | name, email, image (all optional) | Update profile. `image` (jpeg/png/jpg/gif/webp, max 2 MB) is a multipart upload; PHP only reads multipart on POST, so the app sends `POST /auth/profile` with `_method=PUT` (same route). Stored on the public disk under `profiles/`; the previous uploaded photo is deleted; a Google/Facebook avatar URL is never treated as a file. `profile_image` in responses is a relative `/storage/profiles/...` path (or the full URL for social avatars). A taken name → 422 `data: {name: ["The name has already been taken."]}`; a bad/oversized image → 422 `data: {image: [...]}` |
+| POST | `/auth/change-password` | sanctum | old_password, new_password (min 6), new_password_confirmation | 400 "Current password is incorrect"; 422 with field errors; 429 beyond 5/min. (Earlier versions of this table listed `current_password`/`password` — wrong; corrected 2026-10-31 against the controller.) |
+| POST | `/auth/delete-account` | sanctum | password (not needed for guest/social accounts) | Deletes the account and everything that is theirs (tokens, photo file, pending codes, favourites, ratings; place averages recalculated). 400 "Current password is incorrect"; 422 without a password; 403 for admins; 429 beyond 5/min. Added 2026-11-20 for Google Play |
 | POST | `/auth/logout` | sanctum | — | Revokes current token |
 
 ### Provinces
@@ -168,15 +174,15 @@ Base path: `/api`. All responses use the envelope described in §14. Authenticat
 |---|---|---|---|
 | GET | `/provinces` | none | List all (⚠ currently unpaginated) |
 | GET | `/provinces/{id}` | **auth:sanctum in practice** (⚠ bug) | Intended to be public, and a "public" declaration for it exists in `routes/api.php` — but a duplicate `auth:sanctum`-protected declaration (via `Route::apiResource`) is registered earlier in the file and wins the route match every time due to how Laravel resolves routes with different parameter names for the same URL shape. Verified live: unauthenticated requests get 401. See [API_AUDIT.md](API_AUDIT.md) §0.1 and §3 for full detail. Response shape is also non-standard: `{province, places, offers}` rather than a flat resource. |
-| POST | `/provinces` | sanctum | Create (multipart, `image` required) |
-| PUT | `/provinces/{id}` | sanctum | Update |
-| DELETE | `/provinces/{id}` | sanctum | Delete |
+| POST | `/provinces` | sanctum + **admin** | Create (multipart, `image` required). Non-admins get 403 (fixed 2026-11-20: any signed-in user could) |
+| PUT | `/provinces/{id}` | sanctum + **admin** | Update |
+| DELETE | `/provinces/{id}` | sanctum + **admin** | Delete |
 
 ### Places
 | Method | Path | Auth | Notes |
 |---|---|---|---|
 | GET | `/places` | none | Filters: `province_id`, `type`, `min_rating`; paginated (15/page). Price fields masked for unauthenticated requests — see §10 Guest Mode & Price Visibility Rules |
-| GET | `/places/{id}` | **none (optional)** | Detail + province, ratings+users, offers. ⚠ Currently incorrectly requires `auth:sanctum` in code — must become public-with-optional-auth per Guest Mode rules (§10); price fields masked when unauthenticated |
+| GET | `/places/{id}` | none | Detail + province, ratings+users, offers. **Public since 2026-10-31** (it was wrongly behind `auth:sanctum`). ⚠ Price fields are **not yet masked** for unauthenticated requests — still required by §10 (Milestone 3) |
 | POST | `/places` | sanctum | Create (multipart, multiple `images[]`) |
 | PUT | `/places/{id}` | sanctum | Update |
 | DELETE | `/places/{id}` | sanctum | Delete |
@@ -208,7 +214,7 @@ Base path: `/api`. All responses use the envelope described in §14. Authenticat
 ### Search (must be public per Guest Mode rules)
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/search` | Query/type/province/rating/price filters + sorting over places. ⚠ Currently incorrectly requires `auth:sanctum` in code — Smart Search must be usable by guests per §10 Guest Mode & Price Visibility Rules; individual results still mask price fields when unauthenticated |
+| GET | `/search` | **Public since 2026-10-31.** Query params (all optional): `query` (≤255), `type` (`restaurant`\|`hotel`), `province_id`, `min_rating`, `max_rating`, `min_price`, `max_price`, `sort_by` (`rating`\|`price`\|`name`\|`created_at`, default `rating`), `sort_order` (`asc`\|`desc`, default `desc`), `page`, `per_page` (≤50, default 15). Response: `data.data` (places, see PlaceResource), `data.pagination` (`current_page`, `last_page`, `per_page`, `total`), `data.filters` (echo). Invalid params → 422 `Validation failed`. Consumed by the Flutter Search tab. ⚠ Prices are not yet masked for guests server-side (§10) |
 | GET | `/search/provinces` | Implemented, **not routed**; must also be public once routed |
 | GET | `/search/offers` | Implemented, **not routed**; must also be public once routed |
 | GET | `/search/top-rated` | Implemented, **not routed**; must also be public once routed |
@@ -217,7 +223,7 @@ Base path: `/api`. All responses use the envelope described in §14. Authenticat
 > Before building client features against any "implemented but not routed" endpoint above, add the route and confirm the exact path/name in `routes/api.php` — do not assume the path shown here is final. See [AI_RULES.md](AI_RULES.md) — never invent or duplicate APIs.
 
 ### Admin (session guard, `/admin/*`, prefix requires `role=admin`)
-Standard resource CRUD (`index/create/store/edit/update/destroy`) for `provinces`, `places`, `offers`; `index/edit/update` only for `users`; `index` only for `ratings`. Plus `GET/POST /login`, `POST /logout`.
+Standard resource CRUD (`index/create/store/edit/update/destroy`) for `provinces`, `places`, `offers`; `index/edit/update` only for `users`; `index` only for `ratings`. Plus `GET/POST /login`, `POST /logout`. Also public (no login): `GET /privacy` and `GET /delete-account` (privacy policy and how to delete an account, English + Arabic; contact from `SUPPORT_EMAIL`) — required by Google Play (added 2026-11-20).
 
 ## 10. Authentication Flow
 
@@ -233,9 +239,24 @@ Standard resource CRUD (`index/create/store/edit/update/destroy`) for `provinces
 3. `DioService` attaches the stored token as `Authorization: Bearer <token>` to any request made with `requiresAuth: true` — this now works for `GET`/`POST`/`PUT`/`DELETE` (previously only `GET`/`POST` supported the flag).
 4. Logout dispatches `LogoutRequested()` on `AppBloc`, which calls `AuthRepository.logout()` → `POST /api/auth/logout` (best-effort — a failed network call doesn't block clearing the local session) and then `SecureStorage.logout()`, which clears the token, cached user, and login flag together.
 
+**Phone + email authentication (added 2026-10-31)** — both identifiers are supported; email is kept for users outside Syria.
+- *Login*: `LoginScreen` has one field "Phone number or email". `AuthService.login(identifier, password)` calls `/api/auth/login` when the value contains `@`, otherwise `/api/auth/phone/login`. A number with no account → "No account found with this number". A correct password on an unconfirmed number → 403 `requires_verification`; the app opens `OtpScreen` and asks for a fresh code.
+- *Sign-up*: `SignUpScreen` (identifier + password ≥ 6). Email → `/api/auth/register`, session saved, back to the previous screen. Phone → `/api/auth/phone/register` → `OtpScreen`; the user is **not** logged in until the code is confirmed.
+- *Code screen*: `OtpScreen`/`OtpBloc` — 6 digits, 1:00 countdown driven by an injectable clock, "Resend code" enabled only after expiry; success → `AppBloc LoginRequested` and all three auth screens pop with `true` so the user returns to where they were.
+- *Delivery*: `OtpService` generates the code and delegates to the `OtpSender` bound by `OTP_DRIVER` — `log` (dev; writes the code to `laravel.log`, refused in production) `whatsapp_bridge` (the local Node service `massar_whatsapp_bridge/`, Baileys 7.0.0-rc14, linked to the sender number by a one-time QR scan; `POST http://127.0.0.1:3001/send-otp` with `X-Api-Key`, body `{phone, otp, ttl_seconds}`; unofficial WhatsApp Web protocol, the number can be banned) or `whatsapp` (Meta WhatsApp Cloud API template message; **not yet exercised against Meta**). Bridge config: `WHATSAPP_BRIDGE_URL`, `WHATSAPP_BRIDGE_KEY` (= the bridge's `BRIDGE_API_KEY`). `OTP_TEST_RECIPIENT` forces every code to one number for testing. Config: `config/otp.php` + `.env.example`.
+- *Security rules*: code stored only as a keyed hash; 5 min TTL (the app unlocks "Resend code" 60 s after sending); 5 attempts per code; 5 sends/hour/number; single use; phone normalized to digits with country code (default 963). The admin dashboard still signs in with email.
+
 **Models added**: `AuthUser` (`lib/app/core/auth/auth_user.dart`) — `id`, `name`, `email`, `provider`, `profileImage`, with `fromJson`/`toJson`, matching the `user` object already present in the login response. `AuthService`/`AuthRepository` (`lib/app/core/auth/`) follow the same repository-over-service pattern already used for offers (`OfferService`/`OfferRepository`) — no new architectural layer was introduced.
 
 **Verified** (see [CHANGELOG.md](CHANGELOG.md) 2026-07-24 for full detail): token attachment to authenticated requests, restart-persistence (a fresh `AppBloc` resolves straight to `IsLoggedIn` from storage), and logout clearing all three storage keys were all confirmed via a live on-device integration test against a local backend. A second on-device run was blocked by a local VPN/emulator networking issue unrelated to the code; per project owner decision, a clean confirmed-passing on-device run is deferred until the backend is deployed and reachable over HTTPS (see [PRODUCTION_AUDIT.md](PRODUCTION_AUDIT.md)).
+
+### Settings: language, light/dark, name, password (added 2026-10-31)
+
+- **State**: `SettingsBloc` (`lib/app/core/settings/`) holds `{themeMode: light|dark, languageCode: en|ar}`. Provided at the app root next to `AppBloc`; `main()` reads the saved values (`SettingsState.load()`) before `runApp`, so the first frame is already correct. Saved with `SecureStorage` (`app_language`, `app_theme_mode`); **not** cleared by logout. Defaults: dark, English.
+- **Language**: `AppStrings` (`lib/app/core/l10n/app_strings.dart`) — typed getters for every UI string in English and Arabic, used as `context.s.xxx`; a `LocalizationsDelegate` plus `flutter_localizations` give right-to-left layout and Arabic Material texts. Without the delegate (bare test `MaterialApp`) it falls back to English. `context.s.message(raw)` translates known app/server messages (a dictionary keyed by the exact English text; a test reads the backend controller and fails if a new message has no translation) and returns anything else unchanged. Data that comes from the API (place, city and offer names) is shown as stored — it is not translated. **The API itself still answers in English** (no `Accept-Language` handling on the backend).
+- **Light/dark**: `AppColors` (`lib/app/core/resource/app_colors.dart`), a `ThemeExtension` with role-based colours (screen, card, sheet, field, button, muted, accent, divider, nav bar and their "on" colours), read with `context.appColors`. `getApplicationTheme(brightness:)` builds both themes; `MaterialApp` gets `theme` (light), `darkTheme` (dark) and `themeMode`. **Rule for new UI: never hard-code `Colors.white`/`ColorManager.black` for surfaces or text — use `context.appColors`.** Use `EdgeInsetsDirectional`/`AlignmentDirectional` rather than left/right so Arabic mirrors correctly, and build text styles from the theme (a bare `TextStyle` in a `DropdownButton` drops the app font and Arabic letters render as boxes).
+- **Sign-up flow (2026-11-20)**: the sign-up screen has *password* + *confirm password* (compared exactly, client-side; the API contract is unchanged). Phone: `register` → code screen (6 boxes, auto-submits on the 6th digit) → if the account still has the stand-in `user_…` name, the **Complete your profile** screen (`ProfileSetupScreen`, name required + optional photo) → app signed in. Email: `register` → the same profile screen → signed in. Back on the profile screen skips it (the account already exists). `EditProfileBloc` (shared with Edit Profile) holds the picked photo (`PhotoPicker` interface in `core/media`, `image_picker` underneath: gallery everywhere, camera on Android/iOS only; iOS `Info.plist` has the usage descriptions) and sends name + photo through `AuthService.updateNameAndPhoto`.
+- **Profile tab**: `ProfileBloc` reads the saved user for the header (the user's photo, else their initial) and reloads it whenever the app becomes signed in; `EditProfileBloc` → `PUT /api/auth/profile {name}` (then updates the saved user); `ChangePasswordBloc` → `POST /api/auth/change-password`; the language picker is a bottom sheet (`widget/language_sheet.dart`) and the mode is a switch row. Guests get the language and mode rows only.
 
 ### Guest Mode & Price Visibility Rules
 
@@ -246,7 +267,7 @@ Massar is guest-first: an unauthenticated user must be able to browse provinces,
 1. **Hidden data**: actual prices (`places.min_price`/`max_price`, `offers.price`) must not be present in API responses served to unauthenticated requests. The client shows a "Sign In to View Price" placeholder wherever a price would render.
 2. **Restricted actions**: adding/removing a Favorite, submitting a Rating, editing Profile, and changing Password all require an authenticated user.
 
-**Current implementation gap** (must be corrected, not treated as acceptable): today, `GET /api/places/{id}` and all `/api/search*` endpoints require `auth:sanctum`, which is incompatible with this rule — guests must be able to reach place detail and Search without a token. This must change to public access with **optional** authentication: the request may or may not carry a valid bearer token, and the controller must handle both cases rather than rejecting the unauthenticated one.
+**Implementation status** (updated 2026-10-31): the browsing endpoints — `GET /api/provinces`, `/provinces/{id}`, `/places`, `/places/{id}`, `/offers`, `/search` — are now **public** (verified live as a guest; writes and `auth/profile`, `favorites`, `ratings` still return 401). **Still open**: server-side price masking with *optional* authentication (the request may or may not carry a bearer token and the controller must handle both) — today the API returns prices to everyone and the Flutter Search screen hides them client-side only. The unrouted `/api/search/*` variants (`provinces`, `offers`, `top-rated`, `popular-provinces`) are not exposed.
 
 **Required approach** (for implementation, once approved): routes that must serve both guests and authenticated users should not use the blocking `auth:sanctum` middleware. Instead, the controller resolves the user optionally (e.g. via the `sanctum` guard directly — `$request->user('sanctum')` — which returns `null` for an unauthenticated request instead of aborting) and:
 - Includes real `min_price`/`max_price`/`price` values when a valid user is resolved.
@@ -277,7 +298,8 @@ This masking must be applied consistently at **every** response path that can su
 
 - **Backend**: uploaded images (province `image`, place `images[]`, offer `image`) are stored via Laravel's `Storage::disk('public')`, physically under `storage/app/public/...`, exposed publicly through the `public/storage` symlink. Admin controllers delete the old file(s) from disk when an image is replaced or the parent record is deleted.
 - `places.images` is a JSON array of storage paths; the `Place` model casts it to a PHP array and has a defensive accessor to handle already-decoded values.
-- **Flutter**: images are rendered directly from the URL returned by the API (typically `NetworkImage`/`Image.network`); no client-side caching layer is currently configured beyond Flutter's default image cache.
+- **API image values are relative paths** (changed 2026-09-25): every image field (`offers[].image`, `places[].images[]`, `provinces[].image`, `user.profile_image`) is returned as `/storage/<path>` — never `http://…` or an IP — and is `null` when absent. Only the four `Http/Resources` classes build these values. The hard-coded `/storage/` prefix assumes local-disk storage; revisit if an S3-compatible disk is adopted.
+- **Flutter**: images are rendered with `Image.network('${getBaseUrl()}${path}')` (the app prepends the base URL), with an `errorBuilder` placeholder; no client-side caching layer is configured beyond Flutter's default image cache.
 - **Convention**: never store images outside `storage/app/public` (so the public symlink and cleanup-on-delete logic keep working), and always delete the old file when replacing an image in an update flow — this is the existing pattern in the Admin controllers and should be matched by any new upload endpoint.
 
 ## 14. Coding Conventions
@@ -292,6 +314,17 @@ This masking must be applied consistently at **every** response path that can su
 - Network access always goes through `DioService`, never a raw `Dio()` call from a screen/bloc.
 - Blocs use `flutter_bloc`'s `on<Event>((event, emit) => ...)` handler style with `equatable` states/events — no direct `StreamController` usage.
 - Secrets/config never hardcoded per-screen; base URLs live in `core/network/local_host.dart` (currently environment-switched by `kDebugMode` — see known issue in Security Rules about the hardcoded release IP).
+
+**The status pattern (the Home-page architecture — every API-backed screen follows it)** — reference implementations: `home_page/`, `cities_page/`, `search_page/`, `login_screen/`.
+- Folder per feature: `bloc/{x}_event.dart`, `{x}_state.dart`, `{x}_bloc.dart`; `core/{x}_service.dart` (calls `DioService`, parses JSON into models) and `{x}_repo.dart` (thin layer over the service); `model/`; `view/`; `widget/`.
+- **One** `Equatable` state class per bloc holding `NetworkStatus status` (`initial` / `inProgress` / `success` / `failure`, from `core/network/network_status.dart`), the data (lists/models), and an optional `errorMessage`, with a `copyWith` (add a `clearError` flag, because `copyWith` can't set a field back to `null`).
+- Bloc handler: `emit(inProgress)` → `try { await repo… ; emit(success, data) } catch (e) { emit(failure, errorMessage) }`. Handlers are named after the event (`searchStartedEvent`) and receive the repository through the constructor.
+- View: a `StatelessWidget` wrapper creates the bloc from `locator<…Bloc>()..add(StartEvent())` inside a `BlocProvider`; the `…View` builds with `BlocBuilder` and switches on `state.status` — `inProgress` → `assets/images/splash.gif` loader, `failure` → `ErrorScreen(onRetry: …)`, otherwise the content. Forms (e.g. login) show the `errorMessage` inline instead of the full-screen error.
+- Deliberate rule: an **empty result is `success`** (render an empty state), never `failure`. Reserve `failure` for real errors.
+- DI (`core/di.dart`): service and repository as `registerLazySingleton`, bloc as `registerFactory`.
+- Guards when a bloc can have several requests in flight: capture the request's inputs before `await` and drop the response if the state's inputs changed meanwhile (see `SearchBloc`); use an `isLoadingMore`-style flag instead of `status` when appending pages so the list isn't replaced by the loader.
+- Guest rule in the UI: never show prices to a guest — render "Sign in to view price" (tap → `LoginScreen`); because screens listen to `AppBloc`, they update in place after login (the "resume" behavior needs no extra wiring).
+- Tests per feature: service test against a **real captured API response** (fake Dio `HttpClientAdapter`), bloc test with a fake repository, widget test. Load the real font in widget tests (`test/helpers/app_test_helpers.dart`) and create `AppBloc` inside the test body (not `setUp`) so its events run in the test's fake-async zone.
 
 ## 15. Naming Conventions
 
@@ -363,7 +396,7 @@ These are current rules to follow going forward; several are also violated by ex
 11. **Input sanitization** (`SanitizeInput` middleware) applies to the API group; any new web-facing (admin) input path must get equivalent treatment even though it isn't in that middleware group today.
 12. **Ownership checks**: any endpoint that mutates a user-owned resource (rating, favorite, profile) must verify the record belongs to the authenticated user before acting on it — follow the existing pattern in `FavoriteController`, and fix the currently-broken check in `RatingController::destroy`.
 13. **Price masking must be enforced server-side, not just hidden in the UI.** Per §10 Guest Mode & Price Visibility Rules, `min_price`/`max_price`/`price` must never be included in an API response served to an unauthenticated request — a guest inspecting raw network traffic must not be able to see a price the UI is hiding. Client-side hiding alone is not compliant with this rule.
-14. **Browsing endpoints must never require authentication.** Per the Guest Mode business rule, provinces, places (including detail), offers, images, opening hours, ratings (viewing), map data, and Search must all be reachable by an unauthenticated request. Adding `auth:sanctum` (or any auth requirement) to a browsing endpoint is a business-rule violation, not a neutral security hardening choice — do not do it without explicit approval, and fix the two endpoints currently in violation (`GET /api/places/{id}`, `/api/search*`).
+14. **Browsing endpoints must never require authentication.** Per the Guest Mode business rule, provinces, places (including detail), offers, images, opening hours, ratings (viewing), map data, and Search must all be reachable by an unauthenticated request. Adding `auth:sanctum` (or any auth requirement) to a browsing endpoint is a business-rule violation, not a neutral security hardening choice — do not do it without explicit approval. (The two endpoints that were in violation — `GET /api/places/{id}` and `GET /api/search` — were fixed 2026-10-31; a route-registration-order trap also made `GET /api/provinces*` require login until the same date: when a path is registered twice Laravel uses the *first* match, so never wrap a read route in `auth:sanctum` via `apiResource` and re-declare it publicly further down.)
 
 ## 19. Project Dependencies
 

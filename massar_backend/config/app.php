@@ -160,4 +160,26 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin account created by `db:seed --class=AdminSeeder`
+    |--------------------------------------------------------------------------
+    |
+    | In production the password MUST come from ADMIN_PASSWORD (the seeder
+    | refuses to run otherwise); only local development falls back to a
+    | throwaway default.
+    |
+    */
+
+    /*
+    | Contact address shown on the public privacy-policy and delete-account
+    | pages (Google Play requires one). Set SUPPORT_EMAIL.
+    */
+    'support_email' => env('SUPPORT_EMAIL'),
+
+    'admin_seed' => [
+        'email' => env('ADMIN_EMAIL', 'admin@syria-tourism.com'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
 ];

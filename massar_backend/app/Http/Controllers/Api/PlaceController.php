@@ -12,10 +12,19 @@ use Illuminate\Support\Facades\Validator;
 class PlaceController extends Controller
 {
     use ApiResponse;
-
     public function index(Request $request)
     {
-        $query = Place::with(['province', 'ratings']);
+        // Public route: read the Bearer token (if any) through Sanctum so
+        // signed-in users get their own is_favorite flags.
+        $userId = $request->user('sanctum')?->id;
+
+        $query = Place::with(['province'])
+            ->withMyRating($userId)
+            ->withExists([
+                'favorites as is_favorite' => function ($query) use ($userId) {
+                    $query->where('user_id', $userId ?? 0);
+                }
+            ]);
 
         if ($request->has('province_id')) {
             $query->where('province_id', $request->province_id);
@@ -34,9 +43,60 @@ class PlaceController extends Controller
         return $this->successResponse($places);
     }
 
-    public function show(string $id)
+    /**
+     * GET /api/places/top-rated?type=restaurant|hotel&limit=10&min_ratings=0
+     * Highest average first, then the most rated. With min_ratings=0 (the
+     * default) places nobody rated yet fill the list after the rated ones.
+     */
+    public function topRated(Request $request)
     {
-        $place = Place::with(['province', 'ratings.user', 'offers'])->find($id);
+        $validator = Validator::make($request->all(), [
+            'type' => 'nullable|in:restaurant,hotel',
+            'limit' => 'nullable|integer|min:1|max:30',
+            'min_ratings' => 'nullable|integer|min:0|max:1000',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors());
+        }
+
+        $userId = $request->user('sanctum')?->id;
+
+        $places = Place::with('province')
+            ->withMyRating($userId)
+            ->withExists([
+                'favorites as is_favorite' => fn ($q) => $q->where('user_id', $userId ?? 0),
+            ])
+            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->type))
+            ->where('ratings_count', '>=', (int) $request->input('min_ratings', 0))
+            ->orderByDesc('rating')
+            ->orderByDesc('ratings_count')
+            // among equals, places people can call or find on a map first
+            ->orderByRaw('CASE WHEN phone IS NULL OR phone = \'\' THEN 1 ELSE 0 END')
+            ->orderByRaw('CASE WHEN latitude IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('id')
+            ->limit((int) $request->input('limit', 10))
+            ->get();
+
+        return $this->successResponse(PlaceResource::collection($places));
+    }
+
+    public function show(Request $request, string $id)
+    {
+        // Public route: read the Bearer token (if any) through Sanctum so
+        // signed-in users get their own is_favorite flags.
+        $userId = $request->user('sanctum')?->id;
+
+        $place = Place::withMyRating($userId)->with([
+            'province',
+            'offers' => fn ($query) => $query->latest(),
+        ])
+        ->withExists([
+            'favorites as is_favorite' => function ($query) use ($userId) {
+                $query->where('user_id', $userId ?? 0);
+            }
+        ])
+        ->find($id);
 
         if (!$place) {
             return $this->notFoundResponse('Place not found');
@@ -51,6 +111,9 @@ class PlaceController extends Controller
             'name' => 'required|string|max:255',
             'type' => 'required|in:restaurant,hotel',
             'description' => 'required|string',
+            'phone' => 'nullable|string|max:30',
+            'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
+            'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
             'images' => 'required|array',
             'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
             'min_price' => 'required|numeric|min:0',
@@ -75,6 +138,9 @@ class PlaceController extends Controller
             'name' => $request->name,
             'type' => $request->type,
             'description' => $request->description,
+            'phone' => $request->phone,
+            'latitude' => $request->latitude,
+            'longitude' => $request->longitude,
             'images' => $imagePaths,
             'min_price' => $request->min_price,
             'max_price' => $request->max_price,
@@ -98,6 +164,9 @@ class PlaceController extends Controller
             'name' => 'sometimes|string|max:255',
             'type' => 'sometimes|in:restaurant,hotel',
             'description' => 'sometimes|string',
+            'phone' => 'nullable|string|max:30',
+            'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
+            'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
             'images' => 'sometimes|array',
             'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
             'min_price' => 'sometimes|numeric|min:0',

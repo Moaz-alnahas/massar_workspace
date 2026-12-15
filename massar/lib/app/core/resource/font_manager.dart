@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 class FontConstants {
-  static const String fontFamily = "ReadexPro";
+  /// IBM Plex Sans Arabic: a clean, professional face with matching Arabic
+  /// and Latin letters, so mixed Arabic/English text looks like one font.
+  static const String fontFamily = "IBMPlexSansArabic";
 }
 
 class FontWeightManager {

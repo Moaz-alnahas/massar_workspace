@@ -19,12 +19,25 @@
                 </div>
 
                 <div class="mb-4">
+                    <label for="name_en" class="block text-sm font-medium text-gray-700 mb-2">Name (English)</label>
+                    <input type="text" id="name_en" name="name_en" value="{{ old('name_en') }}" dir="ltr"
+                           class="w-full border rounded-lg px-3 py-2">
+                </div>
+
+                <div class="mb-4">
                     <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
                     <textarea id="description" name="description" rows="4"
                               class="w-full border rounded-lg px-3 py-2 @error('description') border-red-500 @enderror">{{ old('description') }}</textarea>
                     @error('description')
                         <span class="text-red-500 text-sm">{{ $message }}</span>
                     @enderror
+                </div>
+
+                <div class="mb-4">
+                    <label for="description_en" class="block text-sm font-medium text-gray-700 mb-2">Description (English)</label>
+                    <textarea id="description_en" name="description_en" rows="4" dir="ltr"
+                              class="w-full border rounded-lg px-3 py-2">{{ old('description_en') }}</textarea>
+                    <p class="text-sm text-gray-500 mt-1">Shown when the app is in English.</p>
                 </div>
 
                 <div class="mb-6">

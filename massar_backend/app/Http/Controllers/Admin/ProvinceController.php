@@ -31,10 +31,12 @@ class ProvinceController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'name_en' => 'nullable|string|max:255',
+            'description_en' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        $data = $request->only(['name', 'description']);
+        $data = $request->only(['name', 'name_en', 'description', 'description_en']);
 
         if ($request->hasFile('image')) {
             $image = $request->file('image');
@@ -58,10 +60,12 @@ class ProvinceController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'name_en' => 'nullable|string|max:255',
+            'description_en' => 'nullable|string',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
-        $data = $request->only(['name', 'description']);
+        $data = $request->only(['name', 'name_en', 'description', 'description_en']);
 
         if ($request->hasFile('image')) {
             // Delete old image

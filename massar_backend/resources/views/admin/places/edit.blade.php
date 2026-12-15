@@ -21,6 +21,15 @@
                     </div>
 
                     <div class="mb-4">
+                        <label for="name_en" class="block text-sm font-medium text-gray-700 mb-2">Name (English)</label>
+                        <input type="text" id="name_en" name="name_en" value="{{ old('name_en', $place->name_en) }}" dir="ltr"
+                               class="w-full border rounded-lg px-3 py-2 @error('name_en') border-red-500 @enderror">
+                        @error('name_en')
+                            <span class="text-red-500 text-sm">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
                         <label for="type" class="block text-sm font-medium text-gray-700 mb-2">Type *</label>
                         <select id="type" name="type" required
                                 class="w-full border rounded-lg px-3 py-2 @error('type') border-red-500 @enderror">
@@ -50,8 +59,8 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="min_price" class="block text-sm font-medium text-gray-700 mb-2">Min Price ($) *</label>
-                        <input type="number" id="min_price" name="min_price" value="{{ old('min_price', $place->min_price) }}" required min="0" step="0.01"
+                        <label for="min_price" class="block text-sm font-medium text-gray-700 mb-2">Min Price ($)</label>
+                        <input type="number" id="min_price" name="min_price" value="{{ old('min_price', $place->min_price) }}" min="0" step="0.01"
                                class="w-full border rounded-lg px-3 py-2 @error('min_price') border-red-500 @enderror">
                         @error('min_price')
                             <span class="text-red-500 text-sm">{{ $message }}</span>
@@ -59,8 +68,46 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="max_price" class="block text-sm font-medium text-gray-700 mb-2">Max Price ($) *</label>
-                        <input type="number" id="max_price" name="max_price" value="{{ old('max_price', $place->max_price) }}" required min="0" step="0.01"
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone number (shown in the app with a Call button)</label>
+                        <input type="tel" id="phone" name="phone" value="{{ old('phone', $place->phone) }}" placeholder="e.g., +963 11 123 4567" maxlength="30"
+                               class="w-full border rounded-lg px-3 py-2 @error('phone') border-red-500 @enderror">
+                        @error('phone')
+                            <span class="text-red-500 text-sm">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="address" class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                        <input type="text" id="address" name="address" value="{{ old('address', $place->address) }}" maxlength="255"
+                               class="w-full border rounded-lg px-3 py-2 @error('address') border-red-500 @enderror">
+                        @error('address')
+                            <span class="text-red-500 text-sm">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="latitude" class="block text-sm font-medium text-gray-700 mb-2">Latitude</label>
+                        <input type="number" id="latitude" name="latitude" value="{{ old('latitude', $place->latitude) }}" placeholder="e.g., 33.5138" min="-90" max="90" step="any"
+                               class="w-full border rounded-lg px-3 py-2 @error('latitude') border-red-500 @enderror">
+                        <p class="text-gray-500 text-xs mt-1">For the app's map and route. In Google Maps, long-press the place and copy the two numbers.</p>
+                        @error('latitude')
+                            <span class="text-red-500 text-sm">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="longitude" class="block text-sm font-medium text-gray-700 mb-2">Longitude</label>
+                        <input type="number" id="longitude" name="longitude" value="{{ old('longitude', $place->longitude) }}" placeholder="e.g., 36.2765" min="-180" max="180" step="any"
+                               class="w-full border rounded-lg px-3 py-2 @error('longitude') border-red-500 @enderror">
+                        <p class="text-gray-500 text-xs mt-1">For the app's map and route. In Google Maps, long-press the place and copy the two numbers.</p>
+                        @error('longitude')
+                            <span class="text-red-500 text-sm">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="max_price" class="block text-sm font-medium text-gray-700 mb-2">Max Price ($)</label>
+                        <input type="number" id="max_price" name="max_price" value="{{ old('max_price', $place->max_price) }}" min="0" step="0.01"
                                class="w-full border rounded-lg px-3 py-2 @error('max_price') border-red-500 @enderror">
                         @error('max_price')
                             <span class="text-red-500 text-sm">{{ $message }}</span>
@@ -68,8 +115,8 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="opening_time" class="block text-sm font-medium text-gray-700 mb-2">Opening Time *</label>
-                        <input type="text" id="opening_time" name="opening_time" value="{{ old('opening_time', $place->opening_time) }}" required placeholder="e.g., 9:00 AM"
+                        <label for="opening_time" class="block text-sm font-medium text-gray-700 mb-2">Opening Time</label>
+                        <input type="text" id="opening_time" name="opening_time" value="{{ old('opening_time', $place->opening_time) }}" placeholder="e.g., 9:00 AM"
                                class="w-full border rounded-lg px-3 py-2 @error('opening_time') border-red-500 @enderror">
                         @error('opening_time')
                             <span class="text-red-500 text-sm">{{ $message }}</span>
@@ -77,8 +124,8 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="closing_time" class="block text-sm font-medium text-gray-700 mb-2">Closing Time *</label>
-                        <input type="text" id="closing_time" name="closing_time" value="{{ old('closing_time', $place->closing_time) }}" required placeholder="e.g., 10:00 PM"
+                        <label for="closing_time" class="block text-sm font-medium text-gray-700 mb-2">Closing Time</label>
+                        <input type="text" id="closing_time" name="closing_time" value="{{ old('closing_time', $place->closing_time) }}" placeholder="e.g., 10:00 PM"
                                class="w-full border rounded-lg px-3 py-2 @error('closing_time') border-red-500 @enderror">
                         @error('closing_time')
                             <span class="text-red-500 text-sm">{{ $message }}</span>
@@ -91,6 +138,16 @@
                     <textarea id="description" name="description" rows="4" required
                               class="w-full border rounded-lg px-3 py-2 @error('description') border-red-500 @enderror">{{ old('description', $place->description) }}</textarea>
                     @error('description')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="mb-6">
+                    <label for="description_en" class="block text-sm font-medium text-gray-700 mb-2">Description (English)</label>
+                    <textarea id="description_en" name="description_en" rows="3" dir="ltr"
+                              class="w-full border rounded-lg px-3 py-2 @error('description_en') border-red-500 @enderror">{{ old('description_en', $place->description_en) }}</textarea>
+                    <p class="text-sm text-gray-500 mt-1">Shown when the app is in English.</p>
+                    @error('description_en')
                         <span class="text-red-500 text-sm">{{ $message }}</span>
                     @enderror
                 </div>

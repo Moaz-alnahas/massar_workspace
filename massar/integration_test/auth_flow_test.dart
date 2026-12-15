@@ -21,8 +21,8 @@ import 'package:massar/app/core/bloc/app_event.dart';
 import 'package:massar/app/core/bloc/app_state.dart';
 import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/secure_storage/secure_storage.dart';
-import 'package:massar/app/presentation/login_screen/view/login_screen.dart';
-import 'package:massar/app/widget/login_btn.dart';
+import 'package:massar/app/screens/login/view/login_screen.dart';
+import 'package:massar/app/core/widget/login_btn.dart';
 import 'package:massar/main.dart' as app;
 
 const testEmail = 'qa.milestone2@example.com';

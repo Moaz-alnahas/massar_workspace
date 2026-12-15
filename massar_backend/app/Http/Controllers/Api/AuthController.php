@@ -4,12 +4,17 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Models\PhoneOtp;
+use App\Models\Place;
 use App\Models\User;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
@@ -43,10 +48,13 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        // `name` and `password_confirmation` are optional so a simple
+        // email + password form works; the old full payload still does too.
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255|unique:users',
+            'name' => 'nullable|string|max:255|unique:users',
             'email' => 'required|email|max:255|unique:users',
-            'password' => 'required|string|min:6|confirmed',
+            'password' => 'required|string|min:6',
+            'password_confirmation' => 'nullable|same:password',
         ]);
 
         if ($validator->fails()) {
@@ -54,7 +62,7 @@ class AuthController extends Controller
         }
 
         $user = User::create([
-            'name' => $request->name,
+            'name' => $request->filled('name') ? $request->name : $this->uniqueNameFromEmail($request->email),
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
@@ -66,6 +74,20 @@ class AuthController extends Controller
             'token' => $token,
             'token_type' => 'Bearer'
         ], 'Registration successful', 201);
+    }
+
+    // Display names are unique in this app: derive one from the email's
+    // local part and add digits until it is free.
+    private function uniqueNameFromEmail(string $email): string
+    {
+        $base = Str::limit(Str::before($email, '@'), 200, '');
+        $name = $base;
+
+        while (User::where('name', $name)->exists()) {
+            $name = $base . random_int(100, 99999);
+        }
+
+        return $name;
     }
 
     public function guestLogin(Request $request)
@@ -179,15 +201,126 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|string|max:255|unique:users,name,' . $user->id,
             'email' => 'sometimes|email|max:255|unique:users,email,' . $user->id,
+            // Sent as multipart (POST with _method=PUT: PHP only reads multipart on POST).
+            'image' => 'sometimes|file|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
         if ($validator->fails()) {
             return $this->validationErrorResponse($validator->errors());
         }
 
-        $user->update($request->only(['name', 'email']));
+        $data = $request->only(['name', 'email']);
+
+        if ($request->hasFile('image')) {
+            $this->deleteStoredProfileImage($user);
+            $data['profile_image'] = $request->file('image')->store('profiles', 'public');
+        }
+
+        $user->update($data);
 
         return $this->successResponse(new UserResource($user), 'Profile updated successfully');
+    }
+
+    /**
+     * POST /api/profile/avatar (multipart, field `avatar`): sets the signed-in
+     * user's photo. The file goes to the public disk under profiles/ (served
+     * at /storage/profiles/... once `php artisan storage:link` has run) and
+     * the previous uploaded photo is deleted. Returns the updated user.
+     */
+    public function uploadAvatar(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'avatar' => 'required|file|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors());
+        }
+
+        $user = $request->user();
+
+        // Store the new file first, so a failed upload keeps the old photo.
+        $path = $request->file('avatar')->store('profiles', 'public');
+
+        if (!$path) {
+            return $this->errorResponse('Could not save the photo. Please try again.', 500);
+        }
+
+        $this->deleteStoredProfileImage($user);
+        $user->forceFill(['profile_image' => $path])->save();
+
+        return $this->successResponse(new UserResource($user->fresh()), 'Profile photo updated');
+    }
+
+    /**
+     * DELETE /api/profile/avatar: removes the signed-in user's photo (the file
+     * too, when it is one of ours) and returns the updated user.
+     */
+    public function deleteAvatar(Request $request)
+    {
+        $user = $request->user();
+
+        $this->deleteStoredProfileImage($user);
+        $user->forceFill(['profile_image' => null])->save();
+
+        return $this->successResponse(new UserResource($user->fresh()), 'Profile photo removed');
+    }
+
+    /**
+     * "Delete account": removes the signed-in user and everything that is
+     * theirs (tokens, favourites, ratings, photo, pending sign-up codes).
+     *
+     * A password account must confirm with its password; guests and
+     * Google/Facebook accounts have none to ask for. Admins cannot delete
+     * themselves here, so the dashboard can never be left without one.
+     */
+    public function deleteAccount(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->role === 'admin') {
+            return $this->forbiddenResponse('Admin accounts cannot be deleted here.');
+        }
+
+        if ($user->provider === null) {
+            $validator = Validator::make($request->all(), ['password' => 'required|string']);
+
+            if ($validator->fails()) {
+                return $this->validationErrorResponse($validator->errors());
+            }
+
+            if (!Hash::check($request->password, $user->password)) {
+                return $this->errorResponse('Current password is incorrect', 400);
+            }
+        }
+
+        $ratedPlaceIds = $user->ratings()->pluck('place_id');
+
+        DB::transaction(function () use ($user) {
+            $this->deleteStoredProfileImage($user);
+
+            if ($user->phone) {
+                PhoneOtp::where('phone', $user->phone)->delete();
+            }
+
+            $user->tokens()->delete();
+            $user->delete(); // favourites and ratings go with it (cascade)
+        });
+
+        // Their ratings no longer count towards a place's average.
+        Place::whereIn('id', $ratedPlaceIds)->get()->each->updateRating();
+
+        return $this->successResponse(null, 'Account deleted');
+    }
+
+    /** Removes the user's uploaded photo; a Google/Facebook avatar is only a URL, not a file of ours. */
+    private function deleteStoredProfileImage(User $user): void
+    {
+        $path = $user->profile_image;
+
+        if ($path && !str_starts_with($path, 'http')) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     public function changePassword(Request $request)

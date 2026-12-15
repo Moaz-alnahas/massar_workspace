@@ -1,0 +1,2 @@
+// Copy to Keys.xcconfig (ignored by git) and put the iOS Google Maps key here.
+MAPS_API_KEY=YOUR_IOS_MAPS_API_KEY

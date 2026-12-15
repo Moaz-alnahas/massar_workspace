@@ -15,7 +15,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasApiTokens;
 
-    protected $fillable = ['name', 'email', 'password', 'provider', 'provider_id', 'profile_image', 'role'];
+    protected $fillable = ['name', 'email', 'phone', 'password', 'provider', 'provider_id', 'profile_image', 'role'];
     protected $hidden = ['password', 'remember_token'];
 
     public function ratings(): HasMany
@@ -47,6 +47,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
     }

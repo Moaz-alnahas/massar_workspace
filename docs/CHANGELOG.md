@@ -4,6 +4,261 @@
 
 ---
 
+## 2026-11-20 (launch audit) — security fixes, account deletion, error messages, theme clean-up, Android release setup
+
+**Type**: Audit + fixes (Laravel + Flutter + Android). Backups of modified files went to the session scratchpad. Nothing committed/pushed/deployed. The full launch checklist, blockers and what is left is in [PLAY_STORE_LAUNCH.md](PLAY_STORE_LAUNCH.md).
+
+### Security (found by the audit, all fixed with tests)
+- **Logs**: the app printed request bodies (passwords), login tokens and OTP codes via `print` — also in release builds. New `core/utils/app_logger.dart` (`appLog`, `redact`) and `core/network/api_interceptor.dart` (replaces the inline interceptor in `di.dart`): debug builds only, secrets shown as `***`, photo uploads only counted. `MyBlocObserver` is installed in debug only.
+- **API authorization**: `POST/PUT/DELETE /api/provinces` only needed *a* login, so any user could change or delete provinces. New `EnsureApiAdmin` middleware (`api.admin`) → 403 for everyone but admins. `tests/Feature/ProvinceApiAuthorizationTest.php` (6).
+- **Seeded admin**: `AdminSeeder` created `admin@syria-tourism.com` / `admin123`. Production now throws unless `ADMIN_PASSWORD` is set (≥ 12 chars, not the old default); email from `ADMIN_EMAIL`; `config('app.admin_seed')`; the demo user is skipped in production. `SeedersTest` (5).
+- **Passwords altered by `SanitizeInput`** (`strip_tags`/`htmlspecialchars`: `pass<word1` → `pass`). Password fields are now exempt; other text is still cleaned. `PasswordCharactersTest` (7).
+- **Maps key** moved out of `AndroidManifest.xml` into `android/local.properties` / `MAPS_API_KEY` (it remains in git history → restrict or rotate it in Google Cloud).
+
+### Google Play requirements
+- **Delete account**: `POST /api/auth/delete-account {password}` (guests/social accounts need no password; admins refused; deletes tokens, photo file, pending codes, favourites and ratings, then recalculates the affected places' ratings). `AccountDeletionTest` (10). App: `DeleteAccountScreen`/`DeleteAccountBloc` (password + a final "for good?" dialog, red button, EN/AR), a red **Delete account** row on the Profile tab (`delete_account_test.dart`, 18).
+- **Public pages** `/privacy` and `/delete-account` (`LegalController`, `resources/views/legal/*`, English + Arabic; contact from `SUPPORT_EMAIL`). The privacy text is a **draft** describing what the app really collects — it needs the owner's review. `LegalPagesTest` (5).
+- Hid the non-functional Google/Facebook buttons (`_socialLoginEnabled = false`).
+
+### Errors
+- `DioService.haveErrorLogic` no longer shows Dio's technical text or Arabic-only fallbacks: friendly EN/AR sentences for timeout / no connection / server error / generic (`NetworkMessages`, dictionary entries in `AppStrings`); the API's own `{status:false,message}` answers pass through. `network_errors_test.dart` (17).
+- **API address**: `getBaseUrl()` reads `--dart-define=API_BASE_URL`; debug builds fall back to the LAN address; **a release build without an `https://` address throws at start-up** instead of silently using the LAN IP.
+
+### Colors, pages, repeated code
+- New `AppColors.error` (both palettes); `AppNetworkImage` + `imageUrl()` replace five image-loading copies; `PrimaryButton` and `FormErrorText` replace six copies each (screens: login, sign-up, code, profile step, edit profile, change password, delete account).
+- Cities page: theme-aware, translated, no more internal id tile and no more "Last update: *id*" (now the real date from `updated_at`); Places page themed; place types translated. Both pages still use the old hard-coded white arrow → fixed (was invisible in light mode).
+- Removed dead `error_handler.dart` / `failure.dart`, the unusable counter template test, the `bloc` import lint, deprecated `withOpacity`, and renamed `routes_generator .dart` → `routes_generator.dart`.
+
+### Android
+- `app/build.gradle`: Maps key placeholder (appended to the placeholders Flutter already sets), upload-key signing from `key.properties`, **`bundleRelease` stops with an error when the key is missing** (debug-signed bundles are refused by Play), app name resource "Massar"/"مسار". `compileSdk`/`targetSdk` stay at Flutter 3.27 defaults (**34**): AGP 8.6 / 8.10 / 8.5 + Gradle 8.7 / 8.11 were tried and rolled back (their downloads stall on this PC), see PLAY_STORE_LAUNCH.md blocker 8. A debug APK (arm64) builds; **a release build could not be made here** (engine release files are blocked, `Connection reset` from storage.googleapis.com).
+- **Not changed (needs the owner)**: `applicationId` is still `com.example.massar` (Play refuses it), the launcher icon is still the default Flutter icon, no upload key exists, no production server exists.
+
+---
+
+## 2026-11-20 — Sign-up: confirm password, "Complete your profile" (name + photo), redesigned code screen
+
+**Type**: Feature (Laravel + Flutter). Backups of modified pre-existing files were taken to the session scratchpad. Nothing committed/pushed/deployed.
+
+### Backend
+- `PUT /api/auth/profile` also accepts an **`image`** (jpeg/png/jpg/gif/webp, max 2 MB) — extended the existing endpoint, no new route. Multipart needs POST in PHP, so the app posts with `_method=PUT`. Stored in `storage/app/public/profiles/`; the old uploaded photo is deleted; a Google/Facebook avatar URL is never deleted as a file.
+- `UserResource`: `profile_image` returns uploaded photos as relative `/storage/...` and leaves full URLs (Google/Facebook avatars) unchanged (it used to prefix `/storage/` to those too, producing a broken path).
+- 8 new tests in `ProfileTest` (upload with/without name, replace + delete old file, name-only keeps the image, social URL, non-image 422, >2 MB 422 changes nothing, guest 401). Backend suite: **102 passing**.
+
+### Flutter
+- **Confirm password** on sign-up: new field, exact comparison, message "The passwords do not match" (EN/AR); empty/short-password messages still come first. Client-side only.
+- **Complete your profile** screen (`presentation/profile_setup_screen/`): photo (gallery; camera on Android/iOS) + required name, shown after the code is confirmed (when the account still has the `user_…` stand-in name) and after email sign-up. The back arrow skips it. Reuses `EditProfileBloc` (now holds a picked photo) and a new `PhotoPicker` interface (`core/media/photo_picker.dart`, `image_picker ^1.2.0`); `AuthService.updateNameAndPhoto` sends multipart. iOS `Info.plist`: photo-library and camera usage descriptions added (the package needs them).
+- **Code screen redesign**: header icon, number in a pill, six code boxes (digits stay left-to-right in Arabic; active box highlighted; red on a refused code; editing clears the message), auto-submit when the sixth digit is typed (the Verify button stays; a second submit while one is running is ignored), timer chip, and "Resend code in 0:42" instead of a dead link. Works in light/dark and Arabic.
+- **Profile tab** shows the user's photo (initial if none or it fails to load) and now **reloads the saved user when the app becomes signed in** — it stayed stale under the login screens before, so a new name/photo would not have shown.
+- Tests: new `profile_setup_screens_test.dart` (32: the profile step, photo chooser, 4 layouts × 2 screens on a 320x568 phone, code-screen design, hand-off after the code, Profile-tab photo), plus bloc/service/screen additions. Mutation-checked (confirm check, profile step after the code, profile reload — the last one first passed for the wrong reason, a race in the test, and was fixed). Flutter: **221 passing + 1 pre-existing failure** (`test/widget_test.dart`, the untouched counter template). `flutter analyze`: no errors/warnings.
+- **Verified against the real backend** (temporary test, removed afterwards): registered an email account, uploaded a PNG with the app's own `AuthService`/Dio settings, fetched it back from `/storage/profiles/...` (identical bytes), and a non-image got 422 "The image field must be an image."; the test account and file were deleted.
+- Screens were also rendered to images with the real font (temporary, removed): English/Arabic × light/dark look right. Not done: clicking through the real phone sign-up in a browser (it would send a real WhatsApp message from the linked number) and picking a photo on a real device/emulator (the OS photo chooser).
+
+### Known / not done
+- No photo change on the Edit Profile screen yet (the pieces exist: `EditProfileBloc` already supports it).
+- The Home app-bar avatar is still the stock `i.pravatar.cc` photo.
+- The confirm-password rule is client-side only; the API does not require `password_confirmation`.
+- Local `.env`: `OTP_TEST_RECIPIENT` removed (it forced every code to 0981174823); codes now go to the number that signs up. The bridge is linked to 0962791525, so a number that is not on WhatsApp gets a "could not send the code" error.
+
+---
+
+## 2026-11-11 — WhatsApp OTP delivery: local Node bridge (QR-linked), 5-minute codes
+
+**Type**: Feature (new Node service + Laravel + Flutter). Backups of modified pre-existing files were taken to the session scratchpad. Nothing committed/pushed/deployed.
+
+### New: `massar_whatsapp_bridge/` (Node 22, no web framework)
+- `@whiskeysockets/baileys` **7.0.0-rc14** (release candidate; v6.7.24 is the stable "legacy" line), `pino`, `qrcode-terminal`, all pinned exactly. Linked to the sender number once by scanning a QR code in the terminal; the session is saved in `auth_state/` (git-ignored: it is as sensitive as a password).
+- `POST /send-otp` `{phone, otp, ttl_seconds?}` with header `X-Api-Key` (constant-time compare); `GET /health`. Listens on 127.0.0.1:3001. Validates the number (international digits) and 4-8 digit code, checks the number is on WhatsApp, sends a bilingual (Arabic + English) message. Never logs the code; phone numbers are masked in logs. `SENDER_NUMBER` disables sending if a different account is scanned. Auto-reconnect with back-off; a logged-out session stops with instructions.
+- 20 `node:test` tests (message wording, validation, auth, 401/400/404/413/502/503 paths, "code never in the log"), using a fake WhatsApp connection. Found and fixed a real bug through them (413 reply was cut off by closing the socket too early).
+- `README.md` with the run steps.
+
+### Laravel
+- New `WhatsAppBridgeOtpSender` (`OTP_DRIVER=whatsapp_bridge`; `WHATSAPP_BRIDGE_URL`, `WHATSAPP_BRIDGE_KEY`). Delivery failures become `OtpDeliveryException`; the key and code are never logged. 5 new unit tests.
+- **Code lifetime 60 s → 5 minutes** (`OTP_TTL_SECONDS` default 300) as requested; `PhoneAuthTest` updated. Backend suite: **94 passing**.
+- The existing endpoints already did what the request describes (`/api/auth/phone/register|verify|resend|login`, 6-digit code, Sanctum token) and were kept: they are **not** passwordless — sign-up still takes a password (and email sign-up still exists for people outside Syria). Aliases named `/send-otp` and `/verify-otp` were not added.
+- Local `.env`: `OTP_DRIVER=whatsapp_bridge`, bridge URL/key (random, generated; same value in `massar_whatsapp_bridge/.env`). `OTP_TEST_RECIPIENT=963981174823` is still set, so locally every code goes to that number whatever number is typed — remove that line to test with real numbers.
+
+### Flutter
+- "Resend code" now unlocks **60 s after a code is sent** (new `OtpState.resendAvailableAt`) instead of only when the code expires, so a 5-minute code does not mean a 5-minute wait. 2 new tests (screen + bloc), mutation-checked.
+- Test helper fix: `ProvinceData` (home_page_model.dart) gained a required `places` field in the owner's cities/places work, which stopped `test/search_bloc_test.dart` and `test/search_page_test.dart` from compiling; `test/helpers/search_fakes.dart` now passes `places: const []`. Flutter suite: **169 passing + 1 pre-existing failure** (`test/widget_test.dart`, the untouched counter template).
+
+### Not verified
+- **A real message reaching a phone.** Verified: Baileys reaches WhatsApp and prints the QR code; the real Laravel sender talks correctly to the real bridge server (with a fake WhatsApp connection). Linking needs the owner's phone.
+- WhatsApp's terms forbid automated messages from unofficial clients: the number can be banned (and new-chat volume is rate-limited by WhatsApp). The official Cloud API driver (`OTP_DRIVER=whatsapp`) remains the safe option for production.
+
+---
+
+## 2026-11-07 — Fix: admin place images (500 error), laptop-sized windows, offer-card overflow
+
+**Type**: Bug fixes (Laravel admin + Flutter). Backups of the modified pre-existing files were taken to the session scratchpad. Nothing committed/pushed/deployed.
+
+### Backend — adding images to a place gave a 500
+- **Cause**: `Place::images` is cast to an array (and always read as one), but `Admin/PlaceController` still ran `json_decode()` on it in `update()` (the reported 500: `json_decode(): Argument #1 must be of type string, array given`), `destroy()` and `edit()`, and ran `json_encode()` before saving, which the cast encoded a second time — so photos added through the admin form were stored unreadable and showed as "no images". Creating a place **without** photos also failed (500: the `images` column has no default).
+- **Fix**: `PlaceController` passes plain arrays (new private `storeImages()`; `[]` when no photos), deletes the old files from `$place->images` directly, and on update saves the new files before deleting the old ones. `Place::getImagesAttribute` also understands the old double-encoded format, so the 3 places already saved that way show their photos again — no data was modified.
+- **Tests**: new `tests/Feature/AdminPlaceImagesTest.php` (12 tests: create with/without photos, edit page, add photos to a place that had none, replace photos and delete old files, keep photos when none uploaded, reject non-image files, delete place and its files, list thumbnail, legacy double-encoded value). Written first and seen failing for the three bugs above. Backend suite: **89 passing**.
+
+### Flutter — wrong size on a laptop
+- `.h` scales everything by window width / 375, so a ~1400px-wide window drew everything ~3.7x too big and overflowed. `SizeUtils` now caps the scaling width at `MAX_APP_WIDTH` (480) and the new `lib/app/widget/app_frame.dart` (`AppFrame`, used in `main.dart`'s `MaterialApp.builder`) draws the app in a centred 480-wide column on wider windows (phones are untouched; `MediaQuery` inside reports the column size so dialogs/sheets fit it).
+- Home offer cards were 250.h tall but need up to ~256.h for a two-line description ("bottom overflowed" stripes); now 280.h.
+- **Tests**: new `test/app_frame_test.dart` (6 tests, mutation-checked). Verified live on a 1400x800 window (Home, Search, Profile, Login, Sign up). Flutter: 167 passing + 1 pre-existing failure (`test/widget_test.dart`, the untouched counter template).
+- Known (web only): on `flutter run -d web-server`, images from `/storage/...` and `i.pravatar.cc` are blocked by the browser's CORS policy; the phone and Windows builds are not affected.
+
+---
+
+## 2026-10-31 — Settings: language (English/Arabic), light/dark mode, edit name, change password
+
+**Type**: Feature (Flutter) + backend tests. Backups of every modified pre-existing file were taken to the session scratchpad before editing. Nothing committed/pushed/deployed.
+
+### Backend (`massar_backend/`)
+- **No code change** — `PUT /api/auth/profile` and `POST /api/auth/change-password` already existed. New `tests/Feature/ProfileTest.php` (13 tests: name change, email untouched, phone-only account, taken name → 422 field error, own name allowed, empty name, guest 401; password change, wrong current → 400, mismatch/short → 422, phone account, guest 401). Backend suite: **77 passing** (against the throwaway `massar_test` DB).
+- Doc fix: `PROJECT_SPECIFICATION.md` listed the change-password fields as `current_password/password`; the real ones are `old_password/new_password/new_password_confirmation`.
+
+### Flutter (`massar/`)
+- **New core**: `core/settings/` (`SettingsBloc`/event/state, saved in `SecureStorage`: `app_language`, `app_theme_mode`), `core/l10n/app_strings.dart` (English/Arabic, `context.s`, `message()` for known server texts), `core/resource/app_colors.dart` (`AppColors` theme extension, `context.appColors`).
+- **New screens/blocs**: `edit_profile_screen/` (name), `change_password_screen/`, `pages/profile_page/bloc/` (`ProfileBloc` reads the saved user), `widget/language_sheet.dart`, `widget/app_loader.dart` (loading GIF, inverted on the light theme).
+- **Modified**: `main.dart` (settings bloc, `theme`/`darkTheme`/`themeMode`/`locale`/localization delegates, status-bar style), `pubspec.yaml` (+`flutter_localizations`), `theme_manager.dart` (`getApplicationTheme(brightness:)`, switch/snackbar/progress themes), `di.dart`, `AuthService`/`AuthRepository` (`updateName`, `changePassword`), `ApiException.displayMessage` (first field error of a 422), `SecureStorage` (+language/theme), and every screen/widget that hard-coded colours or English text: Home, Search, Favorites, Profile, Login, Sign-up, Code screen, error screen, bottom nav, `CustomTextInput` (now follows the language direction instead of always RTL), `CustomButton`, `LoginBtn`, `AuthScaffold`.
+- **Behaviour**: dark + English by default; **dark mode is the previous look unchanged**. Choosing Arabic flips the whole UI to RTL. Choices persist across restart and logout and apply before the first frame. Guests can change language and mode from the Profile tab.
+- **Bugs found while testing and fixed**: (1) the long Arabic login title overflowed the fixed-height header → title now scales to one line; (2) the Search dropdowns showed empty boxes in Arabic (a bare `TextStyle` dropped the app font) → built from the theme's text style; (3) the loading animation was invisible on the light theme → inverted there; (4) the Login button disappeared into the page in dark mode → kept black; (5) the Profile header used a stock photo from `i.pravatar.cc` for every user → replaced by an initial-letter avatar (also removes a network dependency from tests).
+
+### Testing
+- **Flutter**: `flutter analyze` — 0 errors, 0 warnings. `flutter test` — **161 passing**; 1 failing = the untouched default `test/widget_test.dart` counter template (pre-existing). New: `settings_bloc_test`, `app_strings_test` (every word differs in Arabic; known server messages translated; reads the backend controller so an untranslated new message fails), `profile_blocs_test`, `settings_screens_test` (Profile tab signed-in/guest, mode switch, language sheet → Arabic + RTL, edit name, change password, layout of all auth/settings screens in en/ar × light/dark, WCAG-contrast checks of both palettes), `auth_service_test` additions. Mutation check: removing the title scaling makes the Arabic-title test fail.
+- **Live** (Flutter web → real backend, built-in browser, 360px): guest Profile → switch light; language sheet → Arabic (RTL, mirrored nav bar); login in Arabic; Profile shows the real name; **edit name** ("Moaz QA" saved, header updated, confirmation shown, backend returned the new name); **change password** — wrong current → Arabic "كلمة المرور الحالية غير صحيحة", correct → changed (backend: new password logs in 200, old 401); Search/Home in light and dark Arabic; settings survived a full server restart. Throwaway test account deleted afterwards.
+- **Not tested**: physical device/emulator; screen-reader/accessibility beyond the contrast checks; the Home app-bar avatar (unchanged, still a stock photo that fails to load on web).
+
+### Remaining / flagged
+- The API answers in English; Arabic comes from the client-side dictionary. A message added to the backend without a dictionary entry shows in English (the backend-scan test catches `PhoneAuthController`; other controllers aren't scanned).
+- Offer/place/city names are shown as stored (not translated).
+- "About" row is still a placeholder; email/phone editing and profile pictures are not built.
+- Dark mode keeps two low-contrast greys from the original design (placeholder hints on white fields; grey captions on the light sheet, ~2.6:1) — left as they were.
+
+---
+
+## 2026-10-31 — Phone number + email authentication with WhatsApp OTP
+
+**Type**: Feature. **Email auth was kept** (users outside Syria sign in/up with email); phone is added alongside it. Backups of every modified pre-existing file were taken to the session scratchpad before editing. Nothing committed/pushed/deployed.
+
+### Backend (`massar_backend/`)
+- **Migrations** (applied to the **dev** DB only): `2026_10_31_190000_add_phone_to_users_table` (`users.email` → nullable; `phone` string(20) nullable unique; `phone_verified_at`), `2026_10_31_190100_create_phone_otps_table` (`phone`, `code_hash`, `attempts`, `expires_at`, `consumed_at`, index `phone,created_at`).
+- **New**: `config/otp.php`; `app/Support/PhoneNumber.php` (normalizes `0981174823` → `963981174823`; Syrian mobiles must match `^9639\d{8}$`); `app/Models/PhoneOtp.php`; `app/Services/Otp/` (`OtpSender` interface, `LogOtpSender`, `WhatsAppCloudOtpSender`, `OtpService`, `VerifyResult`, `OtpThrottledException`, `OtpDeliveryException`); `app/Http/Controllers/Api/PhoneAuthController.php`.
+- **Modified**: `User` model (+`phone`, `phone_verified_at` cast), `UserResource` (+`phone`), `AppServiceProvider` (binds `OtpSender` from `OTP_DRIVER`), `routes/api.php`, `.env.example` (OTP variables documented), `AuthController::register` (email sign-up: `name` now optional — a unique one is derived from the email — and `password_confirmation` optional, so the sign-up screen needs only identifier + password; the existing client contract still works).
+- **Endpoints** (public, `api.rate_limit`): `POST /api/auth/phone/register` (201 → `{phone, expires_in}`), `/verify` (→ `{user, token, token_type}`), `/resend`, `/login` (404 "No account found with this number", 401 "Invalid credentials", 403 "Please confirm your phone number first." with `data.requires_verification`).
+- **OTP rules**: 6 digits, random; stored only as `HMAC-SHA256(phone|code, APP_KEY)`; valid **60 s**; max 5 wrong attempts per code; max 5 codes/hour/number; single use; a new code invalidates the old one. `OTP_TEST_RECIPIENT` redirects every code to one number (local `.env` = `963981174823`). `LogOtpSender` writes `[OTP] code …` to `laravel.log` and refuses to run in production.
+- **Database changes**: yes (above); existing users untouched.
+
+### Flutter (`massar/`)
+- **Modified**: `DioService` (new `ApiException` carrying status code + response body; message unchanged for existing callers), `AuthUser` (email/phone nullable), `AuthService`/`AuthRepository` (`login(identifier, password)` picks the email or phone endpoint, `registerWithEmail`, `registerWithPhone`, `verifyOtp`, `resendOtp`), `SecureStorage` (+`saveSession`), `di.dart`, `LoginBloc`/`LoginScreen` (identifier field "Phone number or email"; "Sign up" link; an unconfirmed number opens the code screen and requests a fresh code).
+- **New**: `SignUpScreen` + `SignUpBloc`; `OtpScreen` + `OtpBloc` (injectable clock; 1:00 countdown; Resend only after expiry; digits-only 6-char field); `lib/app/widget/auth_scaffold.dart`; `core/auth/otp_challenge.dart`. After a successful code the three auth screens close together and the user is back where they were, logged in.
+
+### Testing
+- **Laravel**: 64 tests passing (phone normalization, OTP expiry/attempts/throttle/single-use/replace, all four endpoints, email register/login regression, sender payloads). Run against a throwaway MySQL DB `massar_test` through a new `DatabaseTestCase` guard that refuses to wipe any DB not named `massar_test*`. Mutation check (TTL changed) correctly fails tests.
+- **Flutter**: `flutter analyze` — 0 errors / 0 warnings (infos pre-existing). `flutter test` — 92 passing; 1 failing = the untouched default `test/widget_test.dart` counter template (pre-existing). New: `auth_service_test`, `sign_up_bloc_test`, `otp_bloc_test`, `auth_screens_test` (login/sign-up/code screens and the whole chain); `login_bloc_test` rewritten.
+- **Live** (Flutter web app → real backend, built-in browser, 360px wide): unknown number → "No account found with this number"; sign-up with a made-up number → code screen "+963 999 999 901" with live countdown; wrong code → "The code is incorrect." (countdown keeps running); code read from `laravel.log` → logged in and back on Home. Test user/OTP rows deleted afterwards.
+- **Not tested**: **actual WhatsApp delivery** (no provider credentials; `WhatsAppCloudOtpSender` verified only with a faked HTTP client); the 60-second expiry in the live app (covered by the fake-clock widget/bloc tests); email sign-up in the live UI (covered by backend + widget tests); a physical device/emulator.
+
+### Remaining / flagged
+- Choose the WhatsApp provider and supply credentials (Meta Cloud API: token, phone-number id, approved authentication template), then set `OTP_DRIVER=whatsapp` in production.
+- The "phone number is registered?" answers are an intentional account-existence disclosure (product requirement); rate limits are the mitigation.
+- On Flutter web, offer images from `192.168.1.9:8000/storage` are blocked by CORS (web-only; unrelated to this change).
+
+---
+
+## 2026-10-31 — Search feature (Flutter + backend fixes) and login moved to the bloc architecture
+
+**Type**: Feature + bug fixes. Backups of every modified pre-existing file were taken to the session scratchpad before editing.
+
+### Backend (`massar_backend/`)
+- **`app/Http/Controllers/Api/SearchController.php`** — **bug fix**: `index()` used `$request->query` (Laravel's query-string `InputBag`) as the search term, so **every keyword search returned HTTP 500** ("Object of class InputBag could not be converted to string", confirmed in `storage/logs/laravel.log`). Now `$request->input('query')`. The same defect remains in the *unrouted* `searchProvinces()` / `searchOffers()` — deliberately not touched.
+- **`routes/api.php`** — `GET /api/search` moved out of the `auth:sanctum` group into the public group (Guest Mode: Smart Search must not require login). Rate limit unchanged (60/min).
+- **APIs affected**: `GET /api/search` (auth requirement removed; response shape unchanged). Verified live: guest → 200; keyword, no-match (`status:true`, empty list), type/province/sort filters; invalid `type` → 422 `Validation failed`; `POST /api/ratings` without a token → still 401; `GET /api/auth/profile` and `/api/favorites` as a guest → still 401.
+- **Database changes**: none.
+
+### Flutter (`massar/`)
+- **New** `lib/app/presentation/pages/search_page/` in the Home-page architecture: `bloc/` (`search_event`, `search_state` with `NetworkStatus`, `search_bloc`), `core/` (`search_service`, `search_repo`), `model/search_model.dart` (`SearchFilters`, `SearchPagination`, `SearchResult` — reuses the existing `Place`/`ProvinceData`), `widget/search_widget.dart`, `view/search_page.dart` (replaces the placeholder). Registered in `core/di.dart`.
+- Behavior: keyword + type chips + city dropdown + sort, pagination ("load more" with de-duplication), stale-response protection, loader / `ErrorScreen` / "No results found" (empty result = `success`, deliberately unlike `HomePageBloc`). Guests see "Sign in to view price" (tap → login → the same screen updates with the real price range).
+- **Modified** `lib/app/widget/custom_text_input.dart` — added optional `onSubmitted` / `textInputAction` (backward compatible; no existing caller changed).
+- **Login converted to the bloc pattern**: **new** `presentation/login_screen/bloc/{login_event,login_state,login_bloc}.dart`; `view/login_screen.dart` is now `LoginScreen` (BlocProvider) → `LoginView`. UI and behavior unchanged. `LoginBloc` registered in `di.dart`.
+- **Bugs found by the tests and fixed before shipping**: the search button was an `ElevatedButton` whose 24px default padding left 5.8px for its icon (real overflow, not a test artifact) → replaced by a small private icon button; the type chips could overflow on narrow screens → `Wrap`; hint "Search places..." rendered as "...Search places" in the RTL field → trailing dots removed; "1 results" → "1 result".
+
+### Testing
+- **Flutter**: `flutter analyze` — 0 errors, 0 warnings (31 pre-existing style infos). `flutter test` — **41 passing**; 1 failing = the untouched default `test/widget_test.dart` counter template (pre-existing, unrelated). New: `search_service_test` (parses a **real captured backend response** saved in `test/fixtures/`, Arabic query encoding, 422 handling), `search_bloc_test`, `search_page_test`, `login_bloc_test`, `login_screen_test`, helpers in `test/helpers/`. Widget tests load the real ReadexPro font so overflow checks are representative.
+- **Laravel**: `php artisan test` 2/2; `php -l` clean; route table checked.
+- **Live end-to-end** (real Flutter app, web target, against the real backend on `192.168.1.9:8000`, driven in the built-in browser): Home loads; Search tab; keyword "sultan" → 1 result; Hotels chip keeps the typed text → "No results found"; city Aleppo → none, Damascus → 3; sort Name (A-Z) reorders; guest → "Sign in" → empty-field message → wrong password ("Invalid credentials") → correct password → back on the same results with prices shown. Request URLs confirmed from the app's console log.
+- **Not tested**: on a physical phone/emulator (no device attached; LDPlayer wasn't running); the Milestone 2 `integration_test` was not re-run.
+
+### Remaining / flagged
+- Prices are hidden only client-side; the API still returns them to guests; the Home Offers cards still show prices to guests (Known Bugs #16).
+- Favorites and Profile tabs remain static (no API) — not converted because they have no flows to convert yet.
+
+---
+
+## 2026-10-01 — Guest browsing routes fixed (province/place details required login)
+
+**Type**: Backend bug fix. `routes/api.php` registered `GET /api/provinces/{id}` twice; Laravel uses the *first* match and the first one (via `Route::apiResource('provinces', …)`) sat inside `auth:sanctum`, so the "public" duplicates below it were dead code and **province list/detail and `GET /api/places/{id}` all required login**.
+- `apiResource('provinces')` limited to `store`, `update`, `destroy` (still auth-protected, same URIs/names); `places/{id}` and the provinces reads are in the single public group; a fully redundant second route group was deleted.
+- Verified live: `GET /api/provinces/3`, `/api/provinces`, `/api/places/1` → 200 without a token; `POST /api/provinces` → 401. Tests 2/2. No response shape changed. Resolves Known Bugs #2 and #14.
+
+---
+
+## 2026-09-25 — API image fields return relative paths
+
+**Type**: Backend change requested by the project owner. Audited every place the API returns an image: only the four Resource classes build image values (`OfferResource.image`, `PlaceResource.images[]`, `ProvinceResource.image`, `UserResource.profile_image`); all now return `/storage/<path>` (never `http://…`/an IP). Endpoints that bypass the Resources (`PlaceController@index`, `RatingController` lists) already returned raw relative paths. Verified live on offers/provinces. Trade-off noted: the hard-coded `/storage/` prefix assumes local-disk storage (revisit if S3-compatible storage is adopted). The Flutter app prepends `getBaseUrl()`.
+- (2026-09-15, superseded the same month: `OfferResource` briefly returned full URLs via `Storage::disk('public')->url()`.)
+
+---
+
+## 2026-09-15 — Neon attempt abandoned; S3 adapter added
+
+- **Neon PostgreSQL**: connection to the provided database failed ("server closed the connection unexpectedly") after fixing a real bug (a leftover `DB_PORT=3306` in `.env` overrode the implicit Postgres port); at the project owner's direction work stopped and the local `pdo_pgsql` PHP extension was **re-disabled**. **No migration was run** against Neon and the connection string was never written to any file. Local development stays on MySQL.
+- **`composer.json` / `composer.lock`**: added `league/flysystem-aws-s3-v3` (required for Laravel's `s3` disk; additive, unused until `FILESYSTEM_PUBLIC_DRIVER=s3`).
+
+---
+
+## 2026-07-25 — Phase 4: GitHub Push Verified; Production Deployment Plan Written
+
+**Type**: Documentation and verification only — no code changes, no API changes, no accounts created, nothing deployed. Project owner confirmed they pushed the workspace to GitHub and requested a full deployment plan before any external action.
+
+### Verified (not taken on trust)
+
+- **The push actually landed**: `git fetch origin` succeeded (no auth prompt this time — likely a cached credential from the project owner's own push), then `git log origin/main` compared against local `main` — both at commit `6baf04c`, confirming they're identical.
+- **Repository contents, checked against the real pushed tree** (`git ls-tree -r origin/main`), not just the pre-push local audit: 319 files total; `massar/`, `massar_backend/`, and `docs/` all present at the top level; zero `.env` files; zero `backups/` directory; no build artifacts.
+
+### Added
+
+- **`docs/DEPLOYMENT_PLAN.md`** — the requested production deployment roadmap, covering:
+  - **Backend**: Render Root Directory (`massar_backend` — the critical monorepo-specific setting), build/start commands, full env var list, and why migrations should run manually on first deploy rather than automatically on every boot (Postgres-specific migration behavior is unverified locally — no `pdo_pgsql` driver available in this environment — stated as a real unknown, not assumed safe).
+  - **Database**: MySQL→PostgreSQL mapping (no code change needed — `config/database.php` already ships both), migration compatibility (already verified in Phase 1 audit, migration-by-migration), seeding/admin rotation.
+  - **API verification**: an endpoint checklist that explicitly separates "verify the backend works over HTTPS" (achievable for every endpoint via direct API calls) from "verify it in the Flutter app" (only possible for Offers today — Provinces, Places, Favorites, Search, and Ratings have no Flutter UI yet, regardless of where the backend is hosted).
+  - **Flutter integration**: the precise one-line/one-file change needed in `local_host.dart` (not made yet), plus an explicit, honest callout that the "guest cannot see prices until sign-in" and "resume action after sign-in" checks requested cannot be verified yet because **Milestone 3 (Guest Mode price-masking) has not been implemented** — deployment does not close that gap, and this plan does not attempt to close it either, since that would be an unauthorized scope expansion into feature code.
+  - **Execution order with 9 explicit approval gates**, distinguishing steps that need the project owner's direct action (account creation) from steps the assistant could execute once approved.
+
+### Explicitly not done
+
+- No Render or Neon account was created (per explicit instruction).
+- No application code was modified (per explicit instruction) — including `local_host.dart`, which the plan describes changing but does not change.
+- No API was changed.
+
+---
+
+## 2026-07-25 — Monorepo Initialized and Committed; Push Handed to Project Owner
+
+**Type**: Local git repository setup. Project owner provided the GitHub repository (`https://github.com/Moaz-alnahas/massar_workspace.git`) and requested the workspace be initialized, reviewed, committed, and pushed as a single repository — each command explained beforehand and verified after, per their explicit instruction.
+
+### Done
+
+1. **`git init` at the workspace root only** (`massar_workspace/`). Verified: `git rev-parse --is-inside-work-tree` returned `true`; explicitly confirmed no `.git` exists inside `massar/` or `massar_backend/` (would violate the single-repo requirement).
+2. **Default branch set to `main`** (explicit, not left to installation default).
+3. **Full dry-run review before staging anything** (`git add -A -n`): 319 files across `massar/` (182), `massar_backend/` (124), `docs/` (12), and the root `.gitignore` (1). Specifically checked and confirmed clean: no `.env` (only `.env.example`, a safe template), no `backups/`, no `vendor/`/`node_modules/`/`build/`/`.dart_tool/`, no compiled Blade view cache. `git check-ignore -v massar_backend/.env` confirmed the real `.env` is actively excluded, not just absent by coincidence.
+4. **Staged and committed** — `git diff --cached --name-only` count matched the dry-run count exactly (319) before committing, with one final `.env` grep against the staged list. Commit `6baf04c` on branch `main`.
+5. **Remote added**: `origin` → `https://github.com/Moaz-alnahas/massar_workspace.git`.
+6. **Push attempted and failed**: no git credential helper is configured in this environment (`git config --global credential.helper` returns empty) and no SSH key exists (`~/.ssh/` absent, SSH auth test returned "Permission denied (publickey)"). `git push -u origin main` was run with a bounded 20-second timeout rather than left to hang indefinitely; it timed out (exit 124) waiting for interactive credentials. Given the choice between providing a Personal Access Token, configuring Git Credential Manager for an interactive browser login, or pushing it themselves, **the project owner chose to push it themselves** from their own terminal, using the already-prepared local commit and remote.
+
+### Explicitly not done
+
+- **The actual push to GitHub has not happened yet** (as of this entry) — it's the project owner's action to take. This will be verified and this entry (or a follow-up one) updated once confirmed, rather than assumed.
+- No Render or Neon work — explicitly out of scope until after the push is confirmed and approved.
+- No Flutter or Laravel code was modified as part of this git setup, per the project owner's constraint ("do not modify Flutter or Laravel code unless required to complete the Git setup safely") — none of it was required.
+
+---
+
 ## 2026-07-24 — Repository Structure Correction: Single Monorepo
 
 **Type**: Local repository change (reversal) + documentation update. Project owner explicitly requested a single Git repository for the entire workspace (`massar/` + `massar_backend/` together) instead of a backend-only repository.

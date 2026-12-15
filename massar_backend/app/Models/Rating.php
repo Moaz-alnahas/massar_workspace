@@ -10,7 +10,7 @@ class Rating extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'place_id', 'rating'];
+    protected $fillable = ['user_id', 'place_id', 'rating', 'comment'];
 
     protected static function booted(): void
     {

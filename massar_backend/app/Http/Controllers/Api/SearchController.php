@@ -40,7 +40,7 @@ class SearchController extends Controller
         $query = Place::with(['province', 'ratings']);
 
         if ($request->filled('query')) {
-            $searchTerm = $request->query;
+            $searchTerm = $request->input('query');
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('name', 'LIKE', "%{$searchTerm}%")
                   ->orWhere('description', 'LIKE', "%{$searchTerm}%");

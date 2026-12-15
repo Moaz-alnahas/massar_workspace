@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\OfferResource;
 use App\Http\Resources\PlaceResource;
 use App\Http\Resources\ProvinceResource;
+use App\Models\Place;
 use App\Models\Province;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
@@ -44,23 +46,114 @@ class ProvinceController extends Controller
         return $this->successResponse(new ProvinceResource($province), 'Province created successfully', 201);
     }
 
-    public function show(string $id)
+    /**
+     * GET /api/provinces/{id}?places_limit=4
+     * The city, a short preview of its best places (4 by default; the full
+     * list is paged by places() below), its offers, and how many
+     * restaurants and hotels it has.
+     */
+    public function show(Request $request, string $id)
     {
-        $province = Province::with(['places' => function($query) {
-            $query->withCount('ratings')->orderBy('rating', 'desc');
-        }, 'offers'])->find($id);
+        $validator = Validator::make($request->all(), [
+            'places_limit' => 'nullable|integer|min:0|max:100',
+        ]);
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors());
+        }
+
+        // Public route: read the Bearer token (if any) through Sanctum so
+        // each place carries the signed-in user's is_favorite flag.
+        $userId = $request->user('sanctum')?->id;
+        $limit = (int) $request->input('places_limit', 4);
+
+        $province = Province::withCount(['places', 'restaurants', 'hotels'])
+            ->with('offers')
+            ->find($id);
 
         if (!$province) {
             return $this->notFoundResponse('Province not found');
         }
 
+        $places = $limit > 0
+            ? self::placesQuery($province->id, $userId)->limit($limit)->get()
+            : collect();
+
         $response = [
             'province' => new ProvinceResource($province),
-            'places' => PlaceResource::collection($province->places),
-            'offers' => $province->offers,
+            'places' => PlaceResource::collection($places),
+            'offers' => OfferResource::collection($province->offers),
         ];
 
         return $this->successResponse($response);
+    }
+
+    /**
+     * GET /api/provinces/{id}/places?type=restaurant|hotel&q=&page=1&per_page=20
+     * Every place of the city, a page at a time, best rated first (then
+     * those with a phone number, then by name).
+     */
+    public function places(Request $request, string $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'type' => 'nullable|in:restaurant,hotel',
+            'q' => 'nullable|string|max:100',
+            'page' => 'nullable|integer|min:1',
+            'per_page' => 'nullable|integer|min:1|max:50',
+        ]);
+        if ($validator->fails()) {
+            return $this->validationErrorResponse($validator->errors());
+        }
+
+        $province = Province::withCount(['places', 'restaurants', 'hotels'])->find($id);
+        if (!$province) {
+            return $this->notFoundResponse('Province not found');
+        }
+
+        $query = self::placesQuery($province->id, $request->user('sanctum')?->id);
+
+        if ($request->filled('type')) {
+            $query->where('type', $request->input('type'));
+        }
+        if ($request->filled('q')) {
+            $term = '%' . addcslashes(trim($request->input('q')), '%_\\') . '%';
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', $term)->orWhere('name_en', 'like', $term);
+            });
+        }
+
+        $page = $query->paginate((int) $request->input('per_page', 20));
+
+        return $this->successResponse([
+            'places' => PlaceResource::collection($page->items()),
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+            ],
+            'counts' => [
+                'all' => (int) $province->places_count,
+                'restaurant' => (int) $province->restaurants_count,
+                'hotel' => (int) $province->hotels_count,
+            ],
+        ]);
+    }
+
+    /** A city's places with the user's flags, in the order the app shows them. */
+    private static function placesQuery(int $provinceId, ?int $userId)
+    {
+        return Place::where('province_id', $provinceId)
+            ->withMyRating($userId)
+            ->withExists([
+                'favorites as is_favorite' => function ($q) use ($userId) {
+                    $q->where('user_id', $userId ?? 0);
+                },
+            ])
+            ->orderByDesc('rating')
+            ->orderByDesc('ratings_count')
+            ->orderByRaw("CASE WHEN phone IS NULL OR phone = '' THEN 1 ELSE 0 END")
+            ->orderBy('name')
+            ->orderBy('id');
     }
 
     public function update(Request $request, string $id)

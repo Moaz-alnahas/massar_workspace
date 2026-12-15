@@ -1,0 +1,218 @@
+import 'package:massar/app/core/model/json_read.dart';
+import 'package:massar/app/core/model/offer_model.dart';
+
+/// A restaurant or hotel, as `GET /api/places/{id}` (and the lists that
+/// embed places) return it.
+class Place {
+  final int id;
+  final String name;
+
+  /// English name when the place has one (imported places often do).
+  final String? nameEn;
+
+  /// Street address, when known.
+  final String? address;
+
+  /// `restaurant` or `hotel`.
+  final String type;
+  final String description;
+
+  /// English description, when the place has one.
+  final String? descriptionEn;
+
+  /// Relative `/storage/...` paths (see `imageUrl`).
+  final List<String> images;
+  final String minPrice;
+  final String maxPrice;
+
+  /// "HH:mm", or null when the API did not send it.
+  final String? openingTime;
+  final String? closingTime;
+  /// Average stars (0 when nobody rated yet).
+  final double rating;
+
+  /// How many people rated it.
+  final int ratingsCount;
+
+  /// The signed-in user's own stars and comment; null when they have not
+  /// rated it (or are signed out).
+  final int? myRating;
+  final String? myComment;
+
+  /// The number to call, or null when the place has none yet.
+  final String? phone;
+
+  /// Where the place is; both null until an admin sets its location.
+  final double? latitude;
+  final double? longitude;
+
+  final int? provinceId;
+  final String? provinceName;
+  final String? provinceNameEn;
+
+  /// Only filled by the place details endpoint.
+  final List<OfferData> offers;
+
+  /// Mutable on purpose: the favorites bloc flips it optimistically.
+  bool isFavorite;
+
+  Place({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.description,
+    required this.images,
+    required this.minPrice,
+    required this.maxPrice,
+    required this.isFavorite,
+    required this.rating,
+    this.ratingsCount = 0,
+    this.myRating,
+    this.myComment,
+    this.nameEn,
+    this.descriptionEn,
+    this.address,
+    this.openingTime,
+    this.closingTime,
+    this.phone,
+    this.latitude,
+    this.longitude,
+    this.provinceId,
+    this.provinceName,
+    this.provinceNameEn,
+    this.offers = const [],
+  });
+
+  bool get isRestaurant => type == 'restaurant';
+
+  bool get hasPhone => phone != null && phone!.trim().isNotEmpty;
+
+  /// The name for the app's language: the English one in English when the
+  /// place has it, otherwise [name].
+  String nameFor({required bool arabic}) =>
+      !arabic && nameEn != null && nameEn!.isNotEmpty ? nameEn! : name;
+
+  /// The description for the app's language (English one in English when
+  /// the place has it).
+  String descriptionFor({required bool arabic}) =>
+      !arabic && descriptionEn != null && descriptionEn!.trim().isNotEmpty
+          ? descriptionEn!
+          : description;
+
+  /// The city's name for the app's language, or null when unknown.
+  String? provinceNameFor({required bool arabic}) =>
+      !arabic && provinceNameEn != null && provinceNameEn!.isNotEmpty
+          ? provinceNameEn
+          : provinceName;
+
+  /// False when the place has no prices (imported places): screens then
+  /// show "Not specified" instead of zero.
+  bool get hasPrice {
+    final min = double.tryParse(minPrice) ?? 0;
+    final max = double.tryParse(maxPrice) ?? 0;
+    return min > 0 || max > 0;
+  }
+
+  /// A copy with new rating numbers (after the user rated it).
+  Place withRating({
+    required double rating,
+    required int ratingsCount,
+    required int? myRating,
+    required String? myComment,
+  }) =>
+      Place(
+        id: id,
+        name: name,
+        nameEn: nameEn,
+        address: address,
+        type: type,
+        description: description,
+        descriptionEn: descriptionEn,
+        images: images,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        isFavorite: isFavorite,
+        rating: rating,
+        ratingsCount: ratingsCount,
+        myRating: myRating,
+        myComment: myComment,
+        openingTime: openingTime,
+        closingTime: closingTime,
+        phone: phone,
+        latitude: latitude,
+        longitude: longitude,
+        provinceId: provinceId,
+        provinceName: provinceName,
+        provinceNameEn: provinceNameEn,
+        offers: offers,
+      );
+
+  /// True when the place has a usable position for the map.
+  bool get hasLocation {
+    final lat = latitude;
+    final lng = longitude;
+    return lat != null &&
+        lng != null &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lng >= -180 &&
+        lng <= 180 &&
+        !(lat == 0 && lng == 0);
+  }
+
+  factory Place.fromJson(Map<String, dynamic> json) {
+    final province = JsonRead.map(json['province']);
+    return Place(
+      id: JsonRead.toInt(json['id']),
+      name: JsonRead.string(json['name']),
+      nameEn: JsonRead.stringOrNull(json['name_en']),
+      address: JsonRead.stringOrNull(json['address']),
+      type: JsonRead.string(json['type']),
+      description: JsonRead.string(json['description']),
+      descriptionEn: JsonRead.stringOrNull(json['description_en']),
+      images: json['images'] is List
+          ? (json['images'] as List).map((e) => e.toString()).toList()
+          : const [],
+      minPrice: JsonRead.string(json['min_price'], '0'),
+      maxPrice: JsonRead.string(json['max_price'], '0'),
+      isFavorite: JsonRead.toBool(json['is_favorite']),
+      openingTime: JsonRead.time(json['opening_time']),
+      closingTime: JsonRead.time(json['closing_time']),
+      rating: JsonRead.toDouble(json['rating_avg'] ?? json['rating']),
+      ratingsCount: JsonRead.toInt(json['ratings_count']),
+      myRating: JsonRead.toIntOrNull(json['my_rating']),
+      myComment: JsonRead.stringOrNull(json['my_comment']),
+      phone: JsonRead.stringOrNull(json['phone']),
+      latitude: JsonRead.toDoubleOrNull(json['latitude']),
+      longitude: JsonRead.toDoubleOrNull(json['longitude']),
+      provinceId: JsonRead.toIntOrNull(json['province_id'] ?? province?['id']),
+      provinceName: JsonRead.stringOrNull(province?['name']),
+      provinceNameEn: JsonRead.stringOrNull(province?['name_en']),
+      offers: JsonRead.mapList(json['offers']).map(OfferData.fromJson).toList(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'type': type,
+        'description': description,
+        'images': images,
+        'min_price': minPrice,
+        'max_price': maxPrice,
+        'is_favorite': isFavorite,
+        'opening_time': openingTime,
+        'closing_time': closingTime,
+        'rating': rating,
+        'ratings_count': ratingsCount,
+        'my_rating': myRating,
+        'my_comment': myComment,
+        'name_en': nameEn,
+        'description_en': descriptionEn,
+        'address': address,
+        'phone': phone,
+        'latitude': latitude,
+        'longitude': longitude,
+        'province_id': provinceId,
+      };
+}

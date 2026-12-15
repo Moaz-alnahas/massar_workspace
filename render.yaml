@@ -1,0 +1,54 @@
+# Render Blueprint for Massar: New -> Blueprint -> pick this repo.
+# Values marked sync: false are asked for in the Render dashboard (never commit them).
+services:
+  - type: web
+    name: massar-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerContext: ./massar_backend
+    dockerfilePath: ./massar_backend/Dockerfile
+    healthCheckPath: /up
+    autoDeploy: true
+    buildFilter:
+      paths:
+        - massar_backend/**
+    envVars:
+      - key: APP_NAME
+        value: Massar
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: FILESYSTEM_PUBLIC_DRIVER
+        value: local
+      - key: CORS_ALLOWED_ORIGINS
+        value: "*"
+      - key: OTP_DRIVER
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SEED_ON_BOOT
+        value: "true"

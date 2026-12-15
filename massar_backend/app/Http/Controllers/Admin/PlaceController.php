@@ -16,12 +16,55 @@ class PlaceController extends Controller
         $this->middleware('admin');
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $places = Place::with('province')->latest()->paginate(10);
-        $provinces = Province::all();
-        
-        return view('admin.places.index', compact('places', 'provinces'));
+        $query = Place::with('province');
+
+        if ($request->filled('type')) {
+            $query->where('type', $request->input('type'));
+        }
+        if ($request->filled('province_id')) {
+            $query->where('province_id', $request->input('province_id'));
+        }
+        // "Without phone" lists what still needs a number.
+        if ($request->input('phone') === 'missing') {
+            $query->where(fn ($q) => $q->whereNull('phone')->orWhere('phone', ''));
+        } elseif ($request->input('phone') === 'has') {
+            $query->whereNotNull('phone')->where('phone', '!=', '');
+        }
+        if ($request->filled('search')) {
+            $term = '%' . addcslashes(trim($request->input('search')), '%_\\') . '%';
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', $term)
+                    ->orWhere('name_en', 'like', $term)
+                    ->orWhere('phone', 'like', $term)
+                    ->orWhere('address', 'like', $term);
+            });
+        }
+
+        $places = $query->latest()->paginate(20)->withQueryString();
+        $provinces = Province::orderBy('name')->get();
+        $missingPhones = Place::where(fn ($q) => $q->whereNull('phone')->orWhere('phone', ''))->count();
+
+        return view('admin.places.index', compact('places', 'provinces', 'missingPhones'));
+    }
+
+    /**
+     * PATCH /admin/places/{place}/phone: the quick phone edit on the list.
+     * An empty value removes the number.
+     */
+    public function updatePhone(Request $request, Place $place)
+    {
+        $request->validate([
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\s\-]*$/'],
+        ]);
+
+        $phone = trim((string) $request->input('phone'));
+        $place->update(['phone' => $phone === '' ? null : $phone]);
+
+        return back()->with('success', $phone === ''
+            ? "Phone removed from {$place->name}."
+            : "Phone saved for {$place->name}.");
     }
 
     public function create()
@@ -36,26 +79,29 @@ class PlaceController extends Controller
             'name' => 'required|string|max:255',
             'type' => 'required|in:restaurant,hotel',
             'description' => 'required|string',
+            'name_en' => 'nullable|string|max:255',
+            'description_en' => 'nullable|string',
+            'address' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
+            'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
             'images' => 'nullable|array',
             'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
-            'min_price' => 'required|numeric|min:0',
-            'max_price' => 'required|numeric|min:0',
-            'opening_time' => 'required|string',
-            'closing_time' => 'required|string',
+            'min_price' => 'nullable|numeric|min:0',
+            'max_price' => 'nullable|numeric|min:0',
+            'opening_time' => 'nullable|string',
+            'closing_time' => 'nullable|string',
             'province_id' => 'required|exists:provinces,id',
         ]);
 
-        $data = $request->only(['name', 'type', 'description', 'min_price', 'max_price', 'opening_time', 'closing_time', 'province_id']);
+        $data = $request->only(['name', 'name_en', 'type', 'description', 'description_en', 'address', 'phone', 'latitude', 'longitude', 'min_price', 'max_price', 'opening_time', 'closing_time', 'province_id']);
 
-        // Handle multiple images
-        if ($request->hasFile('images')) {
-            $imagePaths = [];
-            foreach ($request->file('images') as $image) {
-                $path = $image->store('places', 'public');
-                $imagePaths[] = $path;
-            }
-            $data['images'] = json_encode($imagePaths);
-        }
+        // Place::images is cast to an array, so pass a plain array (encoding it
+        // here would store it twice-encoded). The column has no default, so a
+        // place without photos still needs an empty list.
+        $data['images'] = $request->hasFile('images')
+            ? $this->storeImages($request)
+            : [];
 
         Place::create($data);
 
@@ -66,8 +112,6 @@ class PlaceController extends Controller
     public function edit(Place $place)
     {
         $provinces = Province::all();
-        $place->images = $place->images ? json_decode($place->images, true) : [];
-        
         return view('admin.places.edit', compact('place', 'provinces'));
     }
 
@@ -77,31 +121,31 @@ class PlaceController extends Controller
             'name' => 'required|string|max:255',
             'type' => 'required|in:restaurant,hotel',
             'description' => 'required|string',
+            'name_en' => 'nullable|string|max:255',
+            'description_en' => 'nullable|string',
+            'address' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
+            'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
             'images' => 'nullable|array',
             'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
-            'min_price' => 'required|numeric|min:0',
-            'max_price' => 'required|numeric|min:0',
-            'opening_time' => 'required|string',
-            'closing_time' => 'required|string',
+            'min_price' => 'nullable|numeric|min:0',
+            'max_price' => 'nullable|numeric|min:0',
+            'opening_time' => 'nullable|string',
+            'closing_time' => 'nullable|string',
             'province_id' => 'required|exists:provinces,id',
         ]);
 
-        $data = $request->only(['name', 'type', 'description', 'min_price', 'max_price', 'opening_time', 'closing_time', 'province_id']);
+        $data = $request->only(['name', 'name_en', 'type', 'description', 'description_en', 'address', 'phone', 'latitude', 'longitude', 'min_price', 'max_price', 'opening_time', 'closing_time', 'province_id']);
 
         // Handle multiple images
         if ($request->hasFile('images')) {
-            // Delete old images
-            $oldImages = json_decode($place->images, true) ?? [];
-            foreach ($oldImages as $oldImage) {
-                Storage::disk('public')->delete($oldImage);
-            }
+            // Save the new files first, so a failed upload keeps the old images.
+            $newImages = $this->storeImages($request);
 
-            $imagePaths = [];
-            foreach ($request->file('images') as $image) {
-                $path = $image->store('places', 'public');
-                $imagePaths[] = $path;
-            }
-            $data['images'] = json_encode($imagePaths);
+            Storage::disk('public')->delete($place->images);
+
+            $data['images'] = $newImages;
         }
 
         $place->update($data);
@@ -112,15 +156,28 @@ class PlaceController extends Controller
 
     public function destroy(Place $place)
     {
-        // Delete images
-        $images = json_decode($place->images, true) ?? [];
-        foreach ($images as $image) {
-            Storage::disk('public')->delete($image);
-        }
+        Storage::disk('public')->delete($place->images);
 
         $place->delete();
 
         return redirect()->route('admin.places.index')
             ->with('success', 'Place deleted successfully.');
+    }
+
+    /**
+     * Stores the uploaded "images[]" files and returns their paths on the
+     * public disk.
+     *
+     * @return array<int, string>
+     */
+    private function storeImages(Request $request): array
+    {
+        $paths = [];
+
+        foreach ($request->file('images') as $image) {
+            $paths[] = $image->store('places', 'public');
+        }
+
+        return $paths;
     }
 }

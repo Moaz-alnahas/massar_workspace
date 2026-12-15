@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Arabic/English: Material widget texts and right-to-left layout
+  flutter_localizations:
+    sdk: flutter
 
 
   cupertino_icons: ^1.0.8
@@ -24,6 +27,16 @@ dependencies:
   connectivity_plus: ^5.0.2
   internet_connection_checker: ^1.0.0+1
   dio: ^5.9.0
+  image_picker: ^1.2.0
+  # skeleton placeholders while content loads (any version that fits your Flutter)
+  skeletonizer: '>=1.4.0 <4.0.0'
+  # opens the phone app for the "Call" button
+  url_launcher: ^6.3.0
+  # the user's position for the route to a place (permissions included)
+  # 13.x: 14.x needs a newer Flutter than this project (3.27)
+  geolocator: ^13.0.4
+  # Facebook / WhatsApp / Instagram icons in "Who we are"
+  font_awesome_flutter: ^10.9.1
   
 dev_dependencies:
   flutter_test:
@@ -44,18 +57,18 @@ flutter:
       - assets/
       - assets/images/
 
+  # IBM Plex Sans Arabic (SIL Open Font License, see assets/fonts):
+  # professional Arabic + Latin in one family.
   fonts:
-      - family: ReadexPro
+      - family: IBMPlexSansArabic
         fonts:
-          - asset: assets/fonts/ReadexPro-Bold.ttf
+          - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
             weight: 700
-          - asset: assets/fonts/ReadexPro-SemiBold.ttf
+          - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
             weight: 600
-          - asset: assets/fonts/ReadexPro-Medium.ttf
+          - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
             weight: 500
-          - asset: assets/fonts/ReadexPro-Regular.ttf
+          - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
             weight: 400
-          - asset: assets/fonts/ReadexPro-Light.ttf
+          - asset: assets/fonts/IBMPlexSansArabic-Light.ttf
             weight: 300
-          - asset: assets/fonts/ReadexPro-ExtraLight.ttf
-            weight: 200

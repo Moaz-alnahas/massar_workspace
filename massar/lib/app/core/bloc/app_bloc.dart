@@ -18,19 +18,23 @@ class AppBloc extends Bloc<AppEvent, AppState> {
     OnstatedApp event,
     Emitter<AppState> emit,
   ) async {
-    await Future.delayed(const Duration(seconds: 2));
+    final token = await secureStorage.getToken();
 
-    final isLoggedIn = await secureStorage.getLoggedIn();
-
-    if (isLoggedIn) {
+    if (token != null && token.isNotEmpty) {
       emit(IsLoggedIn());
     } else {
       emit(IsNotLoggedIn());
     }
   }
 
-  void _onLogin(LoginRequested event, Emitter<AppState> emit) {
-    emit(IsLoggedIn());
+  void _onLogin(LoginRequested event, Emitter<AppState> emit) async {
+    final token = await secureStorage.getToken();
+
+    if (token != null && token.isNotEmpty) {
+      emit(IsLoggedIn());
+    } else {
+      emit(IsNotLoggedIn());
+    }
   }
 
   void _onLogout(LogoutRequested event, Emitter<AppState> emit) async {

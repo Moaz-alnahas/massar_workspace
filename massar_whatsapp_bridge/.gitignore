@@ -1,0 +1,4 @@
+# The linked WhatsApp session: anyone holding it can send as that number.
+auth_state/
+.env
+node_modules/

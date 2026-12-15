@@ -4,7 +4,6 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 class ProvinceResource extends JsonResource
 {
@@ -18,8 +17,12 @@ class ProvinceResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'image' => $this->image ? Storage::disk('public')->url($this->image) : null,
+            'name_en' => $this->name_en,
+            'image' => $this->image ? '/storage/' . $this->image : null,
             'description' => $this->description,
+            'description_en' => $this->description_en,
+            'restaurants_count' => $this->whenCounted('restaurants'),
+            'hotels_count' => $this->whenCounted('hotels'),
             'places_count' => $this->whenCounted('places'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

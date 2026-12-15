@@ -29,12 +29,25 @@
                     @endforeach
                 </select>
                 
+                <!-- Filter by phone -->
+                <select name="phone" class="border rounded px-3 py-2" onchange="this.form.submit()">
+                    <option value="">Any phone</option>
+                    <option value="missing" {{ request('phone') == 'missing' ? 'selected' : '' }}>Without phone ({{ $missingPhones }})</option>
+                    <option value="has" {{ request('phone') == 'has' ? 'selected' : '' }}>With phone</option>
+                </select>
+
                 <!-- Search -->
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search places..." class="border rounded px-3 py-2">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Name, phone or address" class="border rounded px-3 py-2">
                 <button type="submit" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700">Search</button>
             </form>
         </div>
     </div>
+
+    @if($errors->any())
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            {{ $errors->first() }}
+        </div>
+    @endif
 
     @if(session('success'))
         <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
@@ -51,6 +64,8 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Images</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Province</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price Range</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th>
@@ -62,9 +77,9 @@
                         <tr class="hover:bg-gray-50">
                             <td class="px-6 py-4 whitespace-nowrap">{{ $place->id }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                @php
-                                    $images = json_decode($place->images, true) ?? [];
-                                @endphp
+                             @php
+    $images = $place->images ?? [];
+@endphp
                                 @if(!empty($images))
                                     <img src="{{ asset('storage/' . $images[0]) }}" alt="{{ $place->name }}" class="h-10 w-10 rounded object-cover">
                                 @else
@@ -73,26 +88,54 @@
                                     </div>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap font-medium">{{ $place->name }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">
+                                {{ $place->name }}
+                                @if($place->name_en && $place->name_en !== $place->name)
+                                    <div class="text-xs text-gray-500" dir="ltr">{{ $place->name_en }}</div>
+                                @endif
+                            </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 py-1 text-xs rounded-full {{ $place->type == 'restaurant' ? 'bg-orange-100 text-orange-800' : 'bg-blue-100 text-blue-800' }}">
                                     {{ ucfirst($place->type) }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $place->province->name }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">${{ number_format($place->min_price, 0) }} - ${{ number_format($place->max_price, 0) }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                @php
-                                    $avgRating = $place->ratings()->avg('rating');
-                                @endphp
-                                @if($avgRating)
-                                    <span class="text-yellow-500">★</span> {{ number_format($avgRating, 1) }}
+                                {{-- Quick edit: type the number and press Enter or Save. --}}
+                                <form action="{{ route('admin.places.phone', $place) }}" method="POST" class="flex items-center space-x-1">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="tel" name="phone" value="{{ $place->phone }}" placeholder="Add phone" maxlength="30" dir="ltr"
+                                           aria-label="Phone of {{ $place->name }}"
+                                           class="w-36 border rounded px-2 py-1 text-sm {{ $place->phone ? '' : 'border-amber-400 bg-amber-50' }}">
+                                    <button type="submit" class="text-sm text-indigo-600 hover:text-indigo-900">Save</button>
+                                </form>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if($place->latitude !== null && $place->longitude !== null)
+                                    <a href="https://www.google.com/maps/search/?api=1&query={{ $place->latitude }},{{ $place->longitude }}" target="_blank" rel="noopener" class="text-indigo-600 hover:text-indigo-900">Map</a>
+                                @else
+                                    <span class="text-gray-400">Not set</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ $place->province?->name ?? 'No Province' }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if($place->min_price !== null && $place->max_price !== null)
+                                    ${{ number_format($place->min_price, 0) }} - ${{ number_format($place->max_price, 0) }}
+                                @else
+                                    <span class="text-gray-400">Not set</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @if($place->ratings_count > 0)
+                                    <span class="text-yellow-500">★</span> {{ number_format($place->rating, 1) }}
+                                    <span class="text-xs text-gray-500">({{ $place->ratings_count }})</span>
                                 @else
                                     <span class="text-gray-400">No rating</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                 <a href="{{ route('admin.places.edit', $place) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</a>
+                                <a href="{{ route('admin.offers.create', ['place_id' => $place->id]) }}" class="text-green-600 hover:text-green-900 mr-3">Add offer</a>
                                 <form action="{{ route('admin.places.destroy', $place) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure?')">
                                     @csrf
                                     @method('DELETE')

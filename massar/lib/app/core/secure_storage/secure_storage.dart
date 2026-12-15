@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:massar/app/core/auth/auth_user.dart';
 
 final secureStorage = SecureStorage();
 
@@ -16,6 +19,8 @@ class SecureStorage {
   static const _keyIsLoggedIn = "is_logged_in";
   static const _keyToken = "token";
   static const _keyUser = "cached_user";
+  static const _keyLanguage = "app_language";
+  static const _keyThemeMode = "app_theme_mode";
 
   Future<void> setToken(String token) async {
     await _storage.write(key: _keyToken, value: token);
@@ -27,6 +32,14 @@ class SecureStorage {
 
   Future<void> deleteToken() async {
     await _storage.delete(key: _keyToken);
+  }
+
+  /// يحفظ جلسة الدخول كاملة: التوكن + المستخدم + حالة الدخول
+  /// (used by login, email sign-up and phone verification).
+  Future<void> saveSession(String token, AuthUser user) async {
+    await setToken(token);
+    await setUser(jsonEncode(user.toJson()));
+    await setLoggedIn(true);
   }
 
   /// حفظ بيانات المستخدم المسجل دخوله (كـ JSON)
@@ -51,6 +64,23 @@ class SecureStorage {
   Future<bool> getLoggedIn() async {
     final value = await _storage.read(key: _keyIsLoggedIn);
     return value == "true";
+  }
+
+  /// تفضيلات التطبيق (اللغة والمظهر): تبقى بعد تسجيل الخروج عمداً
+  Future<void> setLanguage(String code) async {
+    await _storage.write(key: _keyLanguage, value: code);
+  }
+
+  Future<String?> getLanguage() async {
+    return await _storage.read(key: _keyLanguage);
+  }
+
+  Future<void> setThemeMode(String mode) async {
+    await _storage.write(key: _keyThemeMode, value: mode);
+  }
+
+  Future<String?> getThemeMode() async {
+    return await _storage.read(key: _keyThemeMode);
   }
 
   /// حذف البيانات (لـ logout) — يمسح حالة الدخول والتوكن والمستخدم المخزن معاً

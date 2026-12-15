@@ -16,14 +16,19 @@ class FavoriteController extends Controller
 
     public function index(Request $request)
     {
+        $perPage = min(max((int) $request->query('per_page', 15), 1), 100);
+
         $favorites = Favorite::where('user_id', $request->user()->id)
+            ->whereHas('place')
             ->with('place.province')
             ->latest()
-            ->paginate(15);
+            ->paginate($perPage);
 
         $places = $favorites->getCollection()->map(function ($favorite) {
+            // Everything in this list is a favorite of this user.
+            $favorite->place->setAttribute('is_favorite', true);
             return new PlaceResource($favorite->place);
-        });
+        })->values();
 
         return $this->successResponse([
             'data' => $places,

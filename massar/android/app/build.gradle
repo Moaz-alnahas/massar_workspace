@@ -5,6 +5,21 @@ plugins {
     id "dev.flutter.flutter-gradle-plugin"
 }
 
+// Values that must not live in git: the Google Maps key (android/local.properties
+// or the MAPS_API_KEY environment variable) and the Play upload key
+// (android/key.properties, see docs/PLAY_STORE_LAUNCH.md).
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader("UTF-8") { reader -> localProperties.load(reader) }
+}
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withReader("UTF-8") { reader -> keystoreProperties.load(reader) }
+}
+
 android {
     namespace = "com.example.massar"
     compileSdk = flutter.compileSdkVersion
@@ -21,21 +36,50 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // "com.example.*" is refused by Google Play: choose the final id BEFORE the first upload,
+        // it can never be changed afterwards.
         applicationId = "com.example.massar"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
+        // NOTE: Google Play requires a recent target (35+ at the time of writing). Flutter 3.27 builds against 34;
+        // raising it needs a newer Android Gradle Plugin / Gradle (and most likely Flutter): see docs/PLAY_STORE_LAUNCH.md.
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        manifestPlaceholders += [
+            MAPS_API_KEY: localProperties.getProperty("MAPS_API_KEY") ?: System.getenv("MAPS_API_KEY") ?: ""
+        ]
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                keyAlias = keystoreProperties["keyAlias"]
+                keyPassword = keystoreProperties["keyPassword"]
+                storeFile = keystoreProperties["storeFile"] ? file(keystoreProperties["storeFile"]) : null
+                storePassword = keystoreProperties["storePassword"]
+            }
+        }
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.debug
+            // Without key.properties a release still builds (signed with the debug key) so that
+            // `flutter run --release` works on your own phone, but such a file is refused by Play:
+            // building the store bundle without the upload key stops with an error (see below).
+            signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
+    }
+}
+
+// `flutter build appbundle` is what gets uploaded to Google Play: never let it be
+// signed with the debug key by accident.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.hasTask(":app:bundleRelease") && !keystorePropertiesFile.exists()) {
+        throw new GradleException(
+            "android/key.properties is missing, so the app bundle would be signed with the debug key " +
+            "(Google Play refuses that). Create the upload key first: see docs/PLAY_STORE_LAUNCH.md."
+        )
     }
 }
 

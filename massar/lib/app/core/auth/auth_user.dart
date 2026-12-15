@@ -2,22 +2,29 @@
 class AuthUser {
   final int id;
   final String name;
-  final String email;
+  final String? email;
+  final String? phone;
   final String? provider;
   final String? profileImage;
 
   AuthUser({
     required this.id,
     required this.name,
-    required this.email,
+    this.email,
+    this.phone,
     this.provider,
     this.profileImage,
   });
 
+  /// Phone sign-ups get a stand-in name ("user_9639...") until the person
+  /// picks a real one.
+  bool get hasPlaceholderName => name.startsWith('user_');
+
   factory AuthUser.fromJson(Map<String, dynamic> json) => AuthUser(
         id: json['id'],
         name: json['name'] ?? '',
-        email: json['email'] ?? '',
+        email: json['email'],
+        phone: json['phone'],
         provider: json['provider'],
         profileImage: json['profile_image'],
       );
@@ -26,6 +33,7 @@ class AuthUser {
         'id': id,
         'name': name,
         'email': email,
+        'phone': phone,
         'provider': provider,
         'profile_image': profileImage,
       };

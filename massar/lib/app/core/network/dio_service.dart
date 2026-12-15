@@ -1,6 +1,58 @@
-// ignore_for_file: avoid_print
-
 import 'package:dio/dio.dart';
+import 'package:massar/app/core/utils/app_logger.dart';
+
+/// A failed request. It still reads like the plain `Exception(message)` it
+/// replaces (same `toString()`), but also carries the HTTP status and the
+/// response body so callers can react to specific cases, e.g. a 403 that
+/// means "confirm your phone number first".
+class ApiException implements Exception {
+  final String message;
+  final int? statusCode;
+  final dynamic data;
+
+  const ApiException(this.message, {this.statusCode, this.data});
+
+  factory ApiException.fromDio(DioException e, String message) => ApiException(
+        message,
+        statusCode: e.response?.statusCode,
+        data: e.response?.data,
+      );
+
+  /// The `data` object of the API envelope (`{status, message, data}`).
+  Map<String, dynamic>? get payload {
+    final body = data;
+    if (body is Map && body['data'] is Map) {
+      return Map<String, dynamic>.from(body['data']);
+    }
+    return null;
+  }
+
+  /// What to show the user: the first field error of a 422 (e.g. "The name
+  /// has already been taken."), otherwise the general message.
+  String get displayMessage {
+    final errors = payload;
+    if (statusCode == 422 && errors != null) {
+      for (final value in errors.values) {
+        if (value is List && value.isNotEmpty) return value.first.toString();
+      }
+    }
+    return message;
+  }
+
+  @override
+  String toString() => 'Exception: $message';
+}
+
+/// Messages for problems that are not the API's own answer. They are written
+/// in English like every other message and translated by `AppStrings.message`.
+class NetworkMessages {
+  static const noConnection =
+      'Could not connect to the server. Check your internet connection and try again.';
+  static const timeout = 'The server took too long to respond. Please try again.';
+  static const serverProblem =
+      'Something went wrong on our side. Please try again later.';
+  static const generic = 'Something went wrong. Please try again.';
+}
 
 class DioService {
   final Dio _dio;
@@ -12,27 +64,13 @@ class DioService {
   // ================================
   Future<dynamic> get(String endpoint, {bool requiresAuth = false}) async {
     try {
-      print("🌍 FULL URL => ${_dio.options.baseUrl}$endpoint");
-
       final response = await _dio.get(
         endpoint,
-        options: Options(
-          extra: {"requiresAuth": requiresAuth},
-        ),
+        options: Options(extra: {"requiresAuth": requiresAuth}),
       );
-
-      print("✅ SUCCESS");
-      print("📦 DATA => ${response.data}");
-
       return response.data;
     } on DioException catch (e) {
-      print("❌ DIO ERROR");
-      print("❌ TYPE => ${e.type}");
-      print("❌ MESSAGE => ${e.message}");
-      print("❌ RESPONSE => ${e.response?.data}");
-      print("❌ STATUS => ${e.response?.statusCode}");
-
-      throw Exception(haveErrorLogic(e));
+      throw ApiException.fromDio(e, haveErrorLogic(e));
     }
   }
 
@@ -48,13 +86,11 @@ class DioService {
       final response = await _dio.post(
         endpoint,
         data: body,
-        options: Options(
-          extra: {"requiresAuth": requiresAuth},
-        ),
+        options: Options(extra: {"requiresAuth": requiresAuth}),
       );
       return response.data;
     } on DioException catch (e) {
-      throw Exception(haveErrorLogic(e));
+      throw ApiException.fromDio(e, haveErrorLogic(e));
     }
   }
 
@@ -63,18 +99,13 @@ class DioService {
   // ================================
   Future<dynamic> delete(String endpoint, {bool requiresAuth = false}) async {
     try {
-      print("📕 [DELETE] Request => $endpoint");
-
       final response = await _dio.delete(
         endpoint,
         options: Options(extra: {"requiresAuth": requiresAuth}),
       );
-      statusOfLog(response, "DELETE");
       return response.data;
     } on DioException catch (e) {
-      print("❌ [DELETE] Error => ${e.response?.statusCode} | ${e.message}");
-      print("❌ [DELETE] Response => ${e.response?.data}");
-      throw Exception(haveErrorLogic(e));
+      throw ApiException.fromDio(e, haveErrorLogic(e));
     }
   }
 
@@ -87,48 +118,61 @@ class DioService {
     bool requiresAuth = false,
   }) async {
     try {
-      print("📙 [PUT] Request => $endpoint");
-      print("📦 [PUT] Body => $body");
-
       final response = await _dio.put(
         endpoint,
         data: body,
         options: Options(extra: {"requiresAuth": requiresAuth}),
       );
-      statusOfLog(response, "PUT");
       return response.data;
     } on DioException catch (e) {
-      print("❌ [PUT] Error => ${e.response?.statusCode} | ${e.message}");
-      print("❌ [PUT] Response => ${e.response?.data}");
-      throw Exception(haveErrorLogic(e));
+      throw ApiException.fromDio(e, haveErrorLogic(e));
     }
-  }
-
-  // ================================
-  // LOG SUCCESSFUL RESPONSE
-  // ================================
-  void statusOfLog(Response response, String method) {
-    print("✅ [$method] Status Code: ${response.statusCode}");
-    print("📨 [$method] Response Body: ${response.data}");
   }
 
   // ================================
   // HANDLE ERRORS
   // ================================
-  String haveErrorLogic(DioException e) {
-    if (e.response != null) {
-      print("⚠️ [DioService] DioException response detected:");
-      print("   🔸 Status Code: ${e.response?.statusCode}");
-      print("   🔸 Data: ${e.response?.data}");
-      print("   🔸 Message: ${e.response?.statusMessage}");
 
-      if (e.response?.data is Map<String, dynamic>) {
-        return e.response?.data["message"] ?? "حدث خطأ في الطلب";
+  /// The message to show for a failed request.
+  ///
+  /// The API's own answer (`{status: false, message: ...}`: "Invalid
+  /// credentials", "The code is incorrect.") is meant for people and is passed
+  /// on. Anything else - a timeout, no internet, a crashed server, an HTML
+  /// error page - becomes a plain sentence instead of a technical one.
+  String haveErrorLogic(DioException e) {
+    final response = e.response;
+
+    if (response != null) {
+      final body = response.data;
+      final status = response.statusCode ?? 0;
+      final message = body is Map ? body['message'] : null;
+
+      appLog('⚠️  [DioService] $status ${response.requestOptions.path}');
+
+      // The API's own envelope.
+      if (body is Map && body['status'] == false && message is String && message.isNotEmpty) {
+        return message;
       }
-      return e.response?.statusMessage ?? "حدث خطأ في الطلب";
+      if (status >= 500) return NetworkMessages.serverProblem;
+      // Laravel's own short answers ("Unauthenticated.", "Too Many Attempts.").
+      if (message is String && message.isNotEmpty) return message;
+      return NetworkMessages.generic;
     }
 
-    print("🚫 [DioService] Network error: ${e.message}");
-    return e.message ?? "فشل الاتصال بالسيرفر";
+    appLog('🚫 [DioService] ${e.type.name}');
+
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return NetworkMessages.timeout;
+      case DioExceptionType.connectionError:
+      case DioExceptionType.badCertificate:
+      case DioExceptionType.unknown:
+        return NetworkMessages.noConnection;
+      case DioExceptionType.cancel:
+      case DioExceptionType.badResponse:
+        return NetworkMessages.generic;
+    }
   }
 }

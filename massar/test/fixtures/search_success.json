@@ -1,0 +1,91 @@
+{
+    "status": true,
+    "message": "Success",
+    "data": {
+        "data": [
+            {
+                "id": 2,
+                "name": "story of mountain",
+                "type": "restaurant",
+                "description": "afasfsafasfsa",
+                "images": [],
+                "min_price": "20000.00",
+                "max_price": "500000.00",
+                "opening_time": "2026-10-31T00:00:12.000000Z",
+                "closing_time": "2026-10-31T00:00:12.000000Z",
+                "rating": 0,
+                "province": {
+                    "id": 3,
+                    "name": "Damascus",
+                    "image": "/storage/provinces/MPhfWh1SHld9MG0EQpdEq0pyU0as8spXjXeLCGyg.jpg",
+                    "description": "damassss",
+                    "created_at": "2026-03-25T04:00:01.000000Z",
+                    "updated_at": "2026-03-25T04:00:01.000000Z"
+                },
+                "created_at": "2026-08-12T10:31:47.000000Z",
+                "updated_at": "2026-08-12T10:31:47.000000Z"
+            },
+            {
+                "id": 3,
+                "name": "story of mountain",
+                "type": "restaurant",
+                "description": "afasfsafasfsa",
+                "images": [],
+                "min_price": "20000.00",
+                "max_price": "500000.00",
+                "opening_time": "2026-10-31T00:00:12.000000Z",
+                "closing_time": "2026-10-31T00:00:12.000000Z",
+                "rating": 0,
+                "province": {
+                    "id": 3,
+                    "name": "Damascus",
+                    "image": "/storage/provinces/MPhfWh1SHld9MG0EQpdEq0pyU0as8spXjXeLCGyg.jpg",
+                    "description": "damassss",
+                    "created_at": "2026-03-25T04:00:01.000000Z",
+                    "updated_at": "2026-03-25T04:00:01.000000Z"
+                },
+                "created_at": "2026-08-12T10:31:47.000000Z",
+                "updated_at": "2026-08-12T10:31:47.000000Z"
+            },
+            {
+                "id": 1,
+                "name": "sultan",
+                "type": "restaurant",
+                "description": "hey",
+                "images": [],
+                "min_price": "25000.00",
+                "max_price": "1600000.00",
+                "opening_time": "2026-10-31T00:00:12.000000Z",
+                "closing_time": "2026-10-31T00:00:12.000000Z",
+                "rating": 5,
+                "province": {
+                    "id": 3,
+                    "name": "Damascus",
+                    "image": "/storage/provinces/MPhfWh1SHld9MG0EQpdEq0pyU0as8spXjXeLCGyg.jpg",
+                    "description": "damassss",
+                    "created_at": "2026-03-25T04:00:01.000000Z",
+                    "updated_at": "2026-03-25T04:00:01.000000Z"
+                },
+                "created_at": "2026-03-25T04:01:03.000000Z",
+                "updated_at": "2026-09-30T19:50:45.000000Z"
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 15,
+            "total": 3
+        },
+        "filters": {
+            "query": null,
+            "type": null,
+            "province_id": null,
+            "min_rating": null,
+            "max_rating": null,
+            "min_price": null,
+            "max_price": null,
+            "sort_by": "name",
+            "sort_order": "asc"
+        }
+    }
+}

@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.rate_limit' => \App\Http\Middleware\ApiRateLimiting::class,
             'sanitize.input' => \App\Http\Middleware\SanitizeInput::class,
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'api.admin' => \App\Http\Middleware\EnsureApiAdmin::class,
         ]);
 
         // Trust the platform's edge reverse proxy (Render, and any similar
