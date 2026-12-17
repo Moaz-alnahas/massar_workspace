@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import http from 'node:http';
+import QRCode from 'qrcode';
 import { buildMessage, isValidOtp, maskPhone, normalizePhone } from './message.js';
 
 const MAX_BODY_BYTES = 2048;
@@ -13,18 +14,22 @@ const MAX_BODY_BYTES = 2048;
  *   sender(): string | null,                    // linked number, digits only
  *   isOnWhatsApp(phone): Promise<boolean>,
  *   sendText(phone, text): Promise<void>,
+ *   qr?(): string | null,                       // current QR text while not linked
  * }
  *
  * Endpoints:
  *   GET  /health     -> { connected, sender }   (no key: it reveals nothing secret)
  *   POST /send-otp   -> { phone, otp, ttl_seconds? }   needs header X-Api-Key
+ *   GET  /qr?token=  -> HTML page with the QR to scan (only when qrPageToken is
+ *                       set, e.g. on a server where the terminal is out of reach)
  */
-export function createServer({ apiKey, bridge, log = console }) {
+export function createServer({ apiKey, bridge, log = console, qrPageToken = null }) {
   if (!apiKey || apiKey.length < 16) {
     throw new Error('BRIDGE_API_KEY must be set (at least 16 characters).');
   }
 
   const expected = digest(apiKey);
+  const expectedQrToken = qrPageToken ? digest(qrPageToken) : null;
 
   return http.createServer(async (req, res) => {
     try {
@@ -32,6 +37,10 @@ export function createServer({ apiKey, bridge, log = console }) {
 
       if (req.method === 'GET' && url.pathname === '/health') {
         return reply(res, 200, { connected: bridge.isConnected(), sender: bridge.sender() });
+      }
+
+      if (req.method === 'GET' && url.pathname === '/qr' && expectedQrToken) {
+        return await qrPage(url.searchParams.get('token'), res);
       }
 
       if (url.pathname === '/send-otp') {
@@ -81,6 +90,35 @@ export function createServer({ apiKey, bridge, log = console }) {
 
     log.info(`Code sent to ${maskPhone(phone)}`);
     return reply(res, 200, { ok: true });
+  }
+
+  async function qrPage(token, res) {
+    if (typeof token !== 'string' || !timingSafeEqual(digest(token), expectedQrToken)) {
+      return reply(res, 401, { error: 'unauthorized' });
+    }
+
+    const qr = bridge.qr?.() ?? null;
+    let body;
+    if (bridge.isConnected()) {
+      body = '<p>Connected. WhatsApp is linked and ready to send codes.</p>';
+    } else if (qr) {
+      const image = await QRCode.toDataURL(qr, { margin: 2, width: 320 });
+      body = '<p>WhatsApp &gt; Settings &gt; Linked devices &gt; Link a device, then scan:</p>' +
+        `<img src="${image}" alt="QR code" width="320" height="320">`;
+    } else {
+      body = '<p>Waiting for WhatsApp to give a QR code...</p>';
+    }
+
+    // The QR changes every ~20 s, so the page reloads itself.
+    const html = '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+      '<meta http-equiv="refresh" content="5"><meta name="robots" content="noindex">' +
+      `<title>Massar WhatsApp bridge</title></head><body style="font-family:sans-serif;text-align:center">${body}</body></html>`;
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Content-Length': Buffer.byteLength(html),
+    });
+    return res.end(html);
   }
 
   function isAuthorized(provided) {

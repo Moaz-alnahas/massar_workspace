@@ -175,3 +175,48 @@ test('refuses to start without a strong api key', () => {
   assert.throws(() => createServer({ apiKey: '', bridge: fake, log: silent }), /BRIDGE_API_KEY/);
   assert.throws(() => createServer({ apiKey: 'short', bridge: fake, log: silent }), /BRIDGE_API_KEY/);
 });
+
+test('GET /qr is off unless a QR page token is given', async () => {
+  const res = await fetch(`${base}/qr?token=anything`);
+  assert.equal(res.status, 404);
+});
+
+test('GET /qr shows the QR to scan, only with the right token', async () => {
+  const qrServer = createServer({
+    apiKey: KEY,
+    bridge: newFake({ connected: false, qr: () => 'test-qr-payload' }),
+    log: silent,
+    qrPageToken: 'qr-token-0123456789',
+  });
+  await new Promise((resolve) => qrServer.listen(0, '127.0.0.1', resolve));
+  const qrBase = `http://127.0.0.1:${qrServer.address().port}`;
+
+  try {
+    assert.equal((await fetch(`${qrBase}/qr`)).status, 401);
+    assert.equal((await fetch(`${qrBase}/qr?token=wrong`)).status, 401);
+
+    const res = await fetch(`${qrBase}/qr?token=qr-token-0123456789`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type'), /text\/html/);
+    assert.match(await res.text(), /<img src="data:image\/png;base64,/);
+  } finally {
+    await new Promise((resolve) => qrServer.close(resolve));
+  }
+});
+
+test('GET /qr says connected once WhatsApp is linked', async () => {
+  const qrServer = createServer({
+    apiKey: KEY,
+    bridge: newFake({ qr: () => null }),
+    log: silent,
+    qrPageToken: 'qr-token-0123456789',
+  });
+  await new Promise((resolve) => qrServer.listen(0, '127.0.0.1', resolve));
+  try {
+    const res = await fetch(`http://127.0.0.1:${qrServer.address().port}/qr?token=qr-token-0123456789`);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /Connected/);
+  } finally {
+    await new Promise((resolve) => qrServer.close(resolve));
+  }
+});

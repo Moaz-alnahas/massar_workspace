@@ -22,6 +22,7 @@ let sock = null;
 let open = false;
 let sender = null; // digits of the linked number once connected
 let wrongAccount = false;
+let latestQr = null; // shown on GET /qr when QR_PAGE_TOKEN is set
 let retryMs = 2_000;
 const jids = new Map(); // phone -> jid WhatsApp told us to use
 
@@ -48,6 +49,7 @@ function withTimeout(promise, ms) {
 const bridge = {
   isConnected: () => open && !wrongAccount,
   sender: () => sender,
+  qr: () => latestQr,
 
   async isOnWhatsApp(phone) {
     const [result] = (await withTimeout(sock.onWhatsApp(`${phone}@s.whatsapp.net`), SEND_TIMEOUT_MS)) ?? [];
@@ -89,12 +91,14 @@ async function connect() {
 
   sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
     if (qr) {
+      latestQr = qr;
       log.info('Scan this QR code: WhatsApp > Settings > Linked devices > Link a device');
       qrcode.generate(qr, { small: true });
     }
 
     if (connection === 'open') {
       open = true;
+      latestQr = null;
       retryMs = 2_000;
       sender = String(sock.user?.id ?? '').split('@')[0].split(':')[0] || null;
       wrongAccount = expectedSender !== null && sender !== expectedSender;
@@ -130,7 +134,13 @@ async function connect() {
   });
 }
 
-const server = createServer({ apiKey, bridge, log });
+const qrPageToken = process.env.QR_PAGE_TOKEN || null;
+if (qrPageToken && qrPageToken.length < 16) {
+  log.error('QR_PAGE_TOKEN must be at least 16 characters.');
+  process.exit(1);
+}
+
+const server = createServer({ apiKey, bridge, log, qrPageToken });
 
 server.listen(port, host, () => {
   log.info(`Massar WhatsApp bridge listening on http://${host}:${port}`);
