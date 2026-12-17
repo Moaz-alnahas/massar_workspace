@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
 
-/// The API address given at build time:
+/// An API address given at build time overrides the default:
 ///
 ///   flutter build appbundle --release --dart-define=API_BASE_URL=https://api.example.com
 ///
-/// Release builds must have one (and it must be HTTPS: Android blocks plain
-/// http in a released app).
+/// It must be HTTPS in a release build (Android blocks plain http in a
+/// released app). Without it, release builds use the hosted server below.
 const String _configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+/// The hosted server (Railway), used by release builds by default.
+const String _productionBaseUrl = 'https://massar-api-production.up.railway.app';
 
 /// While developing: the computer running `php artisan serve` on the same
 /// Wi-Fi as the phone (change the IP to yours, or pass API_BASE_URL).
@@ -27,10 +30,7 @@ String getBaseUrl() {
 
   if (kDebugMode) return _developmentBaseUrl;
 
-  throw StateError(
-    'API_BASE_URL is not set. Build the release with '
-    '--dart-define=API_BASE_URL=https://your-api-address',
-  );
+  return _productionBaseUrl;
 }
 
 /// The full address of an image the API gave us. Uploaded images come as
