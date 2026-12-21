@@ -15,7 +15,7 @@ class OfferController extends Controller
 
     public function index(Request $request)
     {
-        $query = Offer::with(['province', 'place']);
+        $query = Offer::running()->with(['province', 'place']);
 
         if ($request->has('province_id')) {
             $query->where('province_id', $request->province_id);

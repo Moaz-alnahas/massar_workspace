@@ -19,7 +19,7 @@ class FavoriteController extends Controller
         $perPage = min(max((int) $request->query('per_page', 15), 1), 100);
 
         $favorites = Favorite::where('user_id', $request->user()->id)
-            ->whereHas('place')
+            ->whereHas('place', fn ($q) => $q->visible())
             ->with('place.province')
             ->latest()
             ->paginate($perPage);

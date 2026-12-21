@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Place;
 use App\Models\Province;
+use App\Support\RestaurantDetails;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -203,11 +204,25 @@ class ImportOsmPlaces extends Command
                     if (empty($existing->phone) && !empty($record['phone'])) {
                         $data['phone'] = $record['phone'];
                     }
+                    // Texts made for the app, or by an admin, stay.
+                    foreach (['name_en', 'address'] as $field) {
+                        if (!empty($existing->$field)) {
+                            unset($data[$field]);
+                        }
+                    }
                     $existing->update($data);
                 } else {
                     [$descriptionAr, $descriptionEn] = self::description($record, $province['code_names']);
-                    Place::create($data + [
+                    $isHotel = $record['type'] === 'hotel';
+                    // The app has no hotels; restaurants get its details.
+                    $details = $isHotel ? [] : RestaurantDetails::for(
+                        $record,
+                        $province['code_names']['ar'],
+                        $province['code_names']['en'],
+                    );
+                    Place::create($details + $data + [
                         'osm_id' => $record['osm_id'],
+                        'is_visible' => !$isHotel && !str_starts_with($record['name'], 'فندق'),
                         'phone' => $record['phone'],
                         'description' => $descriptionAr,
                         'description_en' => $descriptionEn,
@@ -314,7 +329,7 @@ class ImportOsmPlaces extends Command
     }
 
     /** @return array{0: string, 1: string} [Arabic, English] */
-    private static function description(array $record, array $gov): array
+    public static function description(array $record, array $gov): array
     {
         $isHotel = $record['type'] === 'hotel';
         $ar = ($isHotel ? 'فندق' : 'مطعم') . ' في ' . $gov['ar'];

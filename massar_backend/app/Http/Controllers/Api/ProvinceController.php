@@ -18,7 +18,10 @@ class ProvinceController extends Controller
 
     public function index()
     {
-        $provinces = Province::withCount('places')->get();
+        $provinces = Province::withCount(['places' => fn ($q) => $q->visible()])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
         
         return $this->successResponse(ProvinceResource::collection($provinces));
     }
@@ -66,8 +69,8 @@ class ProvinceController extends Controller
         $userId = $request->user('sanctum')?->id;
         $limit = (int) $request->input('places_limit', 4);
 
-        $province = Province::withCount(['places', 'restaurants', 'hotels'])
-            ->with('offers')
+        $province = self::withVisibleCounts()
+            ->with(['offers' => fn ($q) => $q->running()->latest()])
             ->find($id);
 
         if (!$province) {
@@ -88,14 +91,15 @@ class ProvinceController extends Controller
     }
 
     /**
-     * GET /api/provinces/{id}/places?type=restaurant|hotel&q=&page=1&per_page=20
+     * GET /api/provinces/{id}/places?category=&type=restaurant|landmark|hotel&q=&page=1&per_page=20
      * Every place of the city, a page at a time, best rated first (then
      * those with a phone number, then by name).
      */
     public function places(Request $request, string $id)
     {
         $validator = Validator::make($request->all(), [
-            'type' => 'nullable|in:restaurant,hotel',
+            'category' => 'nullable|in:' . implode(',', array_keys(Place::CATEGORIES)),
+            'type' => 'nullable|in:restaurant,landmark,hotel',
             'q' => 'nullable|string|max:100',
             'page' => 'nullable|integer|min:1',
             'per_page' => 'nullable|integer|min:1|max:50',
@@ -104,22 +108,29 @@ class ProvinceController extends Controller
             return $this->validationErrorResponse($validator->errors());
         }
 
-        $province = Province::withCount(['places', 'restaurants', 'hotels'])->find($id);
+        $province = self::withVisibleCounts()->find($id);
         if (!$province) {
             return $this->notFoundResponse('Province not found');
         }
 
         $query = self::placesQuery($province->id, $request->user('sanctum')?->id);
 
+        if ($request->filled('category')) {
+            $query->where('category', $request->input('category'));
+        }
         if ($request->filled('type')) {
             $query->where('type', $request->input('type'));
         }
         if ($request->filled('q')) {
-            $term = '%' . addcslashes(trim($request->input('q')), '%_\\') . '%';
-            $query->where(function ($q) use ($term) {
-                $q->where('name', 'like', $term)->orWhere('name_en', 'like', $term);
-            });
+            $query->matching($request->input('q'));
         }
+
+        $perCategory = Place::visible()
+            ->where('province_id', $province->id)
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->selectRaw('category, count(*) as total')
+            ->pluck('total', 'category');
 
         $page = $query->paginate((int) $request->input('per_page', 20));
 
@@ -135,14 +146,26 @@ class ProvinceController extends Controller
                 'all' => (int) $province->places_count,
                 'restaurant' => (int) $province->restaurants_count,
                 'hotel' => (int) $province->hotels_count,
+                ...array_map(
+                    fn ($category) => (int) ($perCategory[$category] ?? 0),
+                    array_combine(array_keys(Place::CATEGORIES), array_keys(Place::CATEGORIES)),
+                ),
             ],
         ]);
+    }
+
+    private static function withVisibleCounts()
+    {
+        $visible = fn ($q) => $q->visible();
+
+        return Province::withCount(['places' => $visible, 'restaurants' => $visible, 'hotels' => $visible]);
     }
 
     /** A city's places with the user's flags, in the order the app shows them. */
     private static function placesQuery(int $provinceId, ?int $userId)
     {
-        return Place::where('province_id', $provinceId)
+        return Place::visible()
+            ->where('province_id', $provinceId)
             ->withMyRating($userId)
             ->withExists([
                 'favorites as is_favorite' => function ($q) use ($userId) {

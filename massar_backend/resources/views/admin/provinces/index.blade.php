@@ -43,7 +43,7 @@
                             <td class="px-6 py-4 whitespace-nowrap">{{ $province->id }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @if($province->image)
-                                    <img src="{{ asset('storage/' . $province->image) }}" alt="{{ $province->name }}" class="h-10 w-10 rounded object-cover">
+                                    <img src="{{ asset(\App\Models\Place::imageUrl($province->image)) }}" alt="{{ $province->name }}" class="h-10 w-10 rounded object-cover">
                                 @else
                                     <div class="h-10 w-10 bg-gray-200 rounded flex items-center justify-center">
                                         <span class="text-gray-400 text-xs">No img</span>

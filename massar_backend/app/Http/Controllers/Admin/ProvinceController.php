@@ -33,15 +33,20 @@ class ProvinceController extends Controller
             'description' => 'nullable|string',
             'name_en' => 'nullable|string|max:255',
             'description_en' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'tagline' => 'nullable|string|max:255',
+            'tagline_en' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image_link' => 'nullable|url:https|max:255',
         ]);
 
-        $data = $request->only(['name', 'name_en', 'description', 'description_en']);
+        $data = $request->only(['name', 'name_en', 'description', 'description_en', 'tagline', 'tagline_en']);
 
         if ($request->hasFile('image')) {
             $image = $request->file('image');
             $path = $image->store('provinces', 'public');
             $data['image'] = $path;
+        } elseif ($request->filled('image_link')) {
+            $data['image'] = $request->input('image_link');
         }
 
         Province::create($data);
@@ -62,10 +67,13 @@ class ProvinceController extends Controller
             'description' => 'nullable|string',
             'name_en' => 'nullable|string|max:255',
             'description_en' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'tagline' => 'nullable|string|max:255',
+            'tagline_en' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image_link' => 'nullable|url:https|max:255',
         ]);
 
-        $data = $request->only(['name', 'name_en', 'description', 'description_en']);
+        $data = $request->only(['name', 'name_en', 'description', 'description_en', 'tagline', 'tagline_en']);
 
         if ($request->hasFile('image')) {
             // Delete old image
@@ -76,6 +84,8 @@ class ProvinceController extends Controller
             $image = $request->file('image');
             $path = $image->store('provinces', 'public');
             $data['image'] = $path;
+        } elseif ($request->filled('image_link')) {
+            $data['image'] = $request->input('image_link');
         }
 
         $province->update($data);

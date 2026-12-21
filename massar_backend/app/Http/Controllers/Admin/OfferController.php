@@ -56,7 +56,16 @@ class OfferController extends Controller
 
             'description' => 'required|string',
 
+            'title_en' => 'nullable|string|max:255',
+
+            'description_en' => 'nullable|string',
+
+            'valid_until' => 'nullable|date',
+
+            'is_active' => 'sometimes|boolean',
+
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image_link' => 'nullable|url:https|max:255',
 
             'discount' => 'required|numeric|min:0|max:100',
 
@@ -125,6 +134,12 @@ class OfferController extends Controller
             ];
         }
 
+        foreach (['title_en', 'description_en', 'valid_until', 'is_active'] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $data[$field] = $validated[$field];
+            }
+        }
+
         /*
          * Upload image.
          */
@@ -135,6 +150,8 @@ class OfferController extends Controller
             $path = $image->store('offers', 'public');
 
             $data['image'] = $path;
+        } elseif ($request->filled('image_link')) {
+            $data['image'] = $request->input('image_link');
         }
 
         Offer::create($data);
@@ -189,7 +206,16 @@ class OfferController extends Controller
 
             'description' => 'required|string',
 
+            'title_en' => 'nullable|string|max:255',
+
+            'description_en' => 'nullable|string',
+
+            'valid_until' => 'nullable|date',
+
+            'is_active' => 'sometimes|boolean',
+
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image_link' => 'nullable|url:https|max:255',
 
             'discount' => 'required|numeric|min:0|max:100',
 
@@ -249,6 +275,12 @@ class OfferController extends Controller
             ];
         }
 
+        foreach (['title_en', 'description_en', 'valid_until', 'is_active'] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $data[$field] = $validated[$field];
+            }
+        }
+
         /*
          * New image uploaded.
          */
@@ -271,6 +303,8 @@ class OfferController extends Controller
             $path = $image->store('offers', 'public');
 
             $data['image'] = $path;
+        } elseif ($request->filled('image_link')) {
+            $data['image'] = $request->input('image_link');
         }
 
         $offer->update($data);

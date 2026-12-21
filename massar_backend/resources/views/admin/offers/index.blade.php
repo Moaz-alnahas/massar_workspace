@@ -37,7 +37,7 @@
                             <td class="px-6 py-4 whitespace-nowrap">{{ $offer->id }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @if($offer->image)
-                                    <img src="{{ asset('storage/' . $offer->image) }}" alt="{{ $offer->title }}" class="h-10 w-10 rounded object-cover">
+                                    <img src="{{ asset(\App\Models\Place::imageUrl($offer->image)) }}" alt="{{ $offer->title }}" class="h-10 w-10 rounded object-cover">
                                 @else
                                     <div class="h-10 w-10 bg-gray-200 rounded flex items-center justify-center">
                                         <span class="text-gray-400 text-xs">No img</span>

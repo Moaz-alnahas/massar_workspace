@@ -10,7 +10,7 @@ class Province extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'name_en', 'image', 'description', 'description_en'];
+    protected $fillable = ['name', 'name_en', 'image', 'description', 'description_en', 'tagline', 'tagline_en', 'sort_order'];
 
     public function places(): HasMany
     {
