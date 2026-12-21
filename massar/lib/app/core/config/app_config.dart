@@ -16,7 +16,8 @@ abstract final class AppConfig {
   /// button says sign-in is not set up yet.
   static const googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
-    defaultValue: '',
+    defaultValue:
+        '641717582206-fc3r6imdfqu7qqqf4qqo178rnpbs2hp5.apps.googleusercontent.com',
   );
 
   static bool get hasGoogleSignIn => googleWebClientId.trim().isNotEmpty;
