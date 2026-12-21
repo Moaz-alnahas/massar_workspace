@@ -331,6 +331,7 @@ class AppStrings {
     'This number is already registered. Please log in.': 'هذا الرقم مسجّل بالفعل. الرجاء تسجيل الدخول.',
     'This number is already verified. Please log in.': 'تم تأكيد هذا الرقم بالفعل. الرجاء تسجيل الدخول.',
     'To sign up with an email, use "Continue with Google".': 'للتسجيل بالبريد الإلكتروني استخدم "المتابعة باستخدام Google".',
+    'Google sign-in is not set up yet.': 'تسجيل الدخول باستخدام Google غير مفعّل بعد.',
     'Google sign-in failed. Please try again.': 'فشل تسجيل الدخول باستخدام Google. حاول مرة أخرى.',
     'No account found with this email': 'لا يوجد حساب بهذا البريد الإلكتروني',
     'Please confirm your email first.': 'الرجاء تأكيد بريدك الإلكتروني أولاً.',

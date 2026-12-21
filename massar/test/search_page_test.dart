@@ -10,6 +10,7 @@ import 'package:massar/app/core/bloc/app_event.dart';
 import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/core/resource/theme_manager.dart';
+import 'package:massar/app/screens/google_sign_in/bloc/google_sign_in_bloc.dart';
 import 'package:massar/app/screens/login/bloc/login_bloc.dart';
 import 'package:massar/app/screens/login/view/login_screen.dart';
 import 'package:massar/app/screens/search/bloc/search_bloc.dart';
@@ -43,6 +44,8 @@ void main() {
     locator.registerFactory<LoginBloc>(
       () => LoginBloc(authRepository: FakeAuthRepository()),
     );
+    locator.registerFactory<GoogleSignInBloc>(() => GoogleSignInBloc(
+        authRepository: FakeAuthRepository(), google: FakeGoogleSignInClient()));
   });
 
   tearDown(() async {

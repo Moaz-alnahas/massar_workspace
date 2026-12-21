@@ -9,6 +9,10 @@ class GoogleSignInClient {
 
   /// Null when the person closed the picker without choosing an account.
   Future<String?> idToken() async {
+    if (!AppConfig.hasGoogleSignIn) {
+      throw Exception('Google sign-in is not set up yet.');
+    }
+
     final signIn = GoogleSignIn.instance;
 
     if (!_initialized) {

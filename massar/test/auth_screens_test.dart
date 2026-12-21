@@ -9,7 +9,6 @@ import 'package:massar/app/core/network/dio_service.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/core/resource/theme_manager.dart';
 import 'package:massar/app/core/secure_storage/secure_storage.dart';
-import 'package:massar/app/core/config/app_config.dart';
 import 'package:massar/app/screens/edit_profile/bloc/edit_profile_bloc.dart';
 import 'package:massar/app/screens/google_sign_in/bloc/google_sign_in_bloc.dart';
 import 'package:massar/app/screens/login/bloc/login_bloc.dart';
@@ -38,7 +37,6 @@ void main() {
     repo = FakeAuthRepository();
 
     google = FakeGoogleSignInClient();
-    AppConfig.debugShowGoogleSignIn = true;
 
     locator.registerFactory<LoginBloc>(() => LoginBloc(authRepository: repo));
     locator.registerFactory<GoogleSignInBloc>(
@@ -56,7 +54,6 @@ void main() {
   });
 
   tearDown(() async {
-    AppConfig.debugShowGoogleSignIn = null;
     await locator.reset();
   });
 
@@ -366,12 +363,12 @@ void main() {
       expect(await secureStorage.getToken(), isNull);
     });
 
-    testWidgets('without a Google client ID the button is hidden',
+    testWidgets('the button is on the sign-up screen even before setup',
         (tester) async {
-      AppConfig.debugShowGoogleSignIn = false;
-      await openFromPreviousScreen(tester, const LoginScreen());
+      await openFromPreviousScreen(tester, const SignUpScreen());
 
-      expect(googleButton, findsNothing);
+      expect(googleButton, findsOneWidget);
+      expect(find.text('Continue with Google'), findsOneWidget);
     });
   });
 

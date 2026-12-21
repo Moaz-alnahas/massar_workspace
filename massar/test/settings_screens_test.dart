@@ -18,6 +18,7 @@ import 'package:massar/app/screens/change_password/bloc/change_password_bloc.dar
 import 'package:massar/app/screens/change_password/view/change_password_screen.dart';
 import 'package:massar/app/screens/edit_profile/bloc/edit_profile_bloc.dart';
 import 'package:massar/app/screens/edit_profile/view/edit_profile_screen.dart';
+import 'package:massar/app/screens/google_sign_in/bloc/google_sign_in_bloc.dart';
 import 'package:massar/app/screens/login/bloc/login_bloc.dart';
 import 'package:massar/app/screens/login/view/login_screen.dart';
 import 'package:massar/app/screens/profile/bloc/profile_bloc.dart';
@@ -45,6 +46,8 @@ void main() {
     repo = FakeAuthRepository();
 
     locator.registerFactory<LoginBloc>(() => LoginBloc(authRepository: repo));
+    locator.registerFactory<GoogleSignInBloc>(() => GoogleSignInBloc(
+        authRepository: repo, google: FakeGoogleSignInClient()));
     locator.registerFactory<SignUpBloc>(() => SignUpBloc(authRepository: repo));
     locator.registerFactory<EditProfileBloc>(
         () => EditProfileBloc(authRepository: repo));

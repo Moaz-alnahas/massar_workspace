@@ -12,18 +12,14 @@ abstract final class AppConfig {
   /// "Continue with Google": the OAuth *Web* client ID from Google Cloud
   /// Console (APIs & Services > Credentials), the same value as
   /// GOOGLE_CLIENT_ID on the server. Not a secret. Paste it here, or pass
-  /// `--dart-define=GOOGLE_WEB_CLIENT_ID=...`. Empty hides the Google button.
+  /// `--dart-define=GOOGLE_WEB_CLIENT_ID=...`. While empty, the Google
+  /// button says sign-in is not set up yet.
   static const googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
     defaultValue: '',
   );
 
-  static bool get hasGoogleSignIn =>
-      debugShowGoogleSignIn ?? googleWebClientId.trim().isNotEmpty;
-
-  /// Tests set this to show (or hide) the Google button whatever the ID.
-  @visibleForTesting
-  static bool? debugShowGoogleSignIn;
+  static bool get hasGoogleSignIn => googleWebClientId.trim().isNotEmpty;
 
   static const _definedMapsKey = String.fromEnvironment('GOOGLE_MAPS_API_KEY');
   static const _channel = MethodChannel('massar/app_config');

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:massar/app/core/config/app_config.dart';
 import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/network/network_status.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
@@ -119,7 +118,7 @@ class _SignUpViewState extends State<SignUpView> {
             ),
           ),
           // No Syrian number: sign up with Google (no code needed).
-          if (AppConfig.hasGoogleSignIn) ...[
+          ...[
             SizedBox(height: AppSpacing.lg),
             Row(
               children: [
@@ -128,7 +127,8 @@ class _SignUpViewState extends State<SignUpView> {
                   padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   child: Text(
                     context.s.orDivider,
-                    style: TextStyle(color: context.appColors.muted, fontSize: 13.h),
+                    style: TextStyle(
+                        color: context.appColors.muted, fontSize: 13.h),
                   ),
                 ),
                 Expanded(child: Divider(color: context.appColors.muted)),
@@ -146,7 +146,8 @@ class _SignUpViewState extends State<SignUpView> {
                 child: Text.rich(
                   TextSpan(
                     text: context.s.haveAccountQuestion,
-                    style: TextStyle(color: context.appColors.muted, fontSize: 14.h),
+                    style: TextStyle(
+                        color: context.appColors.muted, fontSize: 14.h),
                     children: [
                       TextSpan(
                         text: context.s.login,

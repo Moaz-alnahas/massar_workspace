@@ -3,7 +3,6 @@ import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:massar/app/core/bloc/app_bloc.dart';
 import 'package:massar/app/core/bloc/app_event.dart';
-import 'package:massar/app/core/config/app_config.dart';
 import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/network/network_status.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
@@ -133,7 +132,8 @@ class _LoginViewState extends State<LoginView> {
                 child: Text.rich(
                   TextSpan(
                     text: context.s.noAccountQuestion,
-                    style: TextStyle(color: context.appColors.muted, fontSize: 14.h),
+                    style: TextStyle(
+                        color: context.appColors.muted, fontSize: 14.h),
                     children: [
                       TextSpan(
                         text: context.s.signUp,
@@ -149,7 +149,7 @@ class _LoginViewState extends State<LoginView> {
               ),
             ),
           ),
-          if (AppConfig.hasGoogleSignIn) ...[
+          ...[
             SizedBox(height: AppSpacing.lg),
             Row(
               children: [
@@ -158,7 +158,8 @@ class _LoginViewState extends State<LoginView> {
                   padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   child: Text(
                     context.s.orDivider,
-                    style: TextStyle(color: context.appColors.muted, fontSize: 13.h),
+                    style: TextStyle(
+                        color: context.appColors.muted, fontSize: 13.h),
                   ),
                 ),
                 Expanded(child: Divider(color: context.appColors.muted)),

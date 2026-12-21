@@ -6,6 +6,7 @@ import 'package:massar/app/core/bloc/app_bloc.dart';
 import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/core/resource/theme_manager.dart';
+import 'package:massar/app/screens/google_sign_in/bloc/google_sign_in_bloc.dart';
 import 'package:massar/app/screens/login/bloc/login_bloc.dart';
 import 'package:massar/app/screens/login/view/login_screen.dart';
 import 'package:massar/app/screens/sign_up/bloc/sign_up_bloc.dart';
@@ -24,6 +25,8 @@ void main() {
     await locator.reset();
     repo = FakeAuthRepository();
     locator.registerFactory<LoginBloc>(() => LoginBloc(authRepository: repo));
+    locator.registerFactory<GoogleSignInBloc>(() => GoogleSignInBloc(
+        authRepository: repo, google: FakeGoogleSignInClient()));
     locator.registerFactory<SignUpBloc>(() => SignUpBloc(authRepository: repo));
   });
 
