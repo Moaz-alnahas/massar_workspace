@@ -21,7 +21,6 @@ class SecureStorage {
   static const _keyToken = "token";
   static const _keyUser = "cached_user";
   static const _keyLanguage = "app_language";
-  static const _keyCatalog = "catalog_user_";
   static const _keyThemeMode = "app_theme_mode";
 
   /// What was already read or written. Every read of the phone's encrypted
@@ -117,22 +116,6 @@ class SecureStorage {
 
   Future<String?> getThemeMode() async {
     return await _read(_keyThemeMode);
-  }
-
-  /// مفضلة وتقييمات المستخدم لأماكن ملف البيانات المرفق (لكل حساب على حدة)
-  Future<String?> getCatalogData(String userId) async {
-    return await _read('$_keyCatalog$userId');
-  }
-
-  Future<void> setCatalogData(String userId, String json) async {
-    await _write('$_keyCatalog$userId', json);
-  }
-
-  /// يحذف مفضلة وتقييمات المستخدم الحالي من الجهاز (عند حذف الحساب)
-  Future<void> deleteCatalogData() async {
-    final user = await getUser();
-    if (user == null) return;
-    await _write('$_keyCatalog${(jsonDecode(user) as Map)['id']}', null);
   }
 
   /// حذف البيانات (لـ logout) — يمسح حالة الدخول والتوكن والمستخدم المخزن معاً

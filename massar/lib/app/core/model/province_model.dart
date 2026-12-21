@@ -11,6 +11,10 @@ class ProvinceData {
   final String image;
   final String description;
   final String? descriptionEn;
+
+  /// One line for the city's banner; [description] is the long text.
+  final String? tagline;
+  final String? taglineEn;
   final int placesCount;
 
   final List<Place> places;
@@ -25,6 +29,8 @@ class ProvinceData {
     required this.image,
     required this.description,
     this.descriptionEn,
+    this.tagline,
+    this.taglineEn,
     required this.placesCount,
     required this.places,
     this.offers = const [],
@@ -43,6 +49,11 @@ class ProvinceData {
           ? descriptionEn!
           : description;
 
+  /// The banner's line, or the description for a city without one.
+  String taglineFor({required bool arabic}) =>
+      (arabic ? tagline : taglineEn ?? tagline) ??
+      descriptionFor(arabic: arabic);
+
   factory ProvinceData.fromJson(Map<String, dynamic> json) {
     final province = JsonRead.map(json['province']) ?? json;
     final places =
@@ -55,6 +66,8 @@ class ProvinceData {
       image: JsonRead.string(province['image']),
       description: JsonRead.string(province['description']),
       descriptionEn: JsonRead.stringOrNull(province['description_en']),
+      tagline: JsonRead.stringOrNull(province['tagline']),
+      taglineEn: JsonRead.stringOrNull(province['tagline_en']),
       placesCount: province['places_count'] != null
           ? JsonRead.toInt(province['places_count'])
           : places.length,

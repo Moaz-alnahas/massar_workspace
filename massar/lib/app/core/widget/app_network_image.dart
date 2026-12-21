@@ -4,8 +4,8 @@ import 'package:massar/app/core/network/local_host.dart';
 import 'package:massar/app/core/resource/app_colors.dart';
 import 'package:massar/app/core/widget/heritage_art.dart';
 
-/// A picture from the app itself (`assets/...`) or from the API (a relative
-/// `/storage/...` path or a full URL). When there is none, or it cannot be
+/// A picture from the API (a relative `/storage/...` or `/catalog/...` path, or
+/// a full URL). When there is none, or it cannot be
 /// loaded, the gold heritage drawing is shown with [icon].
 class AppNetworkImage extends StatelessWidget {
   final String path;
@@ -14,7 +14,7 @@ class AppNetworkImage extends StatelessWidget {
   final BoxFit fit;
   final IconData icon;
 
-  /// The height it is drawn at, for small pictures: a photo of the app is then
+  /// The height it is drawn at, for small pictures: a photo is then
   /// decoded at about that size, which opens a list of cards faster.
   final double? decodeHeight;
 
@@ -34,24 +34,14 @@ class AppNetworkImage extends StatelessWidget {
 
     if (path.isEmpty) return missing();
 
-    if (path.startsWith('assets/')) {
-      return Image.asset(
-        path,
-        width: width,
-        height: height,
-        fit: fit,
-        cacheHeight: decodeHeight == null
-            ? null
-            : (decodeHeight! * MediaQuery.devicePixelRatioOf(context)).ceil(),
-        errorBuilder: (context, error, stackTrace) => missing(),
-      );
-    }
-
     return Image.network(
       imageUrl(path),
       width: width,
       height: height,
       fit: fit,
+      cacheHeight: decodeHeight == null
+          ? null
+          : (decodeHeight! * MediaQuery.devicePixelRatioOf(context)).ceil(),
       loadingBuilder: (context, child, progress) => progress == null
           ? child
           : Container(

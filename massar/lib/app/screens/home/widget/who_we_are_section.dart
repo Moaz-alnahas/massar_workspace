@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:massar/app/core/config/app_config.dart';
 import 'package:massar/app/core/config/social_links.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
 import 'package:massar/app/core/resource/app_colors.dart';
@@ -109,16 +108,13 @@ class WhoWeAreSection extends StatelessWidget {
                 ],
               ),
             ],
-            // OpenStreetMap asks for this wherever its data is shown: the
-            // server's places come from it, the app's own file does not.
-            if (!AppConfig.useBundledCatalog) ...[
-              SizedBox(height: AppSpacing.md),
-              Text(
-                s.placesDataAttribution,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11.h, color: colors.muted),
-              ),
-            ],
+            // OpenStreetMap asks for this wherever its data is shown.
+            SizedBox(height: AppSpacing.md),
+            Text(
+              s.placesDataAttribution,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11.h, color: colors.muted),
+            ),
           ],
         ),
       ),

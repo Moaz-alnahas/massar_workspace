@@ -324,7 +324,7 @@ class _CityBanner extends StatelessWidget {
                 GoldTag(names.join(' • ')),
                 SizedBox(height: AppSpacing.xs),
                 Text(
-                  city.descriptionFor(arabic: s.isArabic),
+                  city.taglineFor(arabic: s.isArabic),
                   style: TextStyle(
                     color: colors.onCard,
                     fontSize: 18.h,

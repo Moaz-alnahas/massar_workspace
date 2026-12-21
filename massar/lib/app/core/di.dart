@@ -5,7 +5,6 @@ import 'package:massar/app/core/auth/auth_repository.dart';
 import 'package:massar/app/core/auth/google_sign_in_client.dart';
 import 'package:massar/app/screens/google_sign_in/bloc/google_sign_in_bloc.dart';
 import 'package:massar/app/core/auth/auth_service.dart';
-import 'package:massar/app/core/catalog/catalog_dio_service.dart';
 import 'package:massar/app/core/media/photo_picker.dart';
 import 'package:massar/app/core/network/api_interceptor.dart';
 import 'package:massar/app/core/network/dio_service.dart';
@@ -66,9 +65,7 @@ Future<void> setupLocator() async {
 
   dio.interceptors.add(ApiInterceptor());
   locator.registerLazySingleton<Dio>(() => dio);
-  locator.registerLazySingleton<DioService>(() => AppConfig.useBundledCatalog
-      ? CatalogDioService(locator<Dio>())
-      : DioService(locator<Dio>()));
+  locator.registerLazySingleton<DioService>(() => DioService(locator<Dio>()));
   locator.registerLazySingleton<InternetConnectionChecker>(
     () => InternetConnectionChecker(),
   );

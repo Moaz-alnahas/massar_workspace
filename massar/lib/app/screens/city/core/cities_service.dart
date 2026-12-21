@@ -7,7 +7,8 @@ class CitiesService {
 
   Future<ProvinceData?> fetchProvinceById(int id) async {
     final response = await dioService.get(
-      '/api/provinces/$id',
+      // All its places, for the city's map.
+      '/api/provinces/$id?places_limit=100',
       // Sends the login token when there is one, so each place comes back
       // with this user's is_favorite.
       requiresAuth: true,

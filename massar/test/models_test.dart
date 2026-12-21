@@ -131,6 +131,12 @@ void main() {
     expect(city.nameFor(arabic: true), 'دمشق');
     expect(city.descriptionFor(arabic: false), 'The capital of Syria.');
     expect(city.descriptionFor(arabic: true), 'عاصمة سوريا.');
+    // Without its own banner line, the banner shows the description.
+    expect(city.taglineFor(arabic: false), 'The capital of Syria.');
+    final withLine = ProvinceData.fromJson(
+        {'id': 1, 'tagline': 'سطر', 'tagline_en': 'Line'});
+    expect(withLine.taglineFor(arabic: true), 'سطر');
+    expect(withLine.taglineFor(arabic: false), 'Line');
 
     final place = city.places.single;
     expect(place.descriptionFor(arabic: false), 'A restaurant.');

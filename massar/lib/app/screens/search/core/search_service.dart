@@ -12,7 +12,11 @@ class SearchService {
     final query = Uri(queryParameters: filters.toQueryParameters(page: page))
         .query;
 
-    final response = await dioService.get('/api/search?$query');
+    final response = await dioService.get(
+      '/api/search?$query',
+      // Sends the token when signed in, for each place's is_favorite.
+      requiresAuth: true,
+    );
 
     if (response != null && response['data'] != null) {
       return SearchResult.fromJson(response['data']);
