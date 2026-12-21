@@ -1,4 +1,5 @@
 // google_sign_in_client.dart
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:massar/app/core/config/app_config.dart';
 
@@ -30,6 +31,9 @@ class GoogleSignInClient {
 
       return token;
     } on GoogleSignInException catch (e) {
+      // Shows why in the run console (a wrong SHA-1 or client ID often
+      // looks like "canceled" here).
+      debugPrint('Google sign-in: ${e.code.name} ${e.description ?? ''}');
       if (e.code == GoogleSignInExceptionCode.canceled ||
           e.code == GoogleSignInExceptionCode.interrupted) {
         return null;
