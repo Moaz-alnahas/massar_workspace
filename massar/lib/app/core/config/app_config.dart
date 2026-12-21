@@ -17,7 +17,7 @@ abstract final class AppConfig {
   static const googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
     defaultValue:
-        '641717582206-fc3r6imdfqu7qqqf4qqo178rnpbs2hp5.apps.googleusercontent.com',
+        '641717582206-gff1hv33uu6r17an3chu3suhcanftj93.apps.googleusercontent.com',
   );
 
   static bool get hasGoogleSignIn => googleWebClientId.trim().isNotEmpty;
