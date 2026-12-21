@@ -267,7 +267,7 @@ void main() {
       await settle(tester);
 
       expect(find.text('Damascus'), findsOneWidget);
-      expect(find.text('دمشق • DAMASCUS'), findsOneWidget);
+      expect(find.text('DAMASCUS'), findsOneWidget);
       expect(find.text('The capital of Syria.'), findsOneWidget);
       expect(find.text('عاصمة سوريا.'), findsNothing);
       expect(find.text('Places in Damascus (42)'), findsOneWidget);

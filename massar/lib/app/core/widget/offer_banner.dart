@@ -19,9 +19,9 @@ class OfferBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Banner(
         image: offer.image,
-        title: offer.title,
+        title: offer.titleFor(arabic: context.s.isArabic),
         text: offer.place?.nameFor(arabic: context.s.isArabic) ??
-            offer.description,
+            offer.descriptionFor(arabic: context.s.isArabic),
         onTap: onTap,
       );
 }

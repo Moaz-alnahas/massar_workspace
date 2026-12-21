@@ -280,7 +280,7 @@ class _CityViewState extends State<_CityView> {
   }
 }
 
-/// "Damascus • دمشق", the city's one-line story and what is inside, over the
+/// The name ("دمشق • DAMASCUS" in Arabic, "DAMASCUS" in English), the city's one-line story and what is inside, over the
 /// gold arcade.
 class _CityBanner extends StatelessWidget {
   final ProvinceData city;
@@ -291,7 +291,11 @@ class _CityBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final s = context.s;
-    final names = [city.name, if (city.nameEn != null) city.nameEn!.toUpperCase()];
+    final english = city.nameEn?.toUpperCase();
+    final names = [
+      if (s.isArabic || english == null) city.name,
+      if (english != null) english,
+    ];
 
     return Container(
       width: double.infinity,

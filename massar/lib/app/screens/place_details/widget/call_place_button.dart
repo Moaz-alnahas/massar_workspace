@@ -26,14 +26,17 @@ class CallPlaceButton extends StatelessWidget {
       borderRadius: 14.h,
       icon: Icon(Icons.call_rounded, size: 20.h, color: colors.onButton),
       widget: Flexible(
-        child: Text(
-          context.s.callPlace(place.type),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: colors.onButton,
-            fontSize: 16.h,
-            fontWeight: FontWeight.w600,
+        // Shrinks to fit rather than being cut.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            context.s.callPlace(place.type),
+            maxLines: 1,
+            style: TextStyle(
+              color: colors.onButton,
+              fontSize: 16.h,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),

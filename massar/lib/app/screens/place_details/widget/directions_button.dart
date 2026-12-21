@@ -41,11 +41,15 @@ class DirectionsButton extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(14.h),
     );
-    final label = Text(
-      context.s.directions,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: fg, fontSize: 16.h, fontWeight: FontWeight.w600),
+    // Shrinks to fit rather than being cut ("Direct...").
+    final label = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        context.s.directions,
+        maxLines: 1,
+        style:
+            TextStyle(color: fg, fontSize: 16.h, fontWeight: FontWeight.w600),
+      ),
     );
     final icon = Icon(Icons.directions_rounded, size: 20.h, color: fg);
 

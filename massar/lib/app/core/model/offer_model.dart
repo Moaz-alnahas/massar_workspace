@@ -9,6 +9,10 @@ class OfferData {
   final int id;
   final String title;
   final String description;
+
+  /// The English texts, when the offer has them.
+  final String? titleEn;
+  final String? descriptionEn;
   final String image;
 
   /// Percent, 0-100.
@@ -22,6 +26,7 @@ class OfferData {
   /// The city, for a city-wide offer.
   final int? provinceId;
   final String? provinceName;
+  final String? provinceNameEn;
 
   const OfferData({
     required this.id,
@@ -30,11 +35,22 @@ class OfferData {
     required this.image,
     required this.discount,
     required this.price,
+    this.titleEn,
+    this.descriptionEn,
     this.placeId,
     this.place,
     this.provinceId,
     this.provinceName,
+    this.provinceNameEn,
   });
+
+  /// The text for the app's language: the English one in English when the
+  /// offer has it.
+  String titleFor({required bool arabic}) => arabic ? title : titleEn ?? title;
+  String descriptionFor({required bool arabic}) =>
+      arabic ? description : descriptionEn ?? description;
+  String? provinceNameFor({required bool arabic}) =>
+      arabic ? provinceName : provinceNameEn ?? provinceName;
 
   double get finalPrice => price * (1 - discount.clamp(0, 100) / 100);
   double get saving => price - finalPrice;
@@ -52,6 +68,8 @@ class OfferData {
       id: JsonRead.toInt(json['id']),
       title: JsonRead.string(json['title']),
       description: JsonRead.string(json['description']),
+      titleEn: JsonRead.stringOrNull(json['title_en']),
+      descriptionEn: JsonRead.stringOrNull(json['description_en']),
       image: JsonRead.string(json['image']),
       discount: JsonRead.toDouble(json['discount']),
       price: JsonRead.toDouble(json['price']),
@@ -59,6 +77,7 @@ class OfferData {
       place: place,
       provinceId: JsonRead.toIntOrNull(json['province_id'] ?? province?['id']),
       provinceName: JsonRead.stringOrNull(province?['name']),
+      provinceNameEn: JsonRead.stringOrNull(province?['name_en']),
     );
   }
 }

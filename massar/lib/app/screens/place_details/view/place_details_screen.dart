@@ -197,7 +197,8 @@ class _PlaceDetailsViewState extends State<PlaceDetailsView> {
                             SizedBox(height: AppSpacing.xl),
                             SectionHeader(title: context.s.highlights),
                             SizedBox(height: AppSpacing.xs),
-                            _Highlights(place.highlights),
+                            _Highlights(place.highlightsFor(
+                                arabic: context.s.isArabic)),
                           ],
                           SizedBox(height: AppSpacing.xl),
                           SectionHeader(title: context.s.ratings),

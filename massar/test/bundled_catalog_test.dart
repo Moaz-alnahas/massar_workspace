@@ -6,8 +6,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:massar/app/core/catalog/bundled_catalog.dart';
 import 'package:massar/app/core/catalog/catalog_dio_service.dart';
+import 'package:massar/app/core/l10n/app_strings.dart';
 import 'package:massar/app/core/model/models.dart';
 import 'package:massar/app/core/network/dio_service.dart';
+import 'package:massar/app/core/secure_storage/secure_storage.dart';
 import 'package:massar/app/screens/city/core/cities_service.dart';
 import 'package:massar/app/screens/city_places/core/city_places_service.dart';
 import 'package:massar/app/screens/favorites/core/favorites_service.dart';
@@ -17,7 +19,6 @@ import 'package:massar/app/screens/place_rating/core/place_rating_service.dart';
 import 'package:massar/app/screens/search/core/search_model.dart';
 import 'package:massar/app/screens/search/core/search_service.dart';
 
-import 'package:massar/app/core/secure_storage/secure_storage.dart';
 import 'helpers/fake_http_adapter.dart';
 
 /// The real data file, read through the app's real services.
@@ -112,6 +113,50 @@ void main() {
     expect(offer.place!.name, contains('الليوان'));
     expect(offer.targetPlaceId, offer.place!.id);
     expect(catalog.offers(today: DateTime(2027, 4, 1)), isEmpty);
+  });
+
+  test('in English nothing is left in Arabic', () {
+    final catalog = BundledCatalog.parse(source);
+    final arabicLetter = RegExp('[\u0600-\u06FF]');
+    const s = AppStrings('en');
+
+    void check(String owner, Iterable<String?> texts) {
+      for (final text in texts) {
+        expect(text, isNotEmpty, reason: owner);
+        expect(text, isNot(contains(arabicLetter)), reason: owner);
+      }
+    }
+
+    for (final place in catalog.places.map(Place.fromJson)) {
+      check(place.name, [
+        place.nameFor(arabic: false),
+        place.eraFor(arabic: false),
+        place.addressFor(arabic: false),
+        place.summaryFor(arabic: false),
+        place.descriptionFor(arabic: false),
+        place.bestTimeFor(arabic: false),
+        place.provinceNameFor(arabic: false),
+        s.placeTag(place),
+        s.dataLabel(place.priceLabel!),
+        if (place.hoursLabel != null) s.dataLabel(place.hoursLabel!),
+        ...place.highlightsFor(arabic: false),
+      ]);
+      expect(place.highlightsEn, hasLength(place.highlights.length));
+      expect(place.eraFor(arabic: true), place.era);
+    }
+    for (final province in catalog.provinces.map(ProvinceData.fromJson)) {
+      check(province.name, [
+        province.nameFor(arabic: false),
+        province.descriptionFor(arabic: false),
+      ]);
+    }
+    for (final json in catalog.offers(today: DateTime(2027))) {
+      final offer = OfferData.fromJson(json);
+      check(offer.title, [
+        offer.titleFor(arabic: false),
+        offer.descriptionFor(arabic: false),
+      ]);
+    }
   });
 
   test('an unknown place is "not found"', () async {

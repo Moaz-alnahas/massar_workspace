@@ -39,7 +39,8 @@ class OfferCard extends StatelessWidget {
     final colors = context.appColors;
     final radius = BorderRadius.circular(18.h);
     final placeName =
-        offer.place?.nameFor(arabic: context.s.isArabic) ?? offer.provinceName;
+        offer.place?.nameFor(arabic: context.s.isArabic) ??
+            offer.provinceNameFor(arabic: context.s.isArabic);
 
     return Material(
       color: colors.card,
@@ -80,7 +81,7 @@ class OfferCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      offer.title,
+                      offer.titleFor(arabic: context.s.isArabic),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

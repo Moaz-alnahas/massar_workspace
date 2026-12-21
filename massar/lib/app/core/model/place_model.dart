@@ -38,6 +38,13 @@ class Place {
   /// English description, when the place has one.
   final String? descriptionEn;
 
+  /// The English texts, when the place has them.
+  final String? eraEn;
+  final String? addressEn;
+  final String? shortDescriptionEn;
+  final String? bestTimeToVisitEn;
+  final List<String> highlightsEn;
+
   /// Relative `/storage/...` paths (see `imageUrl`).
   final List<String> images;
   final String minPrice;
@@ -97,6 +104,11 @@ class Place {
     this.myComment,
     this.nameEn,
     this.descriptionEn,
+    this.eraEn,
+    this.addressEn,
+    this.shortDescriptionEn,
+    this.bestTimeToVisitEn,
+    this.highlightsEn = const [],
     this.address,
     this.openingTime,
     this.closingTime,
@@ -113,7 +125,23 @@ class Place {
 
   /// What a list card says under the name.
   String summaryFor({required bool arabic}) =>
-      shortDescription ?? descriptionFor(arabic: arabic);
+      _pick(arabic, shortDescription, shortDescriptionEn) ??
+      descriptionFor(arabic: arabic);
+
+  String? eraFor({required bool arabic}) => _pick(arabic, era, eraEn);
+
+  String? addressFor({required bool arabic}) =>
+      _pick(arabic, address, addressEn);
+
+  String? bestTimeFor({required bool arabic}) =>
+      _pick(arabic, bestTimeToVisit, bestTimeToVisitEn);
+
+  List<String> highlightsFor({required bool arabic}) =>
+      !arabic && highlightsEn.isNotEmpty ? highlightsEn : highlights;
+
+  /// The English text in English when there is one, otherwise the usual one.
+  static String? _pick(bool arabic, String? text, String? english) =>
+      arabic ? text : english ?? text;
 
   bool get hasPhone => phone != null && phone!.trim().isNotEmpty;
 
@@ -165,6 +193,11 @@ class Place {
         hoursLabel: hoursLabel,
         description: description,
         descriptionEn: descriptionEn,
+        eraEn: eraEn,
+        addressEn: addressEn,
+        shortDescriptionEn: shortDescriptionEn,
+        bestTimeToVisitEn: bestTimeToVisitEn,
+        highlightsEn: highlightsEn,
         images: images,
         minPrice: minPrice,
         maxPrice: maxPrice,
@@ -197,6 +230,9 @@ class Place {
         !(lat == 0 && lng == 0);
   }
 
+  static List<String> _strings(Object? json) =>
+      json is List ? json.map((e) => e.toString()).toList() : const [];
+
   factory Place.fromJson(Map<String, dynamic> json) {
     final province = JsonRead.map(json['province']);
     return Place(
@@ -211,17 +247,18 @@ class Place {
               : null),
       era: JsonRead.stringOrNull(json['era']),
       shortDescription: JsonRead.stringOrNull(json['short_description']),
-      highlights: json['highlights'] is List
-          ? (json['highlights'] as List).map((e) => e.toString()).toList()
-          : const [],
+      highlights: _strings(json['highlights']),
       bestTimeToVisit: JsonRead.stringOrNull(json['best_time_to_visit']),
       priceLabel: JsonRead.stringOrNull(json['price_label']),
       hoursLabel: JsonRead.stringOrNull(json['hours_label']),
       description: JsonRead.string(json['description']),
       descriptionEn: JsonRead.stringOrNull(json['description_en']),
-      images: json['images'] is List
-          ? (json['images'] as List).map((e) => e.toString()).toList()
-          : const [],
+      eraEn: JsonRead.stringOrNull(json['era_en']),
+      addressEn: JsonRead.stringOrNull(json['address_en']),
+      shortDescriptionEn: JsonRead.stringOrNull(json['short_description_en']),
+      bestTimeToVisitEn: JsonRead.stringOrNull(json['best_time_to_visit_en']),
+      highlightsEn: _strings(json['highlights_en']),
+      images: _strings(json['images']),
       minPrice: JsonRead.string(json['min_price'], '0'),
       maxPrice: JsonRead.string(json['max_price'], '0'),
       isFavorite: JsonRead.toBool(json['is_favorite']),
@@ -265,6 +302,11 @@ class Place {
         'my_comment': myComment,
         'name_en': nameEn,
         'description_en': descriptionEn,
+        'era_en': eraEn,
+        'address_en': addressEn,
+        'short_description_en': shortDescriptionEn,
+        'best_time_to_visit_en': bestTimeToVisitEn,
+        'highlights_en': highlightsEn,
         'address': address,
         'phone': phone,
         'latitude': latitude,

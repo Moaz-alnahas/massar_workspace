@@ -31,6 +31,7 @@ class PlaceListCard extends StatelessWidget {
     final s = context.s;
     final radius = BorderRadius.circular(16.h);
     final tag = s.placeTag(place);
+    final era = place.eraFor(arabic: s.isArabic);
     final photo = 116.h;
 
     return Material(
@@ -93,7 +94,7 @@ class PlaceListCard extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      if (place.era != null) ...[
+                      if (era != null) ...[
                         Icon(
                           Icons.account_balance_outlined,
                           size: 14.h,
@@ -103,7 +104,7 @@ class PlaceListCard extends StatelessWidget {
                       ],
                       Expanded(
                         child: Text(
-                          place.era ?? '',
+                          era ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(

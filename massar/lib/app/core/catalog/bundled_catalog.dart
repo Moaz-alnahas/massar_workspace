@@ -80,6 +80,12 @@ class BundledCatalog {
       'description': p['full_description'],
       'highlights': p['highlights'],
       'best_time_to_visit': p['best_time_to_visit'],
+      'era_en': p['era_en'],
+      'address_en': p['location_en'],
+      'short_description_en': p['short_description_en'],
+      'description_en': p['full_description_en'],
+      'highlights_en': p['highlights_en'],
+      'best_time_to_visit_en': p['best_time_to_visit_en'],
       'images': [if (image != null) image],
       'price_label': p['price_range'],
       'opening_time': range?.group(1),
@@ -125,6 +131,8 @@ class BundledCatalog {
       'id': id,
       'title': o['title_ar'],
       'description': o['subtitle_ar'],
+      'title_en': o['title_en'],
+      'description_en': o['subtitle_en'],
       'image': o['banner_image'],
       'discount': o['discount_percentage'],
       'price': 0,
@@ -149,7 +157,13 @@ class BundledCatalog {
   static bool matches(Map<String, dynamic> place, String query) {
     final wanted = normalize(query);
     if (wanted.isEmpty) return true;
-    return ['name', 'name_en', 'address', 'short_description']
-        .any((key) => normalize(JsonRead.string(place[key])).contains(wanted));
+    return [
+      'name',
+      'name_en',
+      'address',
+      'address_en',
+      'short_description',
+      'short_description_en',
+    ].any((key) => normalize(JsonRead.string(place[key])).contains(wanted));
   }
 }

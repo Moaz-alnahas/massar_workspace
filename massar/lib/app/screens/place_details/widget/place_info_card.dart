@@ -48,11 +48,11 @@ class PlaceInfoCard extends StatelessWidget {
           GoldTag(s.placeTag(place)),
           Divider(height: AppSpacing.xl, color: colors.divider),
           for (final (icon, label, text) in [
-            (Icons.history_edu_rounded, s.eraLabel, place.era),
+            (Icons.history_edu_rounded, s.eraLabel, place.eraFor(arabic: s.isArabic)),
             (
               Icons.wb_twilight_rounded,
               s.bestTimeLabel,
-              place.bestTimeToVisit
+              place.bestTimeFor(arabic: s.isArabic)
             ),
           ])
             if (text != null) ...[
@@ -121,9 +121,9 @@ class PlaceInfoCard extends StatelessWidget {
               icon: Icons.signpost_outlined,
               label: s.addressLabel,
               child: Text(
-                place.address!,
+                place.addressFor(arabic: s.isArabic)!,
                 textAlign: TextAlign.end,
-                maxLines: 2,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 14.h,
