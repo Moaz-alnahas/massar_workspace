@@ -1,7 +1,8 @@
 import 'package:massar/app/core/model/json_read.dart';
 import 'package:massar/app/core/model/offer_model.dart';
+import 'package:massar/app/core/model/place_category.dart';
 
-/// A restaurant or hotel, as `GET /api/places/{id}` (and the lists that
+/// A landmark, souq, restaurant..., as `GET /api/places/{id}` (and the lists that
 /// embed places) return it.
 class Place {
   final int id;
@@ -13,8 +14,25 @@ class Place {
   /// Street address, when known.
   final String? address;
 
-  /// `restaurant` or `hotel`.
+  /// `restaurant` or `landmark`.
   final String type;
+
+  /// One of [PlaceCategory], or null when the API did not send it.
+  final String? category;
+
+  /// "Umayyad period (705 - 715)", when known.
+  final String? era;
+
+  /// One or two lines for lists; [description] is the full text.
+  final String? shortDescription;
+  final List<String> highlights;
+  final String? bestTimeToVisit;
+
+  /// The price in words ("Free", "\$\$"), for places without exact prices.
+  final String? priceLabel;
+
+  /// The hours in words ("Open 24 hours"), for places without exact times.
+  final String? hoursLabel;
   final String description;
 
   /// English description, when the place has one.
@@ -28,6 +46,7 @@ class Place {
   /// "HH:mm", or null when the API did not send it.
   final String? openingTime;
   final String? closingTime;
+
   /// Average stars (0 when nobody rated yet).
   final double rating;
 
@@ -66,6 +85,13 @@ class Place {
     required this.maxPrice,
     required this.isFavorite,
     required this.rating,
+    this.category,
+    this.era,
+    this.shortDescription,
+    this.highlights = const [],
+    this.bestTimeToVisit,
+    this.priceLabel,
+    this.hoursLabel,
     this.ratingsCount = 0,
     this.myRating,
     this.myComment,
@@ -84,6 +110,10 @@ class Place {
   });
 
   bool get isRestaurant => type == 'restaurant';
+
+  /// What a list card says under the name.
+  String summaryFor({required bool arabic}) =>
+      shortDescription ?? descriptionFor(arabic: arabic);
 
   bool get hasPhone => phone != null && phone!.trim().isNotEmpty;
 
@@ -126,6 +156,13 @@ class Place {
         nameEn: nameEn,
         address: address,
         type: type,
+        category: category,
+        era: era,
+        shortDescription: shortDescription,
+        highlights: highlights,
+        bestTimeToVisit: bestTimeToVisit,
+        priceLabel: priceLabel,
+        hoursLabel: hoursLabel,
         description: description,
         descriptionEn: descriptionEn,
         images: images,
@@ -168,6 +205,18 @@ class Place {
       nameEn: JsonRead.stringOrNull(json['name_en']),
       address: JsonRead.stringOrNull(json['address']),
       type: JsonRead.string(json['type']),
+      category: JsonRead.stringOrNull(json['category']) ??
+          (json['type'] == 'restaurant'
+              ? PlaceCategory.restaurantsCafes
+              : null),
+      era: JsonRead.stringOrNull(json['era']),
+      shortDescription: JsonRead.stringOrNull(json['short_description']),
+      highlights: json['highlights'] is List
+          ? (json['highlights'] as List).map((e) => e.toString()).toList()
+          : const [],
+      bestTimeToVisit: JsonRead.stringOrNull(json['best_time_to_visit']),
+      priceLabel: JsonRead.stringOrNull(json['price_label']),
+      hoursLabel: JsonRead.stringOrNull(json['hours_label']),
       description: JsonRead.string(json['description']),
       descriptionEn: JsonRead.stringOrNull(json['description_en']),
       images: json['images'] is List
@@ -196,6 +245,13 @@ class Place {
         'id': id,
         'name': name,
         'type': type,
+        'category': category,
+        'era': era,
+        'short_description': shortDescription,
+        'highlights': highlights,
+        'best_time_to_visit': bestTimeToVisit,
+        'price_label': priceLabel,
+        'hours_label': hoursLabel,
         'description': description,
         'images': images,
         'min_price': minPrice,

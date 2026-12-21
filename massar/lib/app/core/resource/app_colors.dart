@@ -7,6 +7,9 @@ import 'package:flutter/material.dart';
 /// surface, muted text and accents at least 4.5:1 (WCAG AA), in light and
 /// dark mode alike. Dark mode is fully dark (forms included), so nothing
 /// flashes white at night.
+///
+/// The app is black, white and one gold: every highlight, whatever it means
+/// (selected, discount, error), is a gold, so there is no other hue to add.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   /// Page background and the text/icons drawn straight on it.
@@ -38,7 +41,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Bottom navigation bar background.
   final Color navBar;
 
-  /// Highlights: stars and the "sign in to view price" link.
+  /// The gold: selected chips, tags, stars, links and the heritage artwork.
   final Color accent;
 
   /// Error messages and destructive actions (delete). Readable on [sheet] and
@@ -70,23 +73,23 @@ class AppColors extends ThemeExtension<AppColors> {
   });
 
   static const dark = AppColors(
-    screen: Color(0xFF121212),
+    screen: Color(0xFF0E0E10),
     onScreen: Color(0xFFF2F2F2),
     muted: Color(0xFFA3A3A3),
-    card: Color(0xFF1E1E1E),
+    card: Color(0xFF19181D),
     onCard: Color(0xFFF2F2F2),
-    sheet: Color(0xFF1E1E1E),
+    sheet: Color(0xFF19181D),
     onSheet: Color(0xFFF2F2F2),
-    field: Color(0xFF2A2A2A),
+    field: Color(0xFF242329),
     onField: Color(0xFFF2F2F2),
     button: Color(0xFFF2F2F2),
-    onButton: Color(0xFF121212),
+    onButton: Color(0xFF0E0E10),
     divider: Color(0x24FFFFFF),
-    navBar: Color(0xFF181818),
-    accent: Color(0xFFE9CF88),
-    error: Color(0xFFFF6B6B),
-    success: Color(0xFF4CC38A),
-    onSuccess: Color(0xFF0B2A1A),
+    navBar: Color(0xFF131316),
+    accent: Color(0xFFD4AF37),
+    error: Color(0xFFD4AF37),
+    success: Color(0xFFD4AF37),
+    onSuccess: Color(0xFF0E0E10),
   );
 
   static const light = AppColors(
@@ -104,8 +107,8 @@ class AppColors extends ThemeExtension<AppColors> {
     divider: Color(0x1A000000),
     navBar: Color(0xFFFFFFFF),
     accent: Color(0xFF8A6510),
-    error: Color(0xFFC62828),
-    success: Color(0xFF1E7B47),
+    error: Color(0xFF8A6510),
+    success: Color(0xFF8A6510),
     onSuccess: Color(0xFFFFFFFF),
   );
 

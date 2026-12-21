@@ -5,6 +5,7 @@ import 'package:massar/app/core/auth/auth_repository.dart';
 import 'package:massar/app/core/auth/google_sign_in_client.dart';
 import 'package:massar/app/screens/google_sign_in/bloc/google_sign_in_bloc.dart';
 import 'package:massar/app/core/auth/auth_service.dart';
+import 'package:massar/app/core/catalog/catalog_dio_service.dart';
 import 'package:massar/app/core/media/photo_picker.dart';
 import 'package:massar/app/core/network/api_interceptor.dart';
 import 'package:massar/app/core/network/dio_service.dart';
@@ -65,7 +66,9 @@ Future<void> setupLocator() async {
 
   dio.interceptors.add(ApiInterceptor());
   locator.registerLazySingleton<Dio>(() => dio);
-  locator.registerLazySingleton<DioService>(() => DioService(locator<Dio>()));
+  locator.registerLazySingleton<DioService>(() => AppConfig.useBundledCatalog
+      ? CatalogDioService(locator<Dio>())
+      : DioService(locator<Dio>()));
   locator.registerLazySingleton<InternetConnectionChecker>(
     () => InternetConnectionChecker(),
   );
@@ -155,17 +158,15 @@ Future<void> setupLocator() async {
             languageCode: languageCode,
           ));
 
-  // A city's full list ("Show more"):
-  // locator<CityPlacesBloc>(param1: provinceId, param2: initialType)
+  // A city's places: locator<CityPlacesBloc>(param1: provinceId)
   locator.registerLazySingleton<CityPlacesService>(
       () => CityPlacesService(locator<DioService>()));
   locator.registerLazySingleton<CityPlacesRepository>(
       () => CityPlacesRepository(service: locator<CityPlacesService>()));
-  locator.registerFactoryParam<CityPlacesBloc, int, String?>(
-      (provinceId, type) => CityPlacesBloc(
+  locator.registerFactoryParam<CityPlacesBloc, int, void>(
+      (provinceId, _) => CityPlacesBloc(
             repository: locator<CityPlacesRepository>(),
             provinceId: provinceId,
-            initialType: type,
           ));
 
   // Stars on a place: locator<PlaceRatingBloc>(param1: placeId)

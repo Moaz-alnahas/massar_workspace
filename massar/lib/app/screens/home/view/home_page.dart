@@ -1,28 +1,21 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:massar/app/core/bloc/app_bloc.dart';
-import 'package:massar/app/core/bloc/app_state.dart';
-import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
 import 'package:massar/app/core/model/models.dart';
 import 'package:massar/app/core/network/network_status.dart';
 import 'package:massar/app/core/resource/app_colors.dart';
 import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:massar/app/core/widget/app_skeleton.dart';
+import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/core/widget/error_screen.dart';
-import 'package:massar/app/core/widget/login_btn.dart';
-import 'package:massar/app/core/widget/user_avatar.dart';
+import 'package:massar/app/core/widget/language_sheet.dart';
 import 'package:massar/app/screens/home/bloc/home_page_bloc.dart';
 import 'package:massar/app/screens/home/bloc/home_page_event.dart';
 import 'package:massar/app/screens/home/bloc/home_page_state.dart';
 import 'package:massar/app/screens/home/widget/home_page_widget.dart';
 import 'package:massar/app/screens/home/widget/top_rated_section.dart';
 import 'package:massar/app/screens/home/widget/who_we_are_section.dart';
-import 'package:massar/app/screens/main/view/main_screen.dart';
-import 'package:massar/app/screens/profile/bloc/profile_bloc.dart';
-import 'package:massar/app/screens/profile/bloc/profile_event.dart';
-import 'package:massar/app/screens/profile/bloc/profile_state.dart';
 
 /// The Home tab: cities and offers from the API. Its bloc is created in
 /// `main.dart` so the data survives switching tabs.
@@ -51,38 +44,36 @@ class HomePageView extends StatelessWidget {
             surfaceTintColor: Colors.transparent,
             floating: true,
             snap: true,
-            title: Text(
-              context.s.appName,
-              style: TextStyle(
-                color: colors.onScreen,
-                fontWeight: FontWeight.w700,
-              ),
+            title: Row(
+              children: [
+                Image.asset(
+                  'assets/images/logo_mark.png',
+                  height: 26,
+                  color: colors.onScreen,
+                  excludeFromSemantics: true,
+                ),
+                SizedBox(width: AppSpacing.xs),
+                Text(
+                  context.s.appName,
+                  style: TextStyle(
+                    color: colors.onScreen,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
             ),
             actions: [
-              BlocBuilder<AppBloc, AppState>(
-                builder: (context, state) {
-                  if (state is IsLoggedIn) {
-                    // Opens the Profile tab (it used to log the user out).
-                    return Padding(
-                      padding: EdgeInsetsDirectional.only(end: AppSpacing.sm),
-                      child: Tooltip(
-                        message: context.s.navProfile,
-                        child: InkWell(
-                          customBorder: const CircleBorder(),
-                          onTap: () => MainScreen.of(context)
-                              ?.selectTab(MainScreen.profileTab),
-                          child: const _HomeAvatar(),
-                        ),
-                      ),
-                    );
-                  }
-
-                  return Padding(
-                    padding: EdgeInsetsDirectional.only(end: AppSpacing.sm),
-                    child: const LoginBtn(),
-                  );
-                },
+              IconButton(
+                tooltip: context.s.notifications,
+                onPressed: () => _showNotifications(context),
+                icon: const Icon(Icons.notifications_none_rounded),
               ),
+              IconButton(
+                tooltip: context.s.changeLanguage,
+                onPressed: () => showLanguageSheet(context),
+                icon: const Icon(Icons.language_rounded),
+              ),
+              SizedBox(width: AppSpacing.xs),
             ],
           ),
           CupertinoSliverRefreshControl(
@@ -100,10 +91,9 @@ class HomePageView extends StatelessWidget {
                 return SliverToBoxAdapter(
                   child: AppSkeleton(
                     child: _HomeSections(
-                      provinces: SkeletonData.provinces(6),
+                      provinces: SkeletonData.provinces(12),
                       offers: SkeletonData.offers(2),
                       topRestaurants: SkeletonData.places(3),
-                      topHotels: SkeletonData.places(3),
                     ),
                   ),
                 );
@@ -126,20 +116,18 @@ class HomePageView extends StatelessWidget {
   }
 }
 
-/// Cities, offers, top rated restaurants and hotels, then "Who we are".
+/// Cities, offers, top rated restaurants, then "Who we are".
 /// With the lists given it shows those (the loading skeleton); otherwise
 /// what the bloc loaded.
 class _HomeSections extends StatelessWidget {
   final List<ProvinceData>? provinces;
   final List<OfferData>? offers;
   final List<Place>? topRestaurants;
-  final List<Place>? topHotels;
 
   const _HomeSections({
     this.provinces,
     this.offers,
     this.topRestaurants,
-    this.topHotels,
   });
 
   @override
@@ -157,14 +145,7 @@ class _HomeSections extends StatelessWidget {
         TopRatedSection(
           key: const ValueKey('top_restaurants'),
           title: context.s.topRatedRestaurants,
-          icon: Icons.restaurant_rounded,
           places: topRestaurants ?? state.topRestaurants,
-        ),
-        TopRatedSection(
-          key: const ValueKey('top_hotels'),
-          title: context.s.topRatedHotels,
-          icon: Icons.hotel_rounded,
-          places: topHotels ?? state.topHotels,
         ),
         const WhoWeAreSection(),
         SizedBox(height: AppSpacing.lg),
@@ -173,21 +154,38 @@ class _HomeSections extends StatelessWidget {
   }
 }
 
-/// The signed-in user's own photo or initial, read from the saved account.
-class _HomeAvatar extends StatelessWidget {
-  const _HomeAvatar();
+/// The app has no notifications yet, so the bell says so.
+void _showNotifications(BuildContext context) {
+  final colors = context.appColors;
+  final s = context.s;
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider<ProfileBloc>(
-      create: (_) => locator<ProfileBloc>()..add(const ProfileLoadedEvent()),
-      child: BlocBuilder<ProfileBloc, ProfileState>(
-        builder: (context, profile) => UserAvatar(
-          photo: profile.imageUrl,
-          initial: profile.initial,
-          radius: 18,
+  showModalBottomSheet<void>(
+    context: context,
+    builder: (_) => Material(
+      color: colors.card,
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24.h)),
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.xxl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.sm,
+            children: [
+              Icon(
+                Icons.notifications_none_rounded,
+                size: 40.h,
+                color: colors.accent,
+              ),
+              Center(
+                child: Text(
+                  s.noNotifications,
+                  style: TextStyle(color: colors.onCard, fontSize: 15.h),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

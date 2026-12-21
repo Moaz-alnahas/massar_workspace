@@ -26,7 +26,7 @@ import 'package:massar/app/screens/place_details/widget/place_gallery.dart';
 import 'package:massar/app/screens/place_details/widget/place_info_card.dart';
 import 'package:massar/app/screens/place_details/widget/place_offers_section.dart';
 
-/// A restaurant or hotel, loaded from `GET /api/places/{id}`: photos,
+/// A place, loaded from `GET /api/places/{id}`: photos,
 /// rating, prices, hours, its offers and a Call button.
 ///
 /// Open it with [PlaceDetailsScreen.open]. Pass [preview] (the place as a
@@ -175,7 +175,10 @@ class _PlaceDetailsViewState extends State<PlaceDetailsView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          PlaceGallery(images: place.images),
+                          PlaceGallery(
+                            images: place.images,
+                            icon: PlaceCategory.icon(place.category),
+                          ),
                           SizedBox(height: AppSpacing.md),
                           PlaceInfoCard(place: place),
                           SizedBox(height: AppSpacing.lg),
@@ -190,6 +193,12 @@ class _PlaceDetailsViewState extends State<PlaceDetailsView> {
                               height: 1.6,
                             ),
                           ),
+                          if (place.highlights.isNotEmpty) ...[
+                            SizedBox(height: AppSpacing.xl),
+                            SectionHeader(title: context.s.highlights),
+                            SizedBox(height: AppSpacing.xs),
+                            _Highlights(place.highlights),
+                          ],
                           SizedBox(height: AppSpacing.xl),
                           SectionHeader(title: context.s.ratings),
                           SizedBox(height: AppSpacing.xs),
@@ -217,6 +226,37 @@ class _PlaceDetailsViewState extends State<PlaceDetailsView> {
   }
 }
 
+/// What not to miss, one gold star each.
+class _Highlights extends StatelessWidget {
+  final List<String> items;
+
+  const _Highlights(this.items);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+
+    return Column(
+      spacing: AppSpacing.xs,
+      children: [
+        for (final item in items)
+          Row(
+            children: [
+              Icon(Icons.auto_awesome_rounded, size: 16.h, color: colors.accent),
+              SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  item,
+                  style: TextStyle(color: colors.onScreen, fontSize: 14.h),
+                ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
 /// Back, the place's name and the heart (or nothing for guests: the heart
 /// needs an account).
 class _Header extends StatelessWidget {
@@ -235,9 +275,9 @@ class _Header extends StatelessWidget {
           onPressed: () => Navigator.maybePop(context),
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
+            Icons.arrow_back_rounded,
             color: colors.onScreen,
-            size: 20.h,
+            size: 24.h,
           ),
         ),
         SizedBox(width: AppSpacing.xxs),
@@ -279,7 +319,7 @@ class _CallBar extends StatelessWidget {
   String _helper(BuildContext context) {
     final s = context.s;
     if (place.hasPhone) {
-      return place.type == 'hotel' ? s.callHotelHelp : s.callPlaceHelp;
+      return s.callPlaceHelp(place.type);
     }
     return place.hasLocation ? s.directionsHelp : s.noLocationHelp;
   }

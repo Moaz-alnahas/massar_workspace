@@ -3,8 +3,8 @@ import 'package:massar/app/core/model/models.dart';
 import 'package:massar/app/core/network/network_status.dart';
 
 class CityPlacesState extends Equatable {
-  /// null = all types.
-  final String? type;
+  /// null = all categories.
+  final String? category;
   final String query;
   final List<Place> places;
 
@@ -15,7 +15,7 @@ class CityPlacesState extends Equatable {
   /// Places matching the current filter and search.
   final int total;
 
-  /// `all`, `restaurant`, `hotel` for the whole city (filter chip numbers).
+  /// `all` and each category, for the whole city.
   final Map<String, int> counts;
 
   /// The first page: [NetworkStatus.inProgress] shows the skeleton,
@@ -27,7 +27,7 @@ class CityPlacesState extends Equatable {
   final bool loadMoreFailed;
 
   const CityPlacesState({
-    this.type,
+    this.category,
     this.query = '',
     this.places = const [],
     this.page = 0,
@@ -42,7 +42,7 @@ class CityPlacesState extends Equatable {
   bool get hasMore => page < lastPage;
 
   CityPlacesState copyWith({
-    String? Function()? type,
+    String? Function()? category,
     String? query,
     List<Place>? places,
     int? page,
@@ -54,7 +54,7 @@ class CityPlacesState extends Equatable {
     bool? loadMoreFailed,
   }) =>
       CityPlacesState(
-        type: type != null ? type() : this.type,
+        category: category != null ? category() : this.category,
         query: query ?? this.query,
         places: places ?? this.places,
         page: page ?? this.page,
@@ -68,7 +68,7 @@ class CityPlacesState extends Equatable {
 
   @override
   List<Object?> get props => [
-        type,
+        category,
         query,
         places,
         page,

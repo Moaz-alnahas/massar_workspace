@@ -5,7 +5,7 @@ import 'package:massar/app/core/resource/app_colors.dart';
 /// The app's one on/off switch (dark mode, notifications, any setting).
 ///
 /// A rounded track with a thumb that slides and grows a little when on; the
-/// track fills with the brand's green ([AppColors.success]) so "on" reads at
+/// track fills with the brand's gold ([AppColors.success]) so "on" reads at
 /// a glance in light and dark mode alike. "On" is at the end of the line, so
 /// it sits on the left in Arabic, like the platform switches.
 ///

@@ -54,9 +54,9 @@ void main() {
     test('reads the rating numbers, names and missing prices', () {
       final place = Place.fromJson({
         'id': 9,
-        'name': 'فندق الشام',
-        'name_en': 'Cham Palace',
-        'type': 'hotel',
+        'name': 'قصر العظم',
+        'name_en': 'Azm Palace',
+        'type': 'landmark',
         'description': '',
         'min_price': null,
         'max_price': null,
@@ -71,8 +71,8 @@ void main() {
       expect(place.myRating, 4);
       expect(place.myComment, 'Nice');
       expect(place.address, 'Maysaloun St');
-      expect(place.nameFor(arabic: true), 'فندق الشام');
-      expect(place.nameFor(arabic: false), 'Cham Palace');
+      expect(place.nameFor(arabic: true), 'قصر العظم');
+      expect(place.nameFor(arabic: false), 'Azm Palace');
       expect(place.hasPrice, isFalse);
 
       final old = Place.fromJson({'id': 1, 'name': 'X', 'type': 'restaurant',
@@ -115,8 +115,6 @@ void main() {
         'description': 'عاصمة سوريا.',
         'description_en': 'The capital of Syria.',
         'places_count': 42,
-        'restaurants_count': 30,
-        'hotels_count': 12,
       },
       'places': [
         {
@@ -133,8 +131,6 @@ void main() {
     expect(city.nameFor(arabic: true), 'دمشق');
     expect(city.descriptionFor(arabic: false), 'The capital of Syria.');
     expect(city.descriptionFor(arabic: true), 'عاصمة سوريا.');
-    expect(city.restaurantsCount, 30);
-    expect(city.hotelsCount, 12);
 
     final place = city.places.single;
     expect(place.descriptionFor(arabic: false), 'A restaurant.');
@@ -145,7 +141,6 @@ void main() {
     final old = ProvinceData.fromJson({'id': 1, 'name': 'حلب', 'description': 'x'});
     expect(old.nameFor(arabic: false), 'حلب', reason: 'falls back to Arabic');
     expect(old.descriptionFor(arabic: false), 'x');
-    expect(old.restaurantsCount, isNull);
   });
 
   test('ProvinceData reads the details envelope with places and offers', () {

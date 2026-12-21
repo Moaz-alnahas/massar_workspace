@@ -73,7 +73,7 @@ void main() {
     Place place(Object? lat, Object? lng) => Place.fromJson({
           'id': 1,
           'name': 'X',
-          'type': 'hotel',
+          'type': 'landmark',
           'description': '',
           'latitude': lat,
           'longitude': lng,

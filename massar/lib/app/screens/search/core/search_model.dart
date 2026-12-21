@@ -5,14 +5,14 @@ import 'package:massar/app/core/model/models.dart';
 /// Immutable on purpose: the bloc compares filters to drop stale responses.
 class SearchFilters extends Equatable {
   final String query;
-  final String? type; // restaurant | hotel | null (all)
+  final String? category; // a PlaceCategory, or null (all)
   final int? provinceId; // null (all cities)
-  final String sortBy; // rating | price | name | created_at
+  final String sortBy; // rating | name
   final String sortOrder; // asc | desc
 
   const SearchFilters({
     this.query = '',
-    this.type,
+    this.category,
     this.provinceId,
     this.sortBy = 'rating',
     this.sortOrder = 'desc',
@@ -20,15 +20,15 @@ class SearchFilters extends Equatable {
 
   SearchFilters withQuery(String value) => SearchFilters(
         query: value,
-        type: type,
+        category: category,
         provinceId: provinceId,
         sortBy: sortBy,
         sortOrder: sortOrder,
       );
 
-  SearchFilters withType(String? value) => SearchFilters(
+  SearchFilters withCategory(String? value) => SearchFilters(
         query: query,
-        type: value,
+        category: value,
         provinceId: provinceId,
         sortBy: sortBy,
         sortOrder: sortOrder,
@@ -36,7 +36,7 @@ class SearchFilters extends Equatable {
 
   SearchFilters withProvince(int? value) => SearchFilters(
         query: query,
-        type: type,
+        category: category,
         provinceId: value,
         sortBy: sortBy,
         sortOrder: sortOrder,
@@ -44,7 +44,7 @@ class SearchFilters extends Equatable {
 
   SearchFilters withSort(String by, String order) => SearchFilters(
         query: query,
-        type: type,
+        category: category,
         provinceId: provinceId,
         sortBy: by,
         sortOrder: order,
@@ -57,7 +57,7 @@ class SearchFilters extends Equatable {
 
     return {
       if (term.isNotEmpty) 'query': term,
-      if (type != null) 'type': type!,
+      if (category != null) 'category': category!,
       if (provinceId != null) 'province_id': provinceId.toString(),
       'sort_by': sortBy,
       'sort_order': sortOrder,
@@ -66,7 +66,7 @@ class SearchFilters extends Equatable {
   }
 
   @override
-  List<Object?> get props => [query, type, provinceId, sortBy, sortOrder];
+  List<Object?> get props => [query, category, provinceId, sortBy, sortOrder];
 }
 
 class SearchPagination extends Equatable {

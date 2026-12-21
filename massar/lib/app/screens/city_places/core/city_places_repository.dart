@@ -7,9 +7,9 @@ class CityPlacesRepository {
 
   Future<CityPlacesPage> getPage(
     int provinceId, {
-    String? type,
+    String? category,
     String? query,
     int page = 1,
   }) =>
-      service.fetchPage(provinceId, type: type, query: query, page: page);
+      service.fetchPage(provinceId, category: category, query: query, page: page);
 }

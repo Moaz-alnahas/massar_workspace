@@ -1,363 +1,413 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
+import 'package:massar/app/core/model/models.dart';
 import 'package:massar/app/core/network/network_status.dart';
 import 'package:massar/app/core/resource/app_colors.dart';
+import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
+import 'package:massar/app/core/widget/app_skeleton.dart';
 import 'package:massar/app/core/widget/error_screen.dart';
+import 'package:massar/app/core/widget/gold_chip.dart';
+import 'package:massar/app/core/widget/helper_text.dart';
+import 'package:massar/app/core/widget/heritage_art.dart';
+import 'package:massar/app/core/widget/place_list_card.dart';
 import 'package:massar/app/screens/city/bloc/cities_bloc.dart';
 import 'package:massar/app/screens/city/bloc/cities_event.dart';
 import 'package:massar/app/screens/city/bloc/cities_state.dart';
-import 'package:massar/app/core/model/models.dart';
-import 'package:massar/app/core/widget/place_list_card.dart';
-import 'package:massar/app/screens/city_places/view/city_places_screen.dart';
-import 'package:massar/app/core/widget/helper_text.dart';
-import 'package:massar/app/core/widget/offer_card.dart';
-import 'package:massar/app/screens/home/widget/home_page_widget.dart'
-    show openOffer;
-import 'package:massar/app/core/widget/app_network_image.dart';
-import 'package:massar/app/core/widget/app_skeleton.dart';
-import 'package:massar/app/core/resource/app_spacing.dart';
+import 'package:massar/app/screens/city_places/bloc/city_places_bloc.dart';
+import 'package:massar/app/screens/city_places/bloc/city_places_event.dart';
+import 'package:massar/app/screens/city_places/bloc/city_places_state.dart';
+import 'package:massar/app/screens/map/view/places_map_screen.dart';
 
+/// A governorate: its banner, a search box, the category chips and every
+/// place, 20 more each time the user nears the end of the list.
 class CitiesScreen extends StatelessWidget {
   final int id;
-  const CitiesScreen({
-    super.key,
-    required this.id,
-  });
+  const CitiesScreen({super.key, required this.id});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<CitiesBloc>(
-      create: (context) =>
-          locator<CitiesBloc>()..add(LoadProvinceDetailsEvent(id)),
-      child: BlocBuilder<CitiesBloc, CitiesState>(
-        builder: (context, state) {
-          return Scaffold(
-            body: _buildBody(context, state),
-          );
-        },
-      ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<CitiesBloc>(
+          create: (_) =>
+              locator<CitiesBloc>()..add(LoadProvinceDetailsEvent(id)),
+        ),
+        BlocProvider<CityPlacesBloc>(
+          create: (_) => locator<CityPlacesBloc>(param1: id)
+            ..add(const CityPlacesStarted()),
+        ),
+      ],
+      child: _CityView(id: id),
     );
   }
-
-  Widget _buildBody(BuildContext context, CitiesState state) {
-    final province = state.citiesData;
-
-    if (state.status.isSuccess && province != null) {
-      return _page(_ProvinceDetails(province: province));
-    }
-
-    if (state.status.isFailure) {
-      return Center(
-        child: ErrorScreen(
-          loading: state.status.isInProgress,
-          onRetry: () {
-            context.read<CitiesBloc>().add(LoadProvinceDetailsEvent(id));
-          },
-        ),
-      );
-    }
-
-    // Loading: the same page with stand-in content, as shimmering bones.
-    return _page(
-      _ProvinceDetails(province: SkeletonData.province(), loading: true),
-    );
-  }
-
-  Widget _page(Widget child) => SafeArea(
-        child: SingleChildScrollView(
-          padding: AppSpacing.screen,
-          child: child,
-        ),
-      );
 }
 
-class _ProvinceDetails extends StatelessWidget {
-  final ProvinceData province;
+class _CityView extends StatefulWidget {
+  final int id;
 
-  /// Draws everything but the back button as a skeleton.
-  final bool loading;
+  const _CityView({required this.id});
 
-  const _ProvinceDetails({required this.province, this.loading = false});
+  @override
+  State<_CityView> createState() => _CityViewState();
+}
 
-  /// "2026-11-07" from the API's timestamp; null when it cannot be read.
-  String? get _updatedDate {
-    final date = DateTime.tryParse(province.updatedAt)?.toLocal();
-    if (date == null) return null;
+class _CityViewState extends State<_CityView> {
+  final _scroll = ScrollController();
+  final _search = TextEditingController();
+  Timer? _debounce;
 
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${date.year}-${two(date.month)}-${two(date.day)}';
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_onScroll);
   }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _scroll.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final position = _scroll.position;
+    if (position.pixels < position.maxScrollExtent - 400) return;
+    final bloc = context.read<CityPlacesBloc>();
+    if (!bloc.state.loadMoreFailed) {
+      bloc.add(const CityPlacesNextPageRequested());
+    }
+  }
+
+  void _onSearch(String text) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (mounted) {
+        context.read<CityPlacesBloc>().add(CityPlacesQueryChanged(text));
+      }
+    });
+  }
+
+  void _retry() {
+    context.read<CitiesBloc>().add(LoadProvinceDetailsEvent(widget.id));
+    context.read<CityPlacesBloc>().add(const CityPlacesStarted());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+
+    return BlocBuilder<CitiesBloc, CitiesState>(
+      builder: (context, cityState) {
+        final city = cityState.citiesData;
+
+        if (city == null && cityState.status.isFailure) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: Center(child: ErrorScreen(onRetry: _retry)),
+          );
+        }
+
+        final loading = city == null;
+        final shown = city ?? SkeletonData.province();
+        final name = shown.nameFor(arabic: s.isArabic);
+
+        return Scaffold(
+          appBar: AppBar(
+            titleSpacing: 0,
+            leading: IconButton(
+              onPressed: () => Navigator.maybePop(context),
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              icon: const Icon(Icons.arrow_back_rounded),
+            ),
+            title: AppSkeleton(
+              enabled: loading,
+              child: Text(
+                name,
+                style: TextStyle(fontSize: 21.h, fontWeight: FontWeight.w700),
+              ),
+            ),
+            actions: [
+              if (!loading && shown.places.any((p) => p.hasLocation))
+                IconButton(
+                  key: const ValueKey('city_map'),
+                  tooltip: s.showOnMap,
+                  onPressed: () => PlacesMapScreen.open(
+                    context,
+                    title: name,
+                    places: shown.places,
+                  ),
+                  icon: const Icon(Icons.map_outlined),
+                ),
+              SizedBox(width: AppSpacing.xs),
+            ],
+          ),
+          body: SafeArea(
+            top: false,
+            child: BlocConsumer<CityPlacesBloc, CityPlacesState>(
+              listenWhen: (a, b) => !a.loadMoreFailed && b.loadMoreFailed,
+              listener: (context, _) => ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(s.couldNotLoadMore))),
+              builder: (context, state) => CustomScrollView(
+                controller: _scroll,
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: AppSpacing.xs),
+                        Padding(
+                          padding: AppSpacing.screenH,
+                          child: AppSkeleton(
+                            enabled: loading,
+                            child: _CityBanner(city: shown),
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.md),
+                        Padding(
+                          padding: AppSpacing.screenH,
+                          child: _SearchField(
+                            hint: loading ? '' : s.searchInCity(name),
+                            controller: _search,
+                            onChanged: _onSearch,
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.lg),
+                        SectionHeader(
+                          title: s.placeCategories,
+                          padding: AppSpacing.screenH,
+                        ),
+                        SizedBox(height: AppSpacing.xs),
+                        CategoryChips(
+                          selected: state.category,
+                          onSelected: (category) => context
+                              .read<CityPlacesBloc>()
+                              .add(CityPlacesCategoryChanged(category)),
+                        ),
+                        SizedBox(height: AppSpacing.lg),
+                        AppSkeleton(
+                          enabled: loading,
+                          child: SectionHeader(
+                            title: s.placesIn(
+                              name,
+                              state.status.isSuccess
+                                  ? state.total
+                                  : shown.placesCount,
+                            ),
+                            padding: AppSpacing.screenH,
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.sm),
+                      ],
+                    ),
+                  ),
+                  ..._places(context, state),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  List<Widget> _places(BuildContext context, CityPlacesState state) {
+    final s = context.s;
+
+    if (state.status.isFailure) {
+      return [SliverToBoxAdapter(child: ErrorScreen(onRetry: _retry))];
+    }
+
+    if (!state.status.isSuccess) {
+      return [
+        SliverPadding(
+          padding: AppSpacing.screenH,
+          sliver: SliverToBoxAdapter(
+            child: AppSkeleton(
+              child: Column(
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final place in SkeletonData.places(4))
+                    PlaceListCard(place: place, enabled: false),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ];
+    }
+
+    if (state.places.isEmpty) {
+      return [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: AppSpacing.screen,
+            child: HelperText(
+              state.query.isEmpty ? s.noPlacesForFilter : s.noResults,
+              icon: Icons.search_off_rounded,
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      SliverPadding(
+        padding: AppSpacing.screenH,
+        sliver: SliverList.separated(
+          itemCount: state.places.length,
+          separatorBuilder: (_, __) => SizedBox(height: AppSpacing.sm),
+          itemBuilder: (context, i) => PlaceListCard(
+            key: ValueKey('city_place_${state.places[i].id}'),
+            place: state.places[i],
+          ),
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Center(child: _Footer(state: state)),
+        ),
+      ),
+    ];
+  }
+}
+
+/// "Damascus • دمشق", the city's one-line story and what is inside, over the
+/// gold arcade.
+class _CityBanner extends StatelessWidget {
+  final ProvinceData city;
+
+  const _CityBanner({required this.city});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final s = context.s;
-    final updated = _updatedDate;
-    final cityName = province.nameFor(arabic: s.isArabic);
+    final names = [city.name, if (city.nameEn != null) city.nameEn!.toUpperCase()];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            IconButton(
-              onPressed: () => Navigator.maybePop(context),
-              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              icon: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: colors.onScreen,
-                size: 20.h,
-              ),
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: colors.card,
+        borderRadius: BorderRadius.circular(18.h),
+        border: Border.all(color: colors.accent.withValues(alpha: 0.55)),
+      ),
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            top: 0,
+            bottom: 0,
+            end: 0,
+            width: 170.h,
+            child: CustomPaint(
+              painter: HeritagePainter(colors.accent.withValues(alpha: 0.22)),
             ),
-            Flexible(
-              child: AppSkeleton(
-                enabled: loading,
-                child: Text(
-                  cityName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+          ),
+          Padding(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GoldTag(names.join(' • ')),
+                SizedBox(height: AppSpacing.xs),
+                Text(
+                  city.descriptionFor(arabic: s.isArabic),
                   style: TextStyle(
-                    color: colors.onScreen,
-                    fontSize: 22.h,
+                    color: colors.onCard,
+                    fontSize: 18.h,
+                    height: 1.35,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
+                SizedBox(height: AppSpacing.xxs),
+                Text(
+                  s.cityHeroHelp,
+                  style: TextStyle(color: colors.accent, fontSize: 12.5.h),
+                ),
+              ],
             ),
-            SizedBox(width: 48.h),
-          ],
-        ),
-        SizedBox(height: AppSpacing.md),
-        AppSkeleton(
-          enabled: loading,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20.h),
-                child: AppNetworkImage(
-                  province.image,
-                  width: double.infinity,
-                  height: 200.h,
-                ),
-              ),
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.only(top: AppSpacing.md),
-                  child: Text(
-                    s.aboutPlace(cityName),
-                    style: TextStyle(
-                      color: colors.onScreen,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20.h,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: AppSpacing.xs),
-              Text(
-                province.descriptionFor(arabic: s.isArabic),
-                style: TextStyle(color: colors.onScreen, height: 1.6),
-              ),
-              SizedBox(height: AppSpacing.lg),
-              _InfoTile(
-                  icon: Icons.place_outlined,
-                  text: s.placesCount(province.placesCount)),
-              if (updated != null)
-                _InfoTile(icon: Icons.update, text: s.lastUpdated(updated)),
-              if (province.offers.isNotEmpty) ...[
-                SizedBox(height: AppSpacing.xl),
-                SectionHeader(title: s.offers, helper: s.cityOffersHelp),
-                SizedBox(height: AppSpacing.sm),
-                for (final offer in province.offers) ...[
-                  OfferCard(
-                    offer: offer,
-                    onTap: loading ? null : () => openOffer(context, offer),
-                  ),
-                  SizedBox(height: AppSpacing.sm),
-                ],
-              ],
-              SizedBox(height: AppSpacing.xl),
-              SectionHeader(
-                title: s.touristPlaces,
-                helper: province.places.isEmpty ? null : s.cityPlacesHelp,
-              ),
-              SizedBox(height: AppSpacing.sm),
-              if (province.places.isEmpty)
-                Center(
-                  child: Text(
-                    s.noPlacesYet,
-                    style: TextStyle(color: colors.muted),
-                  ),
-                )
-              else ...[
-                // A short preview (the API sends the best 4); the rest are
-                // one tap away, with filters.
-                for (final place in province.places.take(4)) ...[
-                  PlaceListCard(place: place, enabled: !loading),
-                  SizedBox(height: AppSpacing.sm),
-                ],
-                if (province.placesCount > 0) ...[
-                  SizedBox(height: AppSpacing.xs),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50.h,
-                    child: FilledButton.icon(
-                      key: const ValueKey('show_all_places'),
-                      onPressed: loading
-                          ? null
-                          : () => CityPlacesScreen.open(
-                                context,
-                                provinceId: province.id,
-                                cityName: cityName,
-                              ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: colors.accent,
-                        foregroundColor: colors.onButton,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14.h),
-                        ),
-                      ),
-                      icon: const Icon(Icons.list_alt_rounded),
-                      label: Text(
-                        s.showAllPlaces(province.placesCount),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _TypeButton(
-                          key: const ValueKey('open_restaurants'),
-                          icon: Icons.restaurant_rounded,
-                          label: province.restaurantsCount != null
-                              ? s.filterCount(
-                                  s.restaurants, province.restaurantsCount!)
-                              : s.restaurants,
-                          onTap: loading
-                              ? null
-                              : () => CityPlacesScreen.open(
-                                    context,
-                                    provinceId: province.id,
-                                    cityName: cityName,
-                                    initialType: 'restaurant',
-                                  ),
-                        ),
-                      ),
-                      SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: _TypeButton(
-                          key: const ValueKey('open_hotels'),
-                          icon: Icons.hotel_rounded,
-                          label: province.hotelsCount != null
-                              ? s.filterCount(s.hotels, province.hotelsCount!)
-                              : s.hotels,
-                          onTap: loading
-                              ? null
-                              : () => CityPlacesScreen.open(
-                                    context,
-                                    provinceId: province.id,
-                                    cityName: cityName,
-                                    initialType: 'hotel',
-                                  ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ],
           ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A rounded line of information ("Places: 3").
-class _InfoTile extends StatelessWidget {
-  final IconData icon;
-  final String text;
-
-  const _InfoTile({required this.icon, required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-
-    return Padding(
-      padding: EdgeInsets.only(top: AppSpacing.sm),
-      child: Container(
-        width: double.infinity,
-        height: 56.h,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        decoration: BoxDecoration(
-          color: colors.card,
-          borderRadius: BorderRadius.circular(18.h),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: colors.accent),
-            SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  color: colors.onCard,
-                  fontSize: 15.h,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
-/// "Restaurants (12)" / "Hotels (3)": opens the full list on that filter.
-class _TypeButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
+class _SearchField extends StatelessWidget {
+  final String hint;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
 
-  const _TypeButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.onTap,
+  const _SearchField({
+    required this.hint,
+    required this.controller,
+    required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14.h),
+          borderSide: BorderSide(color: color),
+        );
 
-    return SizedBox(
-      height: 48.h,
-      child: OutlinedButton.icon(
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: colors.onScreen,
-          side: BorderSide(color: colors.divider, width: 1.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14.h),
-          ),
-        ),
-        icon: Icon(icon, size: 18.h, color: colors.accent),
-        label: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
+    return TextField(
+      key: const ValueKey('city_places_search'),
+      controller: controller,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
+      style: TextStyle(color: colors.onCard, fontSize: 14.h),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintMaxLines: 1,
+        hintStyle: TextStyle(color: colors.muted, fontSize: 13.h),
+        prefixIcon: Icon(Icons.search_rounded, color: colors.muted),
+        filled: true,
+        fillColor: colors.card,
+        contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        enabledBorder: border(colors.divider),
+        focusedBorder: border(colors.accent),
       ),
+    );
+  }
+}
+
+/// Under the list: a spinner while the next page loads, "Try again" when it
+/// failed, nothing once everything is shown.
+class _Footer extends StatelessWidget {
+  final CityPlacesState state;
+
+  const _Footer({required this.state});
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.loadingMore) {
+      return SizedBox(
+        width: 24.h,
+        height: 24.h,
+        child: const CircularProgressIndicator(strokeWidth: 2.5),
+      );
+    }
+    if (!state.hasMore) return const SizedBox.shrink();
+    return TextButton.icon(
+      onPressed: () => context
+          .read<CityPlacesBloc>()
+          .add(const CityPlacesNextPageRequested()),
+      icon: Icon(state.loadMoreFailed
+          ? Icons.refresh_rounded
+          : Icons.expand_more_rounded),
+      label:
+          Text(state.loadMoreFailed ? context.s.tryAgain : context.s.loadMore),
     );
   }
 }

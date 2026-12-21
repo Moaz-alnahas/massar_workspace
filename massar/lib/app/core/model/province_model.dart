@@ -13,10 +13,6 @@ class ProvinceData {
   final String? descriptionEn;
   final int placesCount;
 
-  /// How many of [placesCount] are restaurants / hotels (null when the API
-  /// did not send them).
-  final int? restaurantsCount;
-  final int? hotelsCount;
   final List<Place> places;
   final List<OfferData> offers;
   final String createdAt;
@@ -30,8 +26,6 @@ class ProvinceData {
     required this.description,
     this.descriptionEn,
     required this.placesCount,
-    this.restaurantsCount,
-    this.hotelsCount,
     required this.places,
     this.offers = const [],
     required this.createdAt,
@@ -61,8 +55,6 @@ class ProvinceData {
       image: JsonRead.string(province['image']),
       description: JsonRead.string(province['description']),
       descriptionEn: JsonRead.stringOrNull(province['description_en']),
-      restaurantsCount: JsonRead.toIntOrNull(province['restaurants_count']),
-      hotelsCount: JsonRead.toIntOrNull(province['hotels_count']),
       placesCount: province['places_count'] != null
           ? JsonRead.toInt(province['places_count'])
           : places.length,

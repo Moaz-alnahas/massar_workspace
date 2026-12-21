@@ -3,7 +3,6 @@ import 'package:massar/app/core/widget/place_phone_line.dart';
 import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
-import 'package:massar/app/core/network/local_host.dart';
 import 'package:massar/app/core/resource/app_colors.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/core/model/models.dart';
@@ -11,7 +10,9 @@ import 'package:massar/app/screens/search/bloc/search_bloc.dart';
 import 'package:massar/app/screens/search/bloc/search_event.dart';
 import 'package:massar/app/screens/search/bloc/search_state.dart';
 import 'package:massar/app/screens/search/core/search_model.dart';
+import 'package:massar/app/core/widget/app_network_image.dart';
 import 'package:massar/app/core/widget/app_skeleton.dart';
+import 'package:massar/app/core/widget/gold_chip.dart';
 import 'package:massar/app/core/widget/price_tag.dart';
 import 'package:massar/app/core/widget/helper_text.dart';
 import 'package:massar/app/screens/place_details/view/place_details_screen.dart';
@@ -82,7 +83,7 @@ class _SearchIconButton extends StatelessWidget {
 }
 
 // ============================================================
-// FILTERS (type / city / sort)
+// FILTERS (category / city / sort)
 // ============================================================
 
 class _SortOption {
@@ -97,10 +98,7 @@ class _SortOption {
 
 final List<_SortOption> _sortOptions = [
   _SortOption((s) => s.sortTopRated, 'rating', 'desc'),
-  _SortOption((s) => s.sortPriceLow, 'price', 'asc'),
-  _SortOption((s) => s.sortPriceHigh, 'price', 'desc'),
   _SortOption((s) => s.sortName, 'name', 'asc'),
-  _SortOption((s) => s.sortNewest, 'created_at', 'desc'),
 ];
 
 class SearchFilterBar extends StatelessWidget {
@@ -129,42 +127,22 @@ class SearchFilterBar extends StatelessWidget {
         }
 
         return Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: AppSpacing.sm,
-          ),
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
           child: Column(
             children: [
-              HelperText(context.s.searchHelp),
-              SizedBox(height: AppSpacing.sm),
-              // Wrap (not Row) so the chips drop to a second line on narrow
-              // screens or large text sizes instead of overflowing.
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [
-                    _TypeChip(
-                      label: context.s.all,
-                      selected: filters.type == null,
-                      onTap: () => apply((f) => f.withType(null)),
-                    ),
-                    _TypeChip(
-                      label: context.s.restaurants,
-                      selected: filters.type == 'restaurant',
-                      onTap: () => apply((f) => f.withType('restaurant')),
-                    ),
-                    _TypeChip(
-                      label: context.s.hotels,
-                      selected: filters.type == 'hotel',
-                      onTap: () => apply((f) => f.withType('hotel')),
-                    ),
-                  ],
-                ),
+              Padding(
+                padding: AppSpacing.screenH,
+                child: HelperText(context.s.searchHelp),
               ),
               SizedBox(height: AppSpacing.sm),
-              Row(
+              CategoryChips(
+                selected: filters.category,
+                onSelected: (id) => apply((f) => f.withCategory(id)),
+              ),
+              SizedBox(height: AppSpacing.sm),
+              Padding(
+                padding: AppSpacing.screenH,
+                child: Row(
                 children: [
                   Expanded(
                     child: _FilterDropdown<int?>(
@@ -214,49 +192,11 @@ class SearchFilterBar extends StatelessWidget {
                   ),
                 ],
               ),
+              ),
             ],
           ),
         );
       },
-    );
-  }
-}
-
-class _TypeChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _TypeChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? context.appColors.onScreen : context.appColors.card,
-          borderRadius: BorderRadius.circular(20.h),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color:
-                selected ? context.appColors.screen : context.appColors.onCard,
-            fontSize: 13.h,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ),
     );
   }
 }
@@ -401,7 +341,7 @@ class SearchResultCard extends StatelessWidget {
                 borderRadius: BorderRadiusDirectional.horizontal(
                   start: Radius.circular(20.h),
                 ),
-                child: _PlaceImage(place: place),
+                child: PlaceImage(place, width: 100.h, height: 128.h),
               ),
               Expanded(
                 child: Padding(
@@ -423,7 +363,7 @@ class SearchResultCard extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            context.s.placeType(place.type),
+                            context.s.placeTag(place),
                             style: TextStyle(
                               fontSize: 12.h,
                               color: context.appColors.muted,
@@ -446,7 +386,7 @@ class SearchResultCard extends StatelessWidget {
                       ),
                       SizedBox(height: AppSpacing.xs),
                       Text(
-                        place.descriptionFor(arabic: context.s.isArabic),
+                        place.summaryFor(arabic: context.s.isArabic),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -463,38 +403,6 @@ class SearchResultCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _PlaceImage extends StatelessWidget {
-  final Place place;
-
-  const _PlaceImage({required this.place});
-
-  @override
-  Widget build(BuildContext context) {
-    final width = 100.h;
-    final height = 120.h;
-
-    Widget placeholder() => Container(
-          width: width,
-          height: height,
-          color: context.appColors.divider,
-          child: Icon(
-            place.type == 'hotel' ? Icons.hotel : Icons.restaurant,
-            color: context.appColors.muted,
-          ),
-        );
-
-    if (place.images.isEmpty) return placeholder();
-
-    return Image.network(
-      imageUrl(place.images.first),
-      width: width,
-      height: height,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => placeholder(),
     );
   }
 }

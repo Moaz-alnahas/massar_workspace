@@ -12,14 +12,14 @@ class CityPlacesStarted extends CityPlacesEvent {
   const CityPlacesStarted();
 }
 
-/// All (null), `restaurant` or `hotel`.
-class CityPlacesTypeChanged extends CityPlacesEvent {
-  final String? type;
+/// One of `PlaceCategory`, or null for all.
+class CityPlacesCategoryChanged extends CityPlacesEvent {
+  final String? category;
 
-  const CityPlacesTypeChanged(this.type);
+  const CityPlacesCategoryChanged(this.category);
 
   @override
-  List<Object?> get props => [type];
+  List<Object?> get props => [category];
 }
 
 /// The search box text (the screen waits for the user to pause typing).

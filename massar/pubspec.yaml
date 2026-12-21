@@ -57,6 +57,7 @@ flutter:
   assets:
       - assets/
       - assets/images/
+      - assets/data/
 
   # IBM Plex Sans Arabic (SIL Open Font License, see assets/fonts):
   # professional Arabic + Latin in one family.

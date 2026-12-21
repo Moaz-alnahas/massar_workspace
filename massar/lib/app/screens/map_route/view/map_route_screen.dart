@@ -53,7 +53,7 @@ class MapRouteView extends StatefulWidget {
 
 class _MapRouteViewState extends State<MapRouteView>
     with WidgetsBindingObserver {
-  static const _roadColor = Color(0xFF1A73E8);
+  static const _roadColor = Color(0xFFD4AF37);
 
   GoogleMapController? _controller;
 
@@ -136,7 +136,7 @@ class _MapRouteViewState extends State<MapRouteView>
         Polyline(
           polylineId: const PolylineId('route-outline'),
           points: route.points,
-          color: const Color(0xFF0B4FB3),
+          color: const Color(0xFF6B4E0C),
           width: 9,
           zIndex: 1,
         ),

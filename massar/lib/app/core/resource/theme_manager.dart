@@ -102,7 +102,7 @@ ThemeData getApplicationTheme({Brightness brightness = Brightness.dark}) {
       backgroundColor: Colors.transparent,
     ),
     // Matches AppSwitch (lib/app/core/widget/app_switch.dart), so a plain
-    // Switch/SwitchListTile anywhere looks the same: green track when on, a
+    // Switch/SwitchListTile anywhere looks the same: gold track when on, a
     // white thumb with a check, a quiet grey track when off.
     switchTheme: SwitchThemeData(
       materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -143,7 +143,7 @@ ThemeData getApplicationTheme({Brightness brightness = Brightness.dark}) {
       backgroundColor: colors.navBar,
       elevation: 0,
       type: BottomNavigationBarType.fixed,
-      selectedItemColor: colors.onScreen,
+      selectedItemColor: colors.accent,
       unselectedItemColor: colors.muted,
       selectedLabelStyle: const TextStyle(
         fontFamily: FontConstants.fontFamily,

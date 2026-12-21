@@ -26,27 +26,30 @@ import 'package:massar/app/screens/city_places/bloc/city_places_bloc.dart';
 import 'package:massar/app/screens/city_places/bloc/city_places_event.dart';
 import 'package:massar/app/screens/city_places/core/city_places_repository.dart';
 import 'package:massar/app/screens/city_places/core/city_places_service.dart';
-import 'package:massar/app/screens/city_places/view/city_places_screen.dart';
 
 import 'helpers/app_test_helpers.dart';
 
-Place _place(int id, String type, {String? phone}) => Place.fromJson({
+const _food = PlaceCategory.restaurantsCafes;
+const _souqs = PlaceCategory.heritageSouqs;
+
+Place _place(int id, String category) => Place.fromJson({
       'id': id,
       'name': 'مكان $id',
-      'name_en': '${type == 'hotel' ? 'Hotel' : 'Restaurant'} $id',
-      'type': type,
+      'name_en': '${category == _souqs ? 'Souq' : 'Restaurant'} $id',
+      'type': category == _food ? 'restaurant' : 'landmark',
+      'category': category,
+      'era': 'Ottoman',
       'description': 'وصف',
       'description_en': 'Description',
       'rating_avg': 4,
       'ratings_count': 3,
-      'phone': phone,
     });
 
-/// A city with 30 restaurants (ids 1-30) and 12 hotels (ids 101-112).
+/// A city with 30 restaurants (ids 1-30) and 12 souqs (ids 101-112).
 final _all = [
   for (var i = 1; i <= 30; i++)
-    _place(i, 'restaurant', phone: i.isOdd ? '+963 11 000 00$i' : null),
-  for (var i = 101; i <= 112; i++) _place(i, 'hotel'),
+    _place(i, _food),
+  for (var i = 101; i <= 112; i++) _place(i, _souqs),
 ];
 
 class _FakeCityPlacesRepository extends CityPlacesRepository {
@@ -61,15 +64,15 @@ class _FakeCityPlacesRepository extends CityPlacesRepository {
   @override
   Future<CityPlacesPage> getPage(
     int provinceId, {
-    String? type,
+    String? category,
     String? query,
     int page = 1,
   }) async {
-    calls.add((type, query, page));
+    calls.add((category, query, page));
     await gate?.future;
     if (fail || failOnPage == page) throw Exception('offline');
     final matching = _all
-        .where((p) => type == null || p.type == type)
+        .where((p) => category == null || p.category == category)
         .where((p) =>
             query == null ||
             query.isEmpty ||
@@ -82,7 +85,7 @@ class _FakeCityPlacesRepository extends CityPlacesRepository {
       currentPage: page,
       lastPage: last,
       total: matching.length,
-      counts: const {'all': 42, 'restaurant': 30, 'hotel': 12},
+      counts: const {'all': 42, _food: 30, _souqs: 12},
     );
   }
 }
@@ -100,8 +103,6 @@ class _FakeCitiesRepository extends CitiesRepository {
           'description': 'عاصمة سوريا.',
           'description_en': 'The capital of Syria.',
           'places_count': 42,
-          'restaurants_count': 30,
-          'hotels_count': 12,
         },
         'places': [
           for (final p in _all.take(4))
@@ -111,7 +112,6 @@ class _FakeCitiesRepository extends CitiesRepository {
               'name_en': p.nameEn,
               'type': p.type,
               'description': '',
-              'phone': p.phone,
             },
         ],
         'offers': [],
@@ -127,9 +127,8 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     await locator.reset();
     repo = _FakeCityPlacesRepository();
-    locator.registerFactoryParam<CityPlacesBloc, int, String?>(
-      (id, type) =>
-          CityPlacesBloc(repository: repo, provinceId: id, initialType: type),
+    locator.registerFactoryParam<CityPlacesBloc, int, void>(
+      (id, _) => CityPlacesBloc(repository: repo, provinceId: id),
     );
     locator.registerFactory<CitiesBloc>(
         () => CitiesBloc(citiesRepository: _FakeCitiesRepository()));
@@ -144,7 +143,7 @@ void main() {
       await pumpEventQueue();
       expect(bloc.state.status, NetworkStatus.success);
       expect(bloc.state.places, hasLength(20));
-      expect(bloc.state.counts['hotel'], 12);
+      expect(bloc.state.counts[_souqs], 12);
 
       bloc.add(const CityPlacesNextPageRequested());
       await pumpEventQueue();
@@ -160,17 +159,17 @@ void main() {
       await bloc.close();
     });
 
-    test('the type filter starts over with only that type', () async {
+    test('the category filter starts over with only that category', () async {
       final bloc = CityPlacesBloc(repository: repo, provinceId: 3)
         ..add(const CityPlacesStarted());
       await pumpEventQueue();
 
-      bloc.add(const CityPlacesTypeChanged('hotel'));
+      bloc.add(const CityPlacesCategoryChanged(_souqs));
       await pumpEventQueue();
-      expect(bloc.state.type, 'hotel');
-      expect(bloc.state.places.map((p) => p.type).toSet(), {'hotel'});
+      expect(bloc.state.category, _souqs);
+      expect(bloc.state.places.map((p) => p.category).toSet(), {_souqs});
       expect(bloc.state.places, hasLength(12));
-      expect(repo.calls.last, ('hotel', '', 1));
+      expect(repo.calls.last, (_souqs, '', 1));
       await bloc.close();
     });
 
@@ -178,11 +177,11 @@ void main() {
       repo.gate = Completer<void>();
       final bloc = CityPlacesBloc(repository: repo, provinceId: 3)
         ..add(const CityPlacesStarted())
-        ..add(const CityPlacesTypeChanged('hotel'));
+        ..add(const CityPlacesCategoryChanged(_souqs));
       await pumpEventQueue();
       repo.gate!.complete();
       await pumpEventQueue();
-      expect(bloc.state.places.map((p) => p.type).toSet(), {'hotel'});
+      expect(bloc.state.places.map((p) => p.category).toSet(), {_souqs});
       await bloc.close();
     });
 
@@ -262,89 +261,64 @@ void main() {
       }
     }
 
-    testWidgets('the city shows English text, 4 places and Show more',
+    testWidgets('the banner, the categories and the first places',
         (tester) async {
       await pump(tester, const CitiesScreen(id: 3));
       await settle(tester);
 
       expect(find.text('Damascus'), findsOneWidget);
+      expect(find.text('دمشق • DAMASCUS'), findsOneWidget);
       expect(find.text('The capital of Syria.'), findsOneWidget);
       expect(find.text('عاصمة سوريا.'), findsNothing);
-
-      final list = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(
-          find.byKey(const ValueKey('show_all_places')), 300,
-          scrollable: list);
+      expect(find.text('Places in Damascus (42)'), findsOneWidget);
+      expect(find.byKey(const ValueKey('chip_all')), findsOneWidget);
+      for (final category in PlaceCategory.all) {
+        expect(find.byKey(ValueKey('chip_$category')), findsOneWidget);
+      }
+      expect(find.textContaining('otel'), findsNothing);
       expect(find.text('Restaurant 1'), findsOneWidget);
-      expect(find.text('Restaurant 4'), findsOneWidget);
-      expect(find.text('Restaurant 5'), findsNothing, reason: 'only 4');
-      expect(find.text('Show all 42 places'), findsOneWidget);
-      expect(find.text('Restaurants (30)'), findsOneWidget);
-      expect(find.text('Hotels (12)'), findsOneWidget);
-      // Phone with a Call button on the card, "Not added yet" without one.
-      expect(find.text('+963 11 000 001'), findsOneWidget);
-      expect(find.byKey(const ValueKey('call_1')), findsOneWidget);
-      expect(find.byKey(const ValueKey('call_2')), findsNothing);
+      expect(find.text('Ottoman'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('Hotels on the city opens the list on hotels only',
-        (tester) async {
-      await pump(tester, const CitiesScreen(id: 3));
-      await settle(tester);
-      final list = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(
-          find.byKey(const ValueKey('open_hotels')), 300,
-          scrollable: list);
-      await tester.tap(find.byKey(const ValueKey('open_hotels')));
-      await settle(tester);
-
-      expect(find.text('Places in Damascus'), findsOneWidget);
-      expect(repo.calls.first, ('hotel', '', 1));
-      expect(find.text('Hotel 101'), findsOneWidget);
-      expect(find.textContaining('Restaurant '), findsNothing);
-    });
-
-    testWidgets('Show more: skeleton, chips, infinite scroll and search',
+    testWidgets('skeleton, categories, infinite scroll and search',
         (tester) async {
       repo.gate = Completer<void>();
-      await pump(
-        tester,
-        const CityPlacesScreen(provinceId: 3, cityName: 'Damascus'),
+      await pump(tester, const CitiesScreen(id: 3));
+      await settle(tester);
+      expect(
+        find.byWidgetPredicate((w) => w is AppSkeleton && w.enabled),
+        findsOneWidget,
       );
-      await tester.pump();
-      expect(find.byType(AppSkeleton), findsOneWidget);
       repo.gate!.complete();
       repo.gate = null;
       await settle(tester);
-
-      expect(find.text('All (42)'), findsOneWidget);
-      expect(find.text('Restaurants (30)'), findsOneWidget);
-      expect(find.text('Hotels (12)'), findsOneWidget);
-      expect(find.text('Restaurant 1'), findsOneWidget);
 
       // Scrolling to the end loads page 2.
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -6000));
       await settle(tester);
       expect(repo.calls.map((c) => c.$3), contains(2));
 
-      // Restaurants only.
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, 8000));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, 9000));
       await settle(tester);
-      await tester.tap(find.byKey(const ValueKey('chip_restaurant')));
+      final souqs = find.byKey(const ValueKey('chip_$_souqs'));
+      await tester.ensureVisible(souqs);
+      await tester.pump();
+      await tester.tap(souqs);
       await settle(tester);
-      expect(repo.calls.last, ('restaurant', '', 1));
-      expect(find.textContaining('Hotel 1'), findsNothing);
+      expect(repo.calls.last, (_souqs, '', 1));
+      expect(find.text('Souq 101'), findsOneWidget);
+      expect(find.textContaining('Restaurant '), findsNothing);
+      expect(find.text('Places in Damascus (12)'), findsOneWidget);
 
       // Search waits for a pause in typing.
       await tester.enterText(
-          find.byKey(const ValueKey('city_places_search')), 'Restaurant 7');
+          find.byKey(const ValueKey('city_places_search')), 'Souq 107');
       await tester.pump(const Duration(milliseconds: 500));
       await settle(tester);
-      expect(repo.calls.last, ('restaurant', 'Restaurant 7', 1));
-      expect(
-          find.widgetWithText(PlaceListCard, 'Restaurant 7'), findsOneWidget);
-      expect(find.text('Restaurant 1'), findsNothing);
+      expect(repo.calls.last, (_souqs, 'Souq 107', 1));
+      expect(find.widgetWithText(PlaceListCard, 'Souq 107'), findsOneWidget);
+      expect(find.text('Souq 101'), findsNothing);
 
       await tester.enterText(
           find.byKey(const ValueKey('city_places_search')), 'zzz');
@@ -357,14 +331,13 @@ void main() {
     testWidgets('a failed first page shows the error with retry',
         (tester) async {
       repo.fail = true;
-      await pump(
-        tester,
-        const CityPlacesScreen(provinceId: 3, cityName: 'Damascus'),
-      );
+      await pump(tester, const CitiesScreen(id: 3));
       await settle(tester);
-      expect(find.text('Try again'), findsWidgets);
+      final retry = find.text('Try again').first;
+      await tester.ensureVisible(retry);
+      await tester.pump();
       repo.fail = false;
-      await tester.tap(find.text('Try again').first);
+      await tester.tap(retry);
       await settle(tester);
       expect(find.text('Restaurant 1'), findsOneWidget);
     });

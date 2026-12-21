@@ -8,7 +8,14 @@ import 'package:massar/app/core/widget/app_network_image.dart';
 class PlaceGallery extends StatefulWidget {
   final List<String> images;
 
-  const PlaceGallery({super.key, required this.images});
+  /// Shown when there is no photo.
+  final IconData icon;
+
+  const PlaceGallery({
+    super.key,
+    required this.images,
+    this.icon = Icons.image_outlined,
+  });
 
   @override
   State<PlaceGallery> createState() => _PlaceGalleryState();
@@ -26,7 +33,12 @@ class _PlaceGalleryState extends State<PlaceGallery> {
     if (images.isEmpty) {
       return ClipRRect(
         borderRadius: radius,
-        child: AppNetworkImage('', height: height, width: double.infinity),
+        child: AppNetworkImage(
+          '',
+          height: height,
+          width: double.infinity,
+          icon: widget.icon,
+        ),
       );
     }
 
@@ -41,7 +53,12 @@ class _PlaceGalleryState extends State<PlaceGallery> {
               padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
               child: ClipRRect(
                 borderRadius: radius,
-                child: AppNetworkImage(images[index], width: double.infinity),
+                child: AppNetworkImage(
+                  images[index],
+                  width: double.infinity,
+                  height: height,
+                  icon: widget.icon,
+                ),
               ),
             ),
           ),

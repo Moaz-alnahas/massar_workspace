@@ -21,13 +21,12 @@ class HomePageBloc extends Bloc<HomePageEvent, HomePageState> {
 
     try {
       // Both requests at once: the screen waits for the slower one only.
-      // The top-rated lists are extras: if they fail, Home still opens
-      // without them.
-      final (offers, provinces, topRestaurants, topHotels) = await (
+      // The top-rated list is an extra: if it fails, Home still opens
+      // without it.
+      final (offers, provinces, topRestaurants) = await (
         _offerRepository.getOffers(),
         _offerRepository.getProvinces(),
         _optional(_offerRepository.getTopRated('restaurant')),
-        _optional(_offerRepository.getTopRated('hotel')),
       ).wait;
 
       // Empty lists are a valid answer (nothing added yet): the sections
@@ -37,7 +36,6 @@ class HomePageBloc extends Bloc<HomePageEvent, HomePageState> {
         offers: offers,
         provinces: provinces,
         topRestaurants: topRestaurants,
-        topHotels: topHotels,
       ));
     } catch (e) {
       emit(state.copyWith(status: NetworkStatus.failure));

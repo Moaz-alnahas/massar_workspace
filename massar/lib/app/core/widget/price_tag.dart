@@ -24,6 +24,17 @@ class PriceTag extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<AppBloc, AppState>(
       builder: (context, state) {
+        // A price in words ("Free") gives no numbers away, so guests see it.
+        if (place.priceLabel != null) {
+          return Text(
+            context.s.dataLabel(place.priceLabel!),
+            style: TextStyle(
+              fontSize: fontSize ?? 13.h,
+              fontWeight: FontWeight.w500,
+              color: context.appColors.onCard,
+            ),
+          );
+        }
         // Imported places have no prices: say so rather than a zero price.
         if (!place.hasPrice) {
           return Text(

@@ -1,46 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:massar/app/core/config/app_config.dart';
 import 'package:massar/app/core/config/social_links.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
 import 'package:massar/app/core/resource/app_colors.dart';
 import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:massar/app/core/utils/open_link.dart';
 
-/// The end of Home: a short "Who we are", the social buttons from
-/// [SocialLinks] and the data attribution OpenStreetMap requires.
+/// The end of Home: a short "Who we are" and the social buttons
+/// from [SocialLinks].
 class WhoWeAreSection extends StatelessWidget {
   const WhoWeAreSection({super.key});
 
-  Future<void> _open(BuildContext context, String url) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final message = context.s.couldNotOpenLink;
-    var opened = false;
-    try {
-      opened = await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      opened = false;
-    }
-    if (!opened) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    }
-  }
+  Future<void> _open(BuildContext context, String url) =>
+      openLink(context, url);
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final s = context.s;
 
-    final links = <(String, IconData, String, Color)>[
-      ('facebook', FontAwesomeIcons.facebookF, SocialLinks.facebook,
-          const Color(0xFF1877F2)),
-      ('whatsapp', FontAwesomeIcons.whatsapp, SocialLinks.whatsapp,
-          const Color(0xFF25D366)),
-      ('instagram', FontAwesomeIcons.instagram, SocialLinks.instagram,
-          const Color(0xFFE4405F)),
+    final links = <(String, IconData, String)>[
+      ('facebook', FontAwesomeIcons.facebookF, SocialLinks.facebook),
+      ('whatsapp', FontAwesomeIcons.whatsapp, SocialLinks.whatsapp),
+      ('instagram', FontAwesomeIcons.instagram, SocialLinks.instagram),
     ].where((l) => l.$3.isNotEmpty).toList();
 
     return Padding(
@@ -55,7 +39,11 @@ class WhoWeAreSection extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Image.asset('assets/images/logo.png', height: 44.h),
+            Image.asset(
+              'assets/images/logo_mark.png',
+              height: 40.h,
+              color: colors.onCard,
+            ),
             SizedBox(height: AppSpacing.sm),
             Text(
               s.whoWeAre,
@@ -89,7 +77,7 @@ class WhoWeAreSection extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  for (final (name, icon, url, brand) in links)
+                  for (final (name, icon, url) in links)
                     Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: AppSpacing.xs,
@@ -98,7 +86,7 @@ class WhoWeAreSection extends StatelessWidget {
                         message: name,
                         child: Material(
                           key: ValueKey('social_$name'),
-                          color: brand.withValues(alpha: 0.12),
+                          color: colors.accent.withValues(alpha: 0.12),
                           shape: const CircleBorder(),
                           child: InkWell(
                             customBorder: const CircleBorder(),
@@ -107,7 +95,11 @@ class WhoWeAreSection extends StatelessWidget {
                               width: 48.h,
                               height: 48.h,
                               child: Center(
-                                child: FaIcon(icon, size: 20.h, color: brand),
+                                child: FaIcon(
+                                  icon,
+                                  size: 20.h,
+                                  color: colors.accent,
+                                ),
                               ),
                             ),
                           ),
@@ -117,12 +109,16 @@ class WhoWeAreSection extends StatelessWidget {
                 ],
               ),
             ],
-            SizedBox(height: AppSpacing.md),
-            Text(
-              s.placesDataAttribution,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11.h, color: colors.muted),
-            ),
+            // OpenStreetMap asks for this wherever its data is shown: the
+            // server's places come from it, the app's own file does not.
+            if (!AppConfig.useBundledCatalog) ...[
+              SizedBox(height: AppSpacing.md),
+              Text(
+                s.placesDataAttribution,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11.h, color: colors.muted),
+              ),
+            ],
           ],
         ),
       ),

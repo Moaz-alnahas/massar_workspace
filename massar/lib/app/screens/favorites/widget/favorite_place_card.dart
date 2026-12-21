@@ -32,8 +32,8 @@ class FavoritePlaceCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            AppNetworkImage(
-              place.images.isNotEmpty ? place.images.first : '',
+            PlaceImage(
+              place,
               width: 96.h,
               height: 96.h,
             ),
@@ -55,7 +55,7 @@ class FavoritePlaceCard extends StatelessWidget {
                   ),
                   SizedBox(height: AppSpacing.xxs),
                   Text(
-                    context.s.placeType(place.type),
+                    context.s.placeTag(place),
                     style: TextStyle(color: colors.muted, fontSize: 12),
                   ),
                   SizedBox(height: AppSpacing.xxs),

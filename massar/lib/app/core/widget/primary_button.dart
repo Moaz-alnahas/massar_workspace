@@ -4,7 +4,7 @@ import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/core/widget/custom_btn.dart';
 
 /// The big rounded button at the bottom of a form ("Login", "Save",
-/// "Verify"). [destructive] makes it red, for deleting something.
+/// "Verify"). [destructive] gives it the warning colour, for deleting something.
 class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;

@@ -38,7 +38,7 @@ void main() {
       await _serviceWith(adapter).search(
         const SearchFilters(
           query: 'مطعم الشام',
-          type: 'restaurant',
+          category: 'restaurants_cafes',
           provinceId: 3,
           sortBy: 'name',
           sortOrder: 'asc',
@@ -50,7 +50,7 @@ void main() {
       expect(request.uri.path, '/api/search');
       expect(request.uri.queryParameters, {
         'query': 'مطعم الشام',
-        'type': 'restaurant',
+        'category': 'restaurants_cafes',
         'province_id': '3',
         'sort_by': 'name',
         'sort_order': 'asc',
@@ -73,7 +73,7 @@ void main() {
       );
 
       await expectLater(
-        _serviceWith(adapter).search(const SearchFilters(type: 'spaceship')),
+        _serviceWith(adapter).search(const SearchFilters(category: 'spaceship')),
         throwsA(
           isA<Exception>().having(
             (e) => e.toString(),

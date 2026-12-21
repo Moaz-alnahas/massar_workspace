@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
 import 'package:massar/app/core/model/models.dart';
-import 'package:massar/app/core/resource/app_colors.dart';
 import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/core/widget/curtain_slide_route.dart';
+import 'package:massar/app/core/widget/gold_chip.dart';
 import 'package:massar/app/core/widget/helper_text.dart';
-import 'package:massar/app/core/widget/offer_card.dart';
+import 'package:massar/app/core/widget/offer_banner.dart';
 import 'package:massar/app/screens/city/view/cities_page.dart';
 import 'package:massar/app/screens/home/bloc/home_page_bloc.dart';
 import 'package:massar/app/screens/home/bloc/home_page_state.dart';
@@ -103,34 +103,33 @@ class _OffersState extends State<Offers> {
             final skeleton = widget.offers != null;
             final offers = widget.offers ?? state.offers;
 
-            if (offers.isEmpty) {
-              return Padding(
-                padding: AppSpacing.screenH,
-                child: HelperText(s.noOffers, icon: Icons.local_offer_outlined),
-              );
-            }
+            // The last page is always the invitation to advertise.
+            final pages = offers.length + 1;
 
-            if (!skeleton) _startAutoScroll(offers.length);
+            if (!skeleton) _startAutoScroll(pages);
 
             return SizedBox(
-              height: 262.h,
+              height: 132.h,
               child: PageView.builder(
                 controller: _pageController,
-                itemCount: offers.length,
+                itemCount: pages,
                 padEnds: false,
                 onPageChanged: (index) => _currentPage = index,
                 itemBuilder: (context, index) {
-                  final offer = offers[index];
                   return Padding(
                     padding: EdgeInsetsDirectional.only(
                       start: index == 0 ? AppSpacing.lg : AppSpacing.xxs,
                       end: AppSpacing.xxs,
                       bottom: AppSpacing.xs,
                     ),
-                    child: OfferCard(
-                      offer: offer,
-                      onTap: skeleton ? null : () => openOffer(context, offer),
-                    ),
+                    child: index == offers.length
+                        ? const AdvertiseBanner()
+                        : OfferBanner(
+                            offer: offers[index],
+                            onTap: skeleton
+                                ? null
+                                : () => openOffer(context, offers[index]),
+                          ),
                   );
                 },
               ),
@@ -146,7 +145,9 @@ class _OffersState extends State<Offers> {
 // PROVINCES
 // ============================================================
 
-class Provinces extends StatelessWidget {
+/// The governorates, three in a row. The one opened last (the capital at
+/// first) is gold.
+class Provinces extends StatefulWidget {
   /// Shown instead of the bloc's provinces: the loading skeleton passes
   /// stand-in provinces here.
   final List<ProvinceData>? provinces;
@@ -154,9 +155,21 @@ class Provinces extends StatelessWidget {
   const Provinces({super.key, this.provinces});
 
   @override
+  State<Provinces> createState() => _ProvincesState();
+}
+
+class _ProvincesState extends State<Provinces> {
+  int? _lastOpened;
+
+  void _open(ProvinceData province) {
+    setState(() => _lastOpened = province.id);
+    Navigator.of(context)
+        .push(CurtainSlideRoute(page: CitiesScreen(id: province.id)));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = context.s;
-    final colors = context.appColors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +182,7 @@ class Provinces extends StatelessWidget {
         SizedBox(height: AppSpacing.sm),
         BlocBuilder<HomePageBloc, HomePageState>(
           builder: (context, state) {
-            final provinces = this.provinces ?? state.provinces;
+            final provinces = widget.provinces ?? state.provinces;
 
             if (provinces.isEmpty) {
               return Padding(
@@ -179,53 +192,35 @@ class Provinces extends StatelessWidget {
               );
             }
 
+            final gold = _lastOpened ?? provinces.first.id;
             return Padding(
               padding: AppSpacing.screenH,
-              child: Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  for (final province in provinces)
-                    Material(
-                      color: colors.card,
-                      shape: StadiumBorder(
-                        side: BorderSide(color: colors.divider),
-                      ),
-                      child: InkWell(
-                        customBorder: const StadiumBorder(),
-                        onTap: () => Navigator.of(context).push(
-                          CurtainSlideRoute(
-                            page: CitiesScreen(id: province.id),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final gap = AppSpacing.xs;
+                  // Rounded down, so three always fit in the row.
+                  final width = ((box.maxWidth - gap * 2) / 3).floorToDouble();
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      for (final province in provinces)
+                        SizedBox(
+                          width: width,
+                          child: GoldChip(
+                            key: ValueKey('province_${province.id}'),
+                            label: province.nameFor(arabic: s.isArabic),
+                            icon: Icons.location_on_outlined,
+                            selected: widget.provinces == null &&
+                                province.id == gold,
+                            onTap: widget.provinces == null
+                                ? () => _open(province)
+                                : null,
                           ),
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.md,
-                            vertical: AppSpacing.xs,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                size: 16.h,
-                                color: colors.muted,
-                              ),
-                              SizedBox(width: AppSpacing.xxs),
-                              Text(
-                                province.nameFor(arabic: s.isArabic),
-                                style: TextStyle(
-                                  color: colors.onCard,
-                                  fontSize: 14.h,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+                    ],
+                  );
+                },
               ),
             );
           },

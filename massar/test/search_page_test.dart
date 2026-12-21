@@ -185,15 +185,15 @@ void main() {
     await pumpPage(tester);
 
     await tester.enterText(find.byType(TextField), 'sultan');
-    await tester.tap(find.text('Hotels'));
+    await tester.tap(find.text('Religious & Historical'));
     await settle(tester);
 
-    expect(repo.calls.last.filters.type, 'hotel');
+    expect(repo.calls.last.filters.category, 'religious_historical');
     expect(repo.calls.last.filters.query, 'sultan');
 
     await tester.tap(find.text('All'));
     await settle(tester);
-    expect(repo.calls.last.filters.type, isNull);
+    expect(repo.calls.last.filters.category, isNull);
   });
 
   testWidgets('the city dropdown lists cities from the API and filters',

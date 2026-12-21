@@ -20,6 +20,7 @@ class SecureStorage {
   static const _keyToken = "token";
   static const _keyUser = "cached_user";
   static const _keyLanguage = "app_language";
+  static const _keyCatalog = "catalog_user_";
   static const _keyThemeMode = "app_theme_mode";
 
   Future<void> setToken(String token) async {
@@ -81,6 +82,22 @@ class SecureStorage {
 
   Future<String?> getThemeMode() async {
     return await _storage.read(key: _keyThemeMode);
+  }
+
+  /// مفضلة وتقييمات المستخدم لأماكن ملف البيانات المرفق (لكل حساب على حدة)
+  Future<String?> getCatalogData(String userId) async {
+    return await _storage.read(key: '$_keyCatalog$userId');
+  }
+
+  Future<void> setCatalogData(String userId, String json) async {
+    await _storage.write(key: '$_keyCatalog$userId', value: json);
+  }
+
+  /// يحذف مفضلة وتقييمات المستخدم الحالي من الجهاز (عند حذف الحساب)
+  Future<void> deleteCatalogData() async {
+    final user = await getUser();
+    if (user == null) return;
+    await _storage.delete(key: '$_keyCatalog${(jsonDecode(user) as Map)['id']}');
   }
 
   /// حذف البيانات (لـ logout) — يمسح حالة الدخول والتوكن والمستخدم المخزن معاً

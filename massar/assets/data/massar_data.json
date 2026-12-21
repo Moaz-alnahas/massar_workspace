@@ -1,0 +1,1604 @@
+{
+  "app_metadata": {
+    "app_name_ar": "مسار",
+    "app_name_en": "Massar",
+    "version": "1.0.0",
+    "total_governorates": 14,
+    "currency": "SYP"
+  },
+  "categories": [
+    {
+      "id": "religious_historical",
+      "name_ar": "ديني وتاريخي",
+      "name_en": "Religious & Historical",
+      "icon": "mosque_castle",
+      "description_ar": "المساجد، الكنائس، الأديرة، القلاع، البوابات الأثرية، والمدن التاريخية."
+    },
+    {
+      "id": "palaces_museums",
+      "name_ar": "قصور ومتاحف",
+      "name_en": "Palaces & Museums",
+      "icon": "museum",
+      "description_ar": "القصور التراثية، المتاحف الوطنية والأثرية، والبيمارستانات التاريخية."
+    },
+    {
+      "id": "heritage_souqs",
+      "name_ar": "أسواق تراثية",
+      "name_en": "Heritage Souqs",
+      "icon": "souq",
+      "description_ar": "الأسواق المسقوفة، الخانات التجارية، والشوارع والأحياء التراثية القديمة."
+    },
+    {
+      "id": "nature_views",
+      "name_ar": "طبيعي وإطلالات",
+      "name_en": "Nature & Views",
+      "icon": "nature",
+      "description_ar": "الجبال، المصايف، الغابات، الشلالات، البحيرات، والحدائق العامة."
+    },
+    {
+      "id": "restaurants_cafes",
+      "name_ar": "مطاعم ومقاهي",
+      "name_en": "Restaurants & Cafes",
+      "icon": "restaurant",
+      "description_ar": "المطاعم التراثية، المقاهي الشعبية التاريخية، ومحلات الحلويات والمأكولات الشهيرة."
+    }
+  ],
+  "governorates": [
+    {
+      "id": "damascus",
+      "name_ar": "دمشق",
+      "name_en": "Damascus",
+      "tagline_ar": "اكتشف أقدم عاصمة مأهولة في التاريخ",
+      "tagline_en": "Discover the oldest continuously inhabited capital",
+      "cover_image": "assets/images/gov_damascus.jpg"
+    },
+    {
+      "id": "rif_dimashq",
+      "name_ar": "ريف دمشق",
+      "name_en": "Rif Dimashq",
+      "tagline_ar": "مصايف القلمون وقرى الآرامية العريقة",
+      "tagline_en": "Qalamoun resorts and ancient Aramaic villages",
+      "cover_image": "assets/images/gov_rif_dimashq.jpg"
+    },
+    {
+      "id": "aleppo",
+      "name_ar": "حلب",
+      "name_en": "Aleppo",
+      "tagline_ar": "قلعة التاريخ وأعرق أسواق ومطابخ الشرق",
+      "tagline_en": "Citadel of history and timeless souqs",
+      "cover_image": "assets/images/gov_aleppo.jpg"
+    },
+    {
+      "id": "homs",
+      "name_ar": "حمص",
+      "name_en": "Homs",
+      "tagline_ar": "من عروس الصحراء تدمر إلى قلاع وادي النضارة",
+      "tagline_en": "From Palmyra to Krak des Chevaliers",
+      "cover_image": "assets/images/gov_homs.jpg"
+    },
+    {
+      "id": "hama",
+      "name_ar": "حماة",
+      "name_en": "Hama",
+      "tagline_ar": "مدينة النواعير وألحان نهر العاصي",
+      "tagline_en": "City of Norias on the Orontes River",
+      "cover_image": "assets/images/gov_hama.jpg"
+    },
+    {
+      "id": "latakia",
+      "name_ar": "اللاذقية",
+      "name_en": "Latakia",
+      "tagline_ar": "مهد الأبجدية الأولى وغابات الساحل الساحرة",
+      "tagline_en": "Cradle of the first alphabet and lush coastal forests",
+      "cover_image": "assets/images/gov_latakia.jpg"
+    },
+    {
+      "id": "tartus",
+      "name_ar": "طرطوس",
+      "name_en": "Tartus",
+      "tagline_ar": "تاريخ فينيقيا وجزيرة أرواد العريقة",
+      "tagline_en": "Phoenician heritage and Arwad Island",
+      "cover_image": "assets/images/gov_tartus.jpg"
+    },
+    {
+      "id": "idlib",
+      "name_ar": "إدلب",
+      "name_en": "Idlib",
+      "tagline_ar": "مملكة إيبلا وكنوز الفسيفساء والزيتون",
+      "tagline_en": "Kingdom of Ebla and rare mosaics",
+      "cover_image": "assets/images/gov_idlib.jpg"
+    },
+    {
+      "id": "daraa",
+      "name_ar": "درعا",
+      "name_en": "Daraa",
+      "tagline_ar": "بصرى الشام البازلتية وشلالات حوران",
+      "tagline_en": "Basalt wonders of Bosra and Horan waterfalls",
+      "cover_image": "assets/images/gov_daraa.jpg"
+    },
+    {
+      "id": "as_suwayda",
+      "name_ar": "السويداء",
+      "name_en": "As-Suwayda",
+      "tagline_ar": "تاريخ البازلت وفسيفساء شهبا وجبل العرب",
+      "tagline_en": "Basalt heritage and Shahba mosaics",
+      "cover_image": "assets/images/gov_suwayda.jpg"
+    },
+    {
+      "id": "quneitra",
+      "name_ar": "القنيطرة",
+      "name_en": "Quneitra",
+      "tagline_ar": "قمم جبل الشيخ ومحميات الجولان الطبيعية",
+      "tagline_en": "Mount Hermon peaks and natural reserves",
+      "cover_image": "assets/images/gov_quneitra.jpg"
+    },
+    {
+      "id": "deir_ez_zor",
+      "name_ar": "دير الزور",
+      "name_en": "Deir ez-Zor",
+      "tagline_ar": "عراقة مملكة ماري وضفاف نهر الفرات",
+      "tagline_en": "Ancient Mari and the Euphrates banks",
+      "cover_image": "assets/images/gov_deir_ez_zor.jpg"
+    },
+    {
+      "id": "raqqa",
+      "name_ar": "الرقة",
+      "name_en": "Raqqa",
+      "tagline_ar": "قلعة جعبر الساحرة وبحيرة الفرات",
+      "tagline_en": "Qalaat Ja'bar and Lake Euphrates",
+      "cover_image": "assets/images/gov_raqqa.jpg"
+    },
+    {
+      "id": "al_hasakah",
+      "name_ar": "الحسكة",
+      "name_en": "Al-Hasakah",
+      "tagline_ar": "حضارات ما قبل التاريخ في تل حلف وتل براك",
+      "tagline_en": "Prehistoric civilizations of Tell Halaf and Tell Brak",
+      "cover_image": "assets/images/gov_hasakah.jpg"
+    }
+  ],
+  "offers": [
+    {
+      "id": "offer_liwan_15",
+      "place_id": "al_liwan_restaurant",
+      "governorate_id": "damascus",
+      "title_ar": "خصم 15% على الغداء والعشاء",
+      "subtitle_ar": "استمتع بأصالة المطبخ الشامي في قلب دمشق القديمة",
+      "discount_percentage": 15,
+      "valid_until": "2027-03-31",
+      "banner_image": "assets/images/offer_liwan.jpg",
+      "is_active": true
+    },
+    {
+      "id": "offer_aleppo_jdaydeh_10",
+      "place_id": "beit_al_wakeel_aleppo",
+      "governorate_id": "aleppo",
+      "title_ar": "خصم 10% لمستخدمي تطبيق مسار",
+      "subtitle_ar": "تجربة الكباب بالكرز والمطبخ الحلبي الأصيل",
+      "discount_percentage": 10,
+      "valid_until": "2027-03-31",
+      "banner_image": "assets/images/offer_aleppo.jpg",
+      "is_active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "umayyad_mosque",
+      "governorate_id": "damascus",
+      "governorate_ar": "دمشق",
+      "name_ar": "الجامع الأموي الكبير",
+      "name_en": "Umayyad Mosque",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "العصر الأموي (705 - 715 م)",
+      "location": "وسط دمشق القديمة، نهاية سوق الحميدية",
+      "coordinates": {
+        "lat": 33.5119,
+        "lng": 36.3067
+      },
+      "short_description": "أحد أروع نماذج العمارة الإسلامية في العالم ورابع أقدس مسجد في الإسلام.",
+      "full_description": "بُني في عهد الخليفة الوليد بن عبد الملك على موقع معبد جوبيتر الروماني وكنيسة يوحنا المعمدان. يتميز بصحنه الواسع، لوحات الفسيفساء الذهبية، مئذنة العروس، مئذنة عيسى، ومقام النبي يحيى.",
+      "highlights": [
+        "الفسيفساء الأموية",
+        "مئذنة العروس",
+        "ضريح صلاح الدين الأيوبي بجواره"
+      ],
+      "best_time_to_visit": "الصباح الباكر أو قبل الغروب",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 1240,
+      "price_range": "مجاني",
+      "opening_hours": "08:00 - 20:00",
+      "phone": "+963-11-0000001",
+      "image_local": "assets/images/umayyad_mosque.jpg",
+      "image_search_query": "Umayyad Mosque Damascus"
+    },
+    {
+      "id": "citadel_of_damascus",
+      "governorate_id": "damascus",
+      "governorate_ar": "دمشق",
+      "name_ar": "قلعة دمشق",
+      "name_en": "Citadel of Damascus",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "السلجوقي / الأيوبي (1076 - 1218 م)",
+      "location": "الطرف الشمالي الغربي لدمشق القديمة، مدخل سوق الحميدية",
+      "coordinates": {
+        "lat": 33.5116,
+        "lng": 36.3021
+      },
+      "short_description": "حصن عسكري أيوبي ضخم يضم 12 برجاً ومسجّل على قائمة التراث العالمي.",
+      "full_description": "شُيدت نواتها في العصر السلجوقي وأعاد الملك العادل الأيوبي تحصينها. كانت مقراً للحكم والدفاع عن المدينة لقرون، وتُستخدم اليوم كمعلم أثري وثقافي بارز.",
+      "highlights": [
+        "الأبراج الـ 12",
+        "تمثال صلاح الدين الأيوبي أمام القلعة",
+        "السور والخندق القديم"
+      ],
+      "best_time_to_visit": "فترة الصباح",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 620,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 17:00",
+      "phone": "+963-11-0000002",
+      "image_local": "assets/images/citadel_damascus.jpg",
+      "image_search_query": "Citadel of Damascus"
+    },
+    {
+      "id": "azm_palace",
+      "governorate_id": "damascus",
+      "governorate_ar": "دمشق",
+      "name_ar": "قصر العظم",
+      "name_en": "Azm Palace",
+      "category_id": "palaces_museums",
+      "category_ar": "قصور ومتاحف",
+      "era": "العصر العثماني (1749 م)",
+      "location": "جنوب الجامع الأموي، سوق البزورية",
+      "coordinates": {
+        "lat": 33.5101,
+        "lng": 36.3069
+      },
+      "short_description": "تحفة العمارة الدمشقية التقليدية ومتحف التقاليد الشعبية.",
+      "full_description": "بناه والي دمشق أسعد باشا العظم بالحجر الأبلق والرخام الملون، ويضم باحات واسعة وأشجار النارنج والياسمين، ويعرض اليوم مقتنيات تحكي الحياة الدمشقية القديمة.",
+      "highlights": [
+        "الحجر الأبلق",
+        "الباحة الدمشقية والبحرة",
+        "متحف التقاليد الشعبية"
+      ],
+      "best_time_to_visit": "فترة الصباح والضحى",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 510,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 16:00",
+      "phone": "+963-11-0000003",
+      "image_local": "assets/images/azm_palace.jpg",
+      "image_search_query": "Azm Palace Damascus"
+    },
+    {
+      "id": "al_hamidiyah_souq",
+      "governorate_id": "damascus",
+      "governorate_ar": "دمشق",
+      "name_ar": "سوق الحميدية",
+      "name_en": "Al-Hamidiyah Souq",
+      "category_id": "heritage_souqs",
+      "category_ar": "أسواق تراثية",
+      "era": "العهد العثماني (1780 م)",
+      "location": "دمشق القديمة، يمتد من شارع الثورة حتى الجامع الأموي",
+      "coordinates": {
+        "lat": 33.5112,
+        "lng": 36.3038
+      },
+      "short_description": "أشهر أسواق دمشق التراثية المسقوفة، ينبض بالحياة والتاريخ.",
+      "full_description": "سوق تاريخي مسقوف بقوس معدني مثقوب يسمح بمرور أشعة الشمس، يضم مئات المتاجر التقليدية للمنسوجات والبروكار والنحاسيات، إضافة إلى بوظة بكداش الشهيرة.",
+      "highlights": [
+        "السقف الحديدي التاريخي",
+        "بوظة بكداش",
+        "متاجر الحرف الدمشقية"
+      ],
+      "best_time_to_visit": "بين 10 صباحاً و 5 مساءً",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 980,
+      "price_range": "مجاني",
+      "opening_hours": "09:00 - 20:00",
+      "phone": null,
+      "image_local": "assets/images/al_hamidiyah_souq.jpg",
+      "image_search_query": "Al-Hamidiyah Souq Damascus"
+    },
+    {
+      "id": "mount_qasioun",
+      "governorate_id": "damascus",
+      "governorate_ar": "دمشق",
+      "name_ar": "جبل قاسيون",
+      "name_en": "Mount Qasioun",
+      "category_id": "nature_views",
+      "category_ar": "طبيعي وإطلالات",
+      "era": "معلم طبيعي وتاريخي",
+      "location": "شمال مدينة دمشق",
+      "coordinates": {
+        "lat": 33.545,
+        "lng": 36.2789
+      },
+      "short_description": "أشهر إطلالة بانورامية ساحرة على مدينة دمشق ليلاً ونهاراً.",
+      "full_description": "يشرف جبل قاسيون على كامل مدينة دمشق وغوطتها، ويعد المقصد الأول للزوار للاستمتاع بالمشهد الليلي الساحر للعاصمة وتناول الشاي والذرة المشوية في الاستراحات المطلة.",
+      "highlights": [
+        "الإطلالة البانورامية الليلية",
+        "الاستراحات الشعبية",
+        "مغارة الدم"
+      ],
+      "best_time_to_visit": "وقت الغروب والمساء",
+      "has_audio_guide": false,
+      "rating": 4.8,
+      "reviews_count": 870,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح 24 ساعة",
+      "phone": null,
+      "image_local": "assets/images/mount_qasioun.jpg",
+      "image_search_query": "Mount Qasioun Damascus night view"
+    },
+    {
+      "id": "al_liwan_restaurant",
+      "governorate_id": "damascus",
+      "governorate_ar": "دمشق",
+      "name_ar": "مطعم الليوان (AL Liwan Restaurant)",
+      "name_en": "AL Liwan Restaurant",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "بيت دمشقي تراثي",
+      "location": "دمشق القديمة، باب توما",
+      "coordinates": {
+        "lat": 33.5135,
+        "lng": 36.3145
+      },
+      "short_description": "تجربة طعام شامية راقية في أجواء بيت دمشقي عريق.",
+      "full_description": "يقدم مطعم الليوان تشكيلة مميزة من المازات الشامية والمشاوي والأطباق التراثية وسط ديكور حجري دافئ وخدمة عالية المستوى.",
+      "highlights": [
+        "المطبخ الشامي الأصيل",
+        "الجلسة الدمشقية التراثية",
+        "تقييمات ممتازة"
+      ],
+      "best_time_to_visit": "الغداء والعشاء",
+      "has_audio_guide": false,
+      "rating": 5,
+      "reviews_count": 145,
+      "price_range": "$$$",
+      "opening_hours": "12:00 - 00:00",
+      "phone": "+963-11-5410000",
+      "image_local": "assets/images/al_liwan.jpg",
+      "image_search_query": "Old Damascus traditional restaurant courtyard"
+    },
+    {
+      "id": "al_forn_damascus",
+      "governorate_id": "damascus",
+      "governorate_ar": "دمشق",
+      "name_ar": "مطعم الفرن",
+      "name_en": "Al-Forn Restaurant",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "تراثي وحديث",
+      "location": "دمشق",
+      "coordinates": {
+        "lat": 33.5142,
+        "lng": 36.292
+      },
+      "short_description": "مخبوزات وفطائر وأطباق فخار مطهوة على الحطب بنكهة شامية.",
+      "full_description": "يشتهر بتقديم المعجنات الطازجة والفخارات والمشاوي الساخنة مباشرة من الفرن الحجري بأجواء دافئة ومريحة للعائلات.",
+      "highlights": [
+        "الفرن الحجري",
+        "الفخارات الساخنة",
+        "أجواء عائلية"
+      ],
+      "best_time_to_visit": "الفطور والعشاء",
+      "has_audio_guide": false,
+      "rating": 4.5,
+      "reviews_count": 92,
+      "price_range": "$$",
+      "opening_hours": "09:00 - 23:30",
+      "phone": "+963-11-5420000",
+      "image_local": "assets/images/al_forn.jpg",
+      "image_search_query": "Traditional stone oven restaurant Damascus"
+    },
+    {
+      "id": "maaloula_town",
+      "governorate_id": "rif_dimashq",
+      "governorate_ar": "ريف دمشق",
+      "name_ar": "بلدة معلولا",
+      "name_en": "Maaloula",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "العصر الآرامي / البيزنطي",
+      "location": "القلمون، شمال شرق دمشق بنحو 56 كم",
+      "coordinates": {
+        "lat": 33.8453,
+        "lng": 36.5453
+      },
+      "short_description": "بلدة جبلية فريدة ما زال أهلها يتحدثون اللغة الآرامية القديمة.",
+      "full_description": "تشتهر معلولا ببيوتها المتدرجة المنحوتة في الصخر، والفج الصخري الشهير، وتضم دير مار تقلا ودير مار سركيس وباخوس.",
+      "highlights": [
+        "اللغة الآرامية الحية",
+        "دير مار تقلا",
+        "الفج الصخري"
+      ],
+      "best_time_to_visit": "الربيع والصيف - صباحاً",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 430,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح طوال اليوم",
+      "phone": null,
+      "image_local": "assets/images/maaloula.jpg",
+      "image_search_query": "Maaloula Syria village"
+    },
+    {
+      "id": "bloudan_zabadani",
+      "governorate_id": "rif_dimashq",
+      "governorate_ar": "ريف دمشق",
+      "name_ar": "بلودان والزبداني",
+      "name_en": "Bloudan & Al-Zabadani",
+      "category_id": "nature_views",
+      "category_ar": "طبيعي وإطلالات",
+      "era": "مصيف جبلي طبيعي",
+      "location": "شمال غرب دمشق بنحو 50 كم",
+      "coordinates": {
+        "lat": 33.7294,
+        "lng": 36.1264
+      },
+      "short_description": "أشهر مصايف سوريا الجبلية بمناخها البارد وبساتين التفاح والكرز.",
+      "full_description": "تقع بلودان على ارتفاع 1500 متر مطلة على سهل الزبداني الخصب، وتُعرف بتساقط الثلوج شتاءً واعتدال جوها صيفاً.",
+      "highlights": [
+        "المناخ الصيفي المعتدل",
+        "بساتين الفاكهة",
+        "الثلوج الشتوية"
+      ],
+      "best_time_to_visit": "الصيف والشتاء",
+      "has_audio_guide": false,
+      "rating": 4.8,
+      "reviews_count": 510,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح 24 ساعة",
+      "phone": null,
+      "image_local": "assets/images/bloudan.jpg",
+      "image_search_query": "Bloudan Syria mountain view"
+    },
+    {
+      "id": "abu_zad_bloudan_restaurant",
+      "governorate_id": "rif_dimashq",
+      "governorate_ar": "ريف دمشق",
+      "name_ar": "مطاعم ومنتزهات بلودان الجبلية",
+      "name_en": "Bloudan Mountain Restaurants",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "سياحي تراثي",
+      "location": "طريق بلودان - نبع أبو زاد",
+      "coordinates": {
+        "lat": 33.732,
+        "lng": 36.131
+      },
+      "short_description": "مطاعم جبلية مطلة على سهل الزبداني تقدم المشاوي والمازات الشامية.",
+      "full_description": "تجمع مطاعم بلودان بين الإطلالة الجبلية الساحرة والهواء العليل وتقديم أشهى المشاوي والمازات والفطور الجبلي.",
+      "highlights": [
+        "إطلالة سهل الزبداني",
+        "المشاوي الشامية",
+        "جلسات خارجية باردة"
+      ],
+      "best_time_to_visit": "الصيف - وقت الغداء والعصر",
+      "has_audio_guide": false,
+      "rating": 4.7,
+      "reviews_count": 320,
+      "price_range": "$$",
+      "opening_hours": "10:00 - 00:00",
+      "phone": "+963-11-7110000",
+      "image_local": "assets/images/bloudan_restaurants.jpg",
+      "image_search_query": "Bloudan mountain restaurant Syria"
+    },
+    {
+      "id": "citadel_of_aleppo",
+      "governorate_id": "aleppo",
+      "governorate_ar": "حلب",
+      "name_ar": "قلعة حلب",
+      "name_en": "Citadel of Aleppo",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "من الألفية الثالثة ق.م حتى الأيوبي والمملوكي",
+      "location": "وسط مدينة حلب القديمة",
+      "coordinates": {
+        "lat": 36.1992,
+        "lng": 37.1627
+      },
+      "short_description": "أضخم وأقدم القلاع الحصينة في العالم ورمز مدينة حلب التاريخي.",
+      "full_description": "تتربع القلعة فوق تل مرتفع في قلب حلب القديمة، وتضم بوابة مهيبة وجسراً حجرياً مقوساً، وقاعة العرش، ومساجد وحمامات، وهي مسجلة على قائمة اليونسكو.",
+      "highlights": [
+        "البوابة الأيوبية والجسر الحجري",
+        "قاعة العرش",
+        "إطلالة حلب القديمة"
+      ],
+      "best_time_to_visit": "الصباح الباكر أو قبل الغروب",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 890,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 17:00",
+      "phone": "+963-21-0000001",
+      "image_local": "assets/images/citadel_aleppo.jpg",
+      "image_search_query": "Citadel of Aleppo Syria"
+    },
+    {
+      "id": "al_madina_souq_aleppo",
+      "governorate_id": "aleppo",
+      "governorate_ar": "حلب",
+      "name_ar": "أسواق حلب القديمة (سوق المدينة)",
+      "name_en": "Al-Madina Souq",
+      "category_id": "heritage_souqs",
+      "category_ar": "أسواق تراثية",
+      "era": "العصر المملوكي والعثماني (القرن 14 - 16 م)",
+      "location": "وسط حلب القديمة بين باب أنطاكية والقلعة",
+      "coordinates": {
+        "lat": 36.1986,
+        "lng": 37.1583
+      },
+      "short_description": "أكبر سوق تاريخي مسقوف في العالم بطول يمتد لنحو 13 كيلومتراً.",
+      "full_description": "شبكة متكاملة من الأسواق المسقوفة بالأقبية الحجرية والخانات التاريخية المتخصصة بالتوابل، صابون الغار الحلبي، والأقمشة.",
+      "highlights": [
+        "الأقبية الحجرية المسقوفة",
+        "صابون الغار الحلبي",
+        "الخانات التراثية"
+      ],
+      "best_time_to_visit": "بين 10 صباحاً و 4 عصراً",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 540,
+      "price_range": "مجاني",
+      "opening_hours": "09:00 - 19:00",
+      "phone": null,
+      "image_local": "assets/images/aleppo_souq.jpg",
+      "image_search_query": "Al-Madina Souq Aleppo"
+    },
+    {
+      "id": "beit_al_wakeel_aleppo",
+      "governorate_id": "aleppo",
+      "governorate_ar": "حلب",
+      "name_ar": "مطاعم حي الجديدة التراثية",
+      "name_en": "Al-Jdaydeh Heritage Restaurants",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "بيوت حلبية أثرية (القرن 17 م)",
+      "location": "حي الجديدة، حلب القديمة",
+      "coordinates": {
+        "lat": 36.2058,
+        "lng": 37.1558
+      },
+      "short_description": "تجربة المطبخ الحلبي الأصيل (الكبب والكباب بالكرز) في قصور حجرية قديمة.",
+      "full_description": "تضم منطقة الجديدة مطاعم تراثية داخل بيوت حلبية عريقة تقدم أشهر أطباق المطبخ الحلبي العريق مع أجواء الطرب والقدود الحلبية.",
+      "highlights": [
+        "الكباب بالكرز",
+        "الكبب الحلبية",
+        "البيوت الحجرية التراثية"
+      ],
+      "best_time_to_visit": "العشاء والسهرات",
+      "has_audio_guide": false,
+      "rating": 4.9,
+      "reviews_count": 410,
+      "price_range": "$$$",
+      "opening_hours": "12:00 - 00:00",
+      "phone": "+963-21-2210000",
+      "image_local": "assets/images/aleppo_jdaydeh.jpg",
+      "image_search_query": "Al-Jdaydeh heritage restaurant Aleppo"
+    },
+    {
+      "id": "palmyra_ruins",
+      "governorate_id": "homs",
+      "governorate_ar": "حمص",
+      "name_ar": "مدينة تدمر الأثرية",
+      "name_en": "Palmyra",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "الألفية الثانية ق.م - العصر التدمري والروماني",
+      "location": "البادية السورية، شرق حمص بنحو 150 كم",
+      "coordinates": {
+        "lat": 34.5506,
+        "lng": 38.2686
+      },
+      "short_description": "عروس الصحراء ومملكة الملكة زنوبيا، وأحد أهم المواقع الأثرية في العالم.",
+      "full_description": "واحة تاريخية كانت مركزاً تجارياً رئيسياً على طريق الحرير، تضم الشارع المستقيم المحفوف بالأعمدة، المسرح الروماني، وقلعة فخر الدين المعني.",
+      "highlights": [
+        "الشارع المستقيم والأعمدة",
+        "قلعة فخر الدين المعني",
+        "واحة النخيل"
+      ],
+      "best_time_to_visit": "الربيع والخريف - الشروق والغروب",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 720,
+      "price_range": "رمزي",
+      "opening_hours": "08:00 - 18:00",
+      "phone": null,
+      "image_local": "assets/images/palmyra.jpg",
+      "image_search_query": "Palmyra ruins Syria"
+    },
+    {
+      "id": "krak_des_chevaliers",
+      "governorate_id": "homs",
+      "governorate_ar": "حمص",
+      "name_ar": "قلعة الحصن",
+      "name_en": "Krak des Chevaliers",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "القرون الوسطى (القرن 11 - 13 م)",
+      "location": "وادي النضارة، غرب حمص بنحو 60 كم",
+      "coordinates": {
+        "lat": 34.7569,
+        "lng": 36.2947
+      },
+      "short_description": "أعظم قلاع القرون الوسطى المحفوظة في العالم ومسجّلة على قائمة اليونسكو.",
+      "full_description": "حصن عسكري مهيب يتربع على قمة جبل بركاني يشرف على ممر حمص، يتألف من سورين دفاعيين وأبراج شاهقة وقاعة فرسان.",
+      "highlights": [
+        "التحصينات المزدوجة",
+        "قاعة الفرسان",
+        "إطلالة وادي النضارة"
+      ],
+      "best_time_to_visit": "الربيع والصيف - صباحاً",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 640,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 17:00",
+      "phone": null,
+      "image_local": "assets/images/krak_des_chevaliers.jpg",
+      "image_search_query": "Krak des Chevaliers Syria"
+    },
+    {
+      "id": "homs_old_restaurants",
+      "governorate_id": "homs",
+      "governorate_ar": "حمص",
+      "name_ar": "مطاعم وحلويات حمص التراثية (حلاوة الجبن)",
+      "name_en": "Homs Traditional Sweets & Dining",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "تراث غذائي حمصي",
+      "location": "وسط مدينة حمص وسوق الناعورة",
+      "coordinates": {
+        "lat": 34.731,
+        "lng": 36.7135
+      },
+      "short_description": "موطن حلاوة الجبن الحمصية الأصلية والمطاعم التراثية المبنية بالبازلت الأسود.",
+      "full_description": "تجربة لا تُفوّت لتذوق حلاوة الجبن الطازجة والخبزية الحمصية في محلات تاريخية عريقة وسط مدينة حمص.",
+      "highlights": [
+        "حلاوة الجبن الحمصية",
+        "العمارة البازلتية",
+        "الحلويات التراثية"
+      ],
+      "best_time_to_visit": "طوال اليوم",
+      "has_audio_guide": false,
+      "rating": 4.8,
+      "reviews_count": 350,
+      "price_range": "$$",
+      "opening_hours": "09:00 - 23:00",
+      "phone": "+963-31-2220000",
+      "image_local": "assets/images/homs_sweets.jpg",
+      "image_search_query": "Halawet el Jibn Homs Syria"
+    },
+    {
+      "id": "norias_of_hama",
+      "governorate_id": "hama",
+      "governorate_ar": "حماة",
+      "name_ar": "نواعير حماة",
+      "name_en": "Norias of Hama",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "أصول آرامية وبيزنطية وأيوبية",
+      "location": "على ضفاف نهر العاصي، وسط مدينة حماة",
+      "coordinates": {
+        "lat": 35.1353,
+        "lng": 36.7536
+      },
+      "short_description": "دواليب خشبية مائية عملاقة تُعد الرمز الأشهر لمدينة حماة.",
+      "full_description": "آلات هندسية مائية بديعة تدور بقوة جريان نهر العاصي لرفع المياه إلى القناطر الحجرية، وتصل أقطار بعضها إلى أكثر من 20 متراً.",
+      "highlights": [
+        "الناعورة المحمدية",
+        "القناطر الحجرية",
+        "ضفاف نهر العاصي"
+      ],
+      "best_time_to_visit": "الربيع والصيف - العصر والمساء",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 580,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح 24 ساعة",
+      "phone": null,
+      "image_local": "assets/images/norias_hama.jpg",
+      "image_search_query": "Norias of Hama Syria"
+    },
+    {
+      "id": "azm_palace_hama",
+      "governorate_id": "hama",
+      "governorate_ar": "حماة",
+      "name_ar": "قصر العظم في حماة",
+      "name_en": "Azm Palace of Hama",
+      "category_id": "palaces_museums",
+      "category_ar": "قصور ومتاحف",
+      "era": "العصر العثماني (1742 م)",
+      "location": "ضفة نهر العاصي، مدينة حماة",
+      "coordinates": {
+        "lat": 35.1339,
+        "lng": 36.7519
+      },
+      "short_description": "قصر عثماني بديع يطل على نهر العاصي ويضم متحف التقاليد الشعبية.",
+      "full_description": "بناه أسعد باشا العظم قبل انتقاله إلى دمشق، ويتميز بقاعة الذهب المزخرفة بالرخام والفسيفساء والخشب العجمي.",
+      "highlights": [
+        "قاعة الذهب",
+        "الإطلالة على نهر العاصي",
+        "متحف التقاليد الشعبية"
+      ],
+      "best_time_to_visit": "فترة الضحى",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 290,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 16:00",
+      "phone": null,
+      "image_local": "assets/images/azm_palace_hama.jpg",
+      "image_search_query": "Azm Palace Hama Syria"
+    },
+    {
+      "id": "orontes_cafes_hama",
+      "governorate_id": "hama",
+      "governorate_ar": "حماة",
+      "name_ar": "مقاهي ومطاعم ضفاف العاصي",
+      "name_en": "Orontes Riverside Cafes & Restaurants",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "تراثي وسياحي",
+      "location": "كورنيش نهر العاصي قرب حديقة أم الحسن",
+      "coordinates": {
+        "lat": 35.1348,
+        "lng": 36.7545
+      },
+      "short_description": "جلسات شعبية ومطاعم تطل مباشرة على النواعير وتقدم السختورة والشعيبيات.",
+      "full_description": "أجواء هادئة على صوت دوران النواعير مع تقديم المأكولات الحموية التقليدية والشاي والقهوة العربية.",
+      "highlights": [
+        "إطلالة مباشرة على النواعير",
+        "الأطباق الحموية",
+        "جلسات المساء"
+      ],
+      "best_time_to_visit": "العصر والمساء",
+      "has_audio_guide": false,
+      "rating": 4.7,
+      "reviews_count": 240,
+      "price_range": "$",
+      "opening_hours": "09:00 - 00:00",
+      "phone": "+963-33-2210000",
+      "image_local": "assets/images/orontes_cafes.jpg",
+      "image_search_query": "Orontes river cafes Hama Syria"
+    },
+    {
+      "id": "ugarit_ruins",
+      "governorate_id": "latakia",
+      "governorate_ar": "اللاذقية",
+      "name_ar": "مملكة أوغاريت الأثرية",
+      "name_en": "Ugarit",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "الألفية الثانية ق.م",
+      "location": "رأس شمرا، شمال اللاذقية بنحو 12 كم",
+      "coordinates": {
+        "lat": 35.6019,
+        "lng": 35.7856
+      },
+      "short_description": "مهد أول أبجدية في تاريخ البشرية وأول نوتة موسيقية مدونة.",
+      "full_description": "مملكة ساحلية مزدهرة اكتُشفت فيها آلاف الرقم الطينية المكتوبة بالأبجدية الأوغاريتية، وتضم بقايا القصر الملكي الضخم.",
+      "highlights": [
+        "القصر الملكي الأوغاريتي",
+        "مهد الأبجدية الأولى",
+        "القرب من البحر"
+      ],
+      "best_time_to_visit": "الربيع والخريف - صباحاً",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 410,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 17:00",
+      "phone": null,
+      "image_local": "assets/images/ugarit.jpg",
+      "image_search_query": "Ugarit archaeological site Syria"
+    },
+    {
+      "id": "kessab_froloq",
+      "governorate_id": "latakia",
+      "governorate_ar": "اللاذقية",
+      "name_ar": "كسب وغابات الفرلق",
+      "name_en": "Kessab & Froloq Forests",
+      "category_id": "nature_views",
+      "category_ar": "طبيعي وإطلالات",
+      "era": "مصيف جبلي وغابات طبيعية",
+      "location": "أقصى شمال غرب اللاذقية، بنحو 60 كم",
+      "coordinates": {
+        "lat": 35.9261,
+        "lng": 35.9892
+      },
+      "short_description": "أجمل المصايف الساحلية الجبلية المحاطة بغابات الصنوبر والسنديان.",
+      "full_description": "تقع بلدة كسب على سفح الجبل الأقرع وتطل على البحر والغابات، وتشتهر ببساتين التفاح وشاطئ السمرا ومحمية الفرلق.",
+      "highlights": [
+        "غابات الصنوبر الكثيفة",
+        "شاطئ السمرا",
+        "الأجواء الجبلية"
+      ],
+      "best_time_to_visit": "الصيف والربيع",
+      "has_audio_guide": false,
+      "rating": 4.9,
+      "reviews_count": 670,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح 24 ساعة",
+      "phone": null,
+      "image_local": "assets/images/kessab.jpg",
+      "image_search_query": "Kessab Syria mountains forest"
+    },
+    {
+      "id": "latakia_corniche_seafood",
+      "governorate_id": "latakia",
+      "governorate_ar": "اللاذقية",
+      "name_ar": "مطاعم الكورنيش الغربي والمأكولات البحرية",
+      "name_en": "Latakia Corniche Seafood Restaurants",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "سياحي بحري",
+      "location": "الكورنيش الغربي ومنطقة الشاطئ الأزرق، اللاذقية",
+      "coordinates": {
+        "lat": 35.518,
+        "lng": 35.7685
+      },
+      "short_description": "مطاعم بحرية مطلة على المتوسط تقدم السمك الطازج والمازات الساحلية.",
+      "full_description": "تجربة طعام بحرية مميزة على شاطئ البحر الأبيض المتوسط مع السمك الطازج المشوي والمقلي وأجواء الغروب الساحرة.",
+      "highlights": [
+        "السمك المتوسطي الطازج",
+        "إطلالة الغروب البحرية",
+        "المازات الساحلية"
+      ],
+      "best_time_to_visit": "الغروب والعشاء",
+      "has_audio_guide": false,
+      "rating": 4.7,
+      "reviews_count": 380,
+      "price_range": "$$$",
+      "opening_hours": "11:00 - 01:00",
+      "phone": "+963-41-2210000",
+      "image_local": "assets/images/latakia_seafood.jpg",
+      "image_search_query": "Latakia Corniche seafood restaurant Syria"
+    },
+    {
+      "id": "arwad_island",
+      "governorate_id": "tartus",
+      "governorate_ar": "طرطوس",
+      "name_ar": "جزيرة أرواد",
+      "name_en": "Arwad Island",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "الفينيقي (الألفية الثانية ق.م) حتى اليوم",
+      "location": "قبالة شاطئ طرطوس على بعد 3 كم بحراً",
+      "coordinates": {
+        "lat": 34.8561,
+        "lng": 35.8586
+      },
+      "short_description": "الجزيرة السورية الوحيدة المأهولة ومملكة فينيقية بحرية عريقة.",
+      "full_description": "تتميز أرواد بأزقتها الضيقة الخالية من السيارات، وسورها الفينيقي الضخم، وقلعتها المركزية، وصناعة السفن الخشبية التقليدية.",
+      "highlights": [
+        "الرحلة بالقارب",
+        "قلعة أرواد والسور الفينيقي",
+        "الأزقة التراثية"
+      ],
+      "best_time_to_visit": "الربيع والصيف",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 530,
+      "price_range": "رمزي (تذكرة القارب)",
+      "opening_hours": "07:00 - 20:00",
+      "phone": null,
+      "image_local": "assets/images/arwad_island.jpg",
+      "image_search_query": "Arwad Island Tartus Syria"
+    },
+    {
+      "id": "tartus_cathedral_museum",
+      "governorate_id": "tartus",
+      "governorate_ar": "طرطوس",
+      "name_ar": "كاتدرائية سيدة طرطوس (المتحف الوطني)",
+      "name_en": "Cathedral of Our Lady of Tartus",
+      "category_id": "palaces_museums",
+      "category_ar": "قصور ومتاحف",
+      "era": "القرن الثاني عشر الميلادي",
+      "location": "وسط مدينة طرطوس القديمة",
+      "coordinates": {
+        "lat": 34.8925,
+        "lng": 35.8794
+      },
+      "short_description": "تحفة معمارية قوطية ورومانسكية تُستخدم اليوم كمتحف وطني للآثار.",
+      "full_description": "تضم آثاراً فينيقية ورومانية نادرة من عمريت وأرواد والساحل السوري داخل مبنى كاتدرائية تاريخي محفوظ بحالة رائعة.",
+      "highlights": [
+        "العمارة الحجرية الضخمة",
+        "معروضات عمريت وأرواد"
+      ],
+      "best_time_to_visit": "فترة الصباح",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 210,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 16:00",
+      "phone": null,
+      "image_local": "assets/images/tartus_cathedral.jpg",
+      "image_search_query": "Cathedral of Our Lady of Tartus"
+    },
+    {
+      "id": "arwad_fish_restaurants",
+      "governorate_id": "tartus",
+      "governorate_ar": "طرطوس",
+      "name_ar": "مطاعم السمك على رصيف جزيرة أرواد",
+      "name_en": "Arwad Pier Seafood Restaurants",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "تراثي بحري",
+      "location": "الرصيف البحري لجزيرة أرواد، طرطوس",
+      "coordinates": {
+        "lat": 34.8568,
+        "lng": 35.8602
+      },
+      "short_description": "أشهر تجربة لتناول السمك الطازج والمأكولات البحرية على ضفة البحر مباشرة.",
+      "full_description": "مطاعم شعبية وعائلية على رصيف الجزيرة تقدم صيد اليوم الطازج من الأسماك والثمار البحرية وسط أجواء بحرية أصيلة.",
+      "highlights": [
+        "صيد اليوم الطازج",
+        "جلسات على الرصيف البحري",
+        "إطلالة ساحل طرطوس"
+      ],
+      "best_time_to_visit": "الغداء والعصر",
+      "has_audio_guide": false,
+      "rating": 4.8,
+      "reviews_count": 295,
+      "price_range": "$$",
+      "opening_hours": "10:00 - 22:00",
+      "phone": "+963-43-2210000",
+      "image_local": "assets/images/arwad_fish.jpg",
+      "image_search_query": "Arwad Island pier seafood restaurant"
+    },
+    {
+      "id": "ebla_tell_mardikh",
+      "governorate_id": "idlib",
+      "governorate_ar": "إدلب",
+      "name_ar": "مملكة إيبلا الأثرية (تل مرديخ)",
+      "name_en": "Ebla (Tell Mardikh)",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "الألفية الثالثة ق.م",
+      "location": "جنوب شرق مدينة إدلب بنحو 25 كم",
+      "coordinates": {
+        "lat": 35.7986,
+        "lng": 36.7989
+      },
+      "short_description": "إحدى أعظم الممالك السورية القديمة وصاحبة أقدم مكتبة ملكية في التاريخ.",
+      "full_description": "اكتُشف في إيبلا أكثر من 17 ألف رقيم طيني مكتوب بالمسمارية، وتضم بقايا القصر الملكي والأسوار والبوابات.",
+      "highlights": [
+        "المكتبة الأثرية",
+        "الأسوار الترابية",
+        "القصر الملكي"
+      ],
+      "best_time_to_visit": "الربيع والخريف - صباحاً",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 185,
+      "price_range": "مجاني",
+      "opening_hours": "08:00 - 17:00",
+      "phone": null,
+      "image_local": "assets/images/ebla.jpg",
+      "image_search_query": "Ebla Tell Mardikh Syria"
+    },
+    {
+      "id": "maarat_al_numan_museum",
+      "governorate_id": "idlib",
+      "governorate_ar": "إدلب",
+      "name_ar": "متحف معرة النعمان (خان مراد باشا)",
+      "name_en": "Maarat al-Numan Museum",
+      "category_id": "palaces_museums",
+      "category_ar": "قصور ومتاحف",
+      "era": "العصر العثماني (1567 م)",
+      "location": "مدينة معرة النعمان، جنوب إدلب",
+      "coordinates": {
+        "lat": 35.6478,
+        "lng": 36.6736
+      },
+      "short_description": "خان عثماني أثري يضم إحدى أروع مجموعات لوحات الفسيفساء في العالم.",
+      "full_description": "متحف متخصص بعرض لوحات الفسيفساء الرومانية والبيزنطية النادرة المكتشفة في المنطقة، ويقع قرب ضريح أبي العلاء المعري.",
+      "highlights": [
+        "لوحات الفسيفساء النادرة",
+        "العمارة العثمانية للخان"
+      ],
+      "best_time_to_visit": "الصباح",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 140,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 16:00",
+      "phone": null,
+      "image_local": "assets/images/maarat_museum.jpg",
+      "image_search_query": "Maarat al-Numan Museum mosaic Syria"
+    },
+    {
+      "id": "idlib_traditional_dining",
+      "governorate_id": "idlib",
+      "governorate_ar": "إدلب",
+      "name_ar": "مطاعم وحلويات إدلب الشعبية (الشعيبيات)",
+      "name_en": "Idlib Traditional Dining & Sweets",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "تراث غذائي إدلبي",
+      "location": "وسط مدينة إدلب وأريحا",
+      "coordinates": {
+        "lat": 35.9306,
+        "lng": 36.6339
+      },
+      "short_description": "تشتهر بالشعيبيات الإدلبية الفاخرة والمشويات والزيتون الإدلبي.",
+      "full_description": "تجربة شعبية غنية لتذوق الشعيبيات الساخنة المحشوة بالقشطة أو الفستق الحلبي مع المشويات والأطباق المحلية.",
+      "highlights": [
+        "الشعيبيات الإدلبية",
+        "زيت الزيتون الإدلبي",
+        "المشويات الشعبية"
+      ],
+      "best_time_to_visit": "الصباح والمساء",
+      "has_audio_guide": false,
+      "rating": 4.8,
+      "reviews_count": 210,
+      "price_range": "$",
+      "opening_hours": "08:00 - 23:00",
+      "phone": "+963-23-2210000",
+      "image_local": "assets/images/idlib_sweets.jpg",
+      "image_search_query": "Traditional Syrian sweets Shuaibiyat"
+    },
+    {
+      "id": "bosra_roman_theatre",
+      "governorate_id": "daraa",
+      "governorate_ar": "درعا",
+      "name_ar": "مدرج بصرى الشام الروماني",
+      "name_en": "Roman Theatre at Bosra",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "العصر الروماني (القرن 2 م) والأيوبي",
+      "location": "مدينة بصرى الشام، شرق درعا بنحو 40 كم",
+      "coordinates": {
+        "lat": 32.5178,
+        "lng": 36.4814
+      },
+      "short_description": "أكثر المسارح الرومانية اكتمالاً وحفظاً في العالم، مبني بالبازلت الأسود.",
+      "full_description": "يتسع المدرج لنحو 15 ألف متفرج ويتميز بصوتياته الهندسية الفائقة؛ وأحيط في العصر الأيوبي بقلعة حصينة حمته عبر القرون.",
+      "highlights": [
+        "البناء بالبازلت الأسود",
+        "الصوتيات الطبيعية",
+        "القلعة الأيوبية"
+      ],
+      "best_time_to_visit": "الربيع والخريف - صباحاً أو قبل الغروب",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 490,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 17:00",
+      "phone": null,
+      "image_local": "assets/images/bosra_theatre.jpg",
+      "image_search_query": "Roman Theatre at Bosra Syria"
+    },
+    {
+      "id": "tel_shihab_waterfalls",
+      "governorate_id": "daraa",
+      "governorate_ar": "درعا",
+      "name_ar": "شلالات تل شهاب ووادي زيزون",
+      "name_en": "Tel Shihab Waterfalls",
+      "category_id": "nature_views",
+      "category_ar": "طبيعي وإطلالات",
+      "era": "معلم طبيعي وطواحين تاريخية",
+      "location": "غرب مدينة درعا بنحو 17 كم",
+      "coordinates": {
+        "lat": 32.6967,
+        "lng": 35.9739
+      },
+      "short_description": "شلالات طبيعية خلابة تنحدر في وادي اليرموك بين الطواحين المائية القديمة.",
+      "full_description": "من أجمل المتنزهات الطبيعية في حوران، حيث تنساب الشلالات وسط الصخور البازلتية والبساتين الخضراء.",
+      "highlights": [
+        "الشلالات المتدفقة ربيعاً",
+        "الطواحين المائية القديمة"
+      ],
+      "best_time_to_visit": "الربيع",
+      "has_audio_guide": false,
+      "rating": 4.7,
+      "reviews_count": 230,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح طوال اليوم",
+      "phone": null,
+      "image_local": "assets/images/tel_shihab.jpg",
+      "image_search_query": "Tel Shihab Waterfalls Daraa Syria"
+    },
+    {
+      "id": "horan_mansaf_restaurants",
+      "governorate_id": "daraa",
+      "governorate_ar": "درعا",
+      "name_ar": "مطاعم المليحي الحوراني التراثية",
+      "name_en": "Horan Traditional Mansaf Restaurants",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "تراث غذائي حوراني",
+      "location": "مدينة درعا وبصرى الشام",
+      "coordinates": {
+        "lat": 32.6189,
+        "lng": 36.1021
+      },
+      "short_description": "تجربة طبق المليحي الحوراني الأصيل باللبن الجميد واللحم البلدي.",
+      "full_description": "مطاعم شعبية وتراثية تقدم المليحي الحوراني التقليدي المطبوخ بالبرغل واللحم والجميد بأجواء ضيافة حورانية دافئة.",
+      "highlights": [
+        "المليحي الحوراني",
+        "الضيافة التقليدية",
+        "اللحم البلدي"
+      ],
+      "best_time_to_visit": "وقت الغداء",
+      "has_audio_guide": false,
+      "rating": 4.8,
+      "reviews_count": 175,
+      "price_range": "$$",
+      "opening_hours": "11:00 - 22:00",
+      "phone": "+963-15-2210000",
+      "image_local": "assets/images/horan_mansaf.jpg",
+      "image_search_query": "Traditional Levantine Mansaf dish"
+    },
+    {
+      "id": "shahba_philippopolis",
+      "governorate_id": "as_suwayda",
+      "governorate_ar": "السويداء",
+      "name_ar": "مدينة شهبا الأثرية ومتحف الفسيفساء",
+      "name_en": "Shahba (Philippopolis)",
+      "category_id": "palaces_museums",
+      "category_ar": "قصور ومتاحف",
+      "era": "العصر الروماني (244 - 249 م)",
+      "location": "شمال السويداء بنحو 18 كم",
+      "coordinates": {
+        "lat": 32.8553,
+        "lng": 36.6289
+      },
+      "short_description": "مسقط رأس الإمبراطور فيليب العربي وتضم متحف فسيفساء عالمي الشهرة.",
+      "full_description": "مدينة رومانية مبنية بالبازلت تضم مسرحاً وحمامات إمبراطورية ومتحف شهبا الذي يعرض لوحات فسيفساء أسطورية نادرة.",
+      "highlights": [
+        "متحف شهبا للفسيفساء",
+        "المسرح الروماني",
+        "الحمامات الإمبراطورية"
+      ],
+      "best_time_to_visit": "الربيع والخريف - صباحاً",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 260,
+      "price_range": "رمزي",
+      "opening_hours": "09:00 - 16:00",
+      "phone": null,
+      "image_local": "assets/images/shahba.jpg",
+      "image_search_query": "Shahba Philippopolis Syria"
+    },
+    {
+      "id": "salkhad_castle",
+      "governorate_id": "as_suwayda",
+      "governorate_ar": "السويداء",
+      "name_ar": "قلعة صلخد",
+      "name_en": "Salkhad Castle",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "النبطي / الأيوبي / المملوكي",
+      "location": "مدينة صلخد، جنوب شرق السويداء بنحو 32 كم",
+      "coordinates": {
+        "lat": 32.4919,
+        "lng": 36.7114
+      },
+      "short_description": "قلعة بازلتية مهيبة مبنية فوق فوهة بركان خامد تشرف على سهول حوران.",
+      "full_description": "ترتفع القلعة نحو 1450 متراً وتتميز بأسوارها الدائرية وأبراجها وموقعها الاستراتيجي البانورامي.",
+      "highlights": [
+        "الموقع على قمة بركان خامد",
+        "الإطلالة البانورامية"
+      ],
+      "best_time_to_visit": "الربيع والصيف - قبل الغروب",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 195,
+      "price_range": "مجاني",
+      "opening_hours": "08:00 - 18:00",
+      "phone": null,
+      "image_local": "assets/images/salkhad_castle.jpg",
+      "image_search_query": "Salkhad Castle Syria"
+    },
+    {
+      "id": "suwayda_mountain_restaurants",
+      "governorate_id": "as_suwayda",
+      "governorate_ar": "السويداء",
+      "name_ar": "مطاعم ومنتزهات طريق قنوات",
+      "name_en": "Qanawat Road Mountain Restaurants",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "سياحي جبلي",
+      "location": "طريق السويداء - قنوات",
+      "coordinates": {
+        "lat": 32.735,
+        "lng": 36.605
+      },
+      "short_description": "مطاعم جبلية وسط غابات السنديان تقدم المأكولات الجبلية والمازات.",
+      "full_description": "جلسات هادئة وسط الطبيعة الجبلية وأشجار السنديان مع تقديم أشهى المشاوي والمأكولات التراثية لجبل العرب.",
+      "highlights": [
+        "غابات السنديان",
+        "المأكولات الجبلية",
+        "الطقس الصيفي اللطيف"
+      ],
+      "best_time_to_visit": "الصيف - العصر والمساء",
+      "has_audio_guide": false,
+      "rating": 4.7,
+      "reviews_count": 160,
+      "price_range": "$$",
+      "opening_hours": "11:00 - 00:00",
+      "phone": "+963-16-2210000",
+      "image_local": "assets/images/suwayda_restaurants.jpg",
+      "image_search_query": "Qanawat Suwayda mountain restaurant Syria"
+    },
+    {
+      "id": "mount_hermon",
+      "governorate_id": "quneitra",
+      "governorate_ar": "القنيطرة",
+      "name_ar": "جبل الشيخ (جبل حرمون)",
+      "name_en": "Mount Hermon",
+      "category_id": "nature_views",
+      "category_ar": "طبيعي وإطلالات",
+      "era": "معلم طبيعي وتاريخي",
+      "location": "أقصى شمال القنيطرة والحدود السورية اللبنانية",
+      "coordinates": {
+        "lat": 33.4161,
+        "lng": 35.8572
+      },
+      "short_description": "أعلى قمة جبلية في سوريا (2814 م) وتكسوها الثلوج معظم أيام السنة.",
+      "full_description": "يتميز الجبل ببيئته الألبية وينابيعه الغزيرة وقراه الجبلية الهادئة ذات الإطلالات الساحرة.",
+      "highlights": [
+        "القمم الثلجية",
+        "الينابيع الجبلية",
+        "التنوع البيئي"
+      ],
+      "best_time_to_visit": "الشتاء والصيف",
+      "has_audio_guide": false,
+      "rating": 4.9,
+      "reviews_count": 310,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح 24 ساعة",
+      "phone": null,
+      "image_local": "assets/images/mount_hermon.jpg",
+      "image_search_query": "Mount Hermon Syria snow"
+    },
+    {
+      "id": "jubata_al_khashab",
+      "governorate_id": "quneitra",
+      "governorate_ar": "القنيطرة",
+      "name_ar": "محمية جباتا الخشب",
+      "name_en": "Jubata al-Khashab Nature Reserve",
+      "category_id": "nature_views",
+      "category_ar": "طبيعي وإطلالات",
+      "era": "محمية غابات طبيعية",
+      "location": "شمال القنيطرة على سفوح جبل الشيخ",
+      "coordinates": {
+        "lat": 33.2269,
+        "lng": 35.8339
+      },
+      "short_description": "غابة معمرة من أشجار السنديان والبطم والملول في قلب الجولان.",
+      "full_description": "من أندر المحميات الطبيعية في جنوب سوريا وتتميز بأشجارها المعمرة ومساراتها الهادئة.",
+      "highlights": [
+        "أشجار السنديان المعمرة",
+        "المسارات الطبيعية"
+      ],
+      "best_time_to_visit": "الربيع والصيف",
+      "has_audio_guide": false,
+      "rating": 4.7,
+      "reviews_count": 120,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح نهاراً",
+      "phone": null,
+      "image_local": "assets/images/jubata_al_khashab.jpg",
+      "image_search_query": "Jubata al-Khashab forest Quneitra Syria"
+    },
+    {
+      "id": "hadar_mountain_cafes",
+      "governorate_id": "quneitra",
+      "governorate_ar": "القنيطرة",
+      "name_ar": "استراحات ومطاعم سفوح جبل الشيخ (حضر)",
+      "name_en": "Mount Hermon Foothills Cafes",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "سياحي ريفي",
+      "location": "بلدة حضر، سفوح جبل الشيخ",
+      "coordinates": {
+        "lat": 33.2815,
+        "lng": 35.829
+      },
+      "short_description": "استراحات ريفية تقدم الفطور القروي والتفاح والكرز الجولاني الطازج.",
+      "full_description": "تجربة ريفية هادئة لتناول الفطور الجبلي والمشويات وسط بساتين التفاح وإطلالات جبل الشيخ.",
+      "highlights": [
+        "الفطور القروي الطازج",
+        "بساتين التفاح والكرز",
+        "إطلالة جبل الشيخ"
+      ],
+      "best_time_to_visit": "الربيع والصيف - صباحاً",
+      "has_audio_guide": false,
+      "rating": 4.6,
+      "reviews_count": 95,
+      "price_range": "$",
+      "opening_hours": "08:00 - 21:00",
+      "phone": "+963-14-2210000",
+      "image_local": "assets/images/hadar_cafes.jpg",
+      "image_search_query": "Mount Hermon rural cafe Syria"
+    },
+    {
+      "id": "mari_tell_hariri",
+      "governorate_id": "deir_ez_zor",
+      "governorate_ar": "دير الزور",
+      "name_ar": "مملكة ماري الأثرية (تل الحريري)",
+      "name_en": "Mari (Tell Hariri)",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "الألفية الثالثة والثانية ق.م",
+      "location": "قرب البوكمال على الضفة الغربية للفرات",
+      "coordinates": {
+        "lat": 34.5494,
+        "lng": 40.8897
+      },
+      "short_description": "عاصمة مملكة سومرية - أمورية عظيمة على ضفاف نهر الفرات.",
+      "full_description": "اشتهرت ماري بقصر الملك زمري ليم الذي ضم أكثر من 300 غرفة و25 ألف رقيم مسماري، إضافة إلى الزقورة ومعبد عشتار.",
+      "highlights": [
+        "قصر زمري ليم",
+        "الزقورة ومعبد عشتار",
+        "الأرشيف المسماري"
+      ],
+      "best_time_to_visit": "الربيع والخريف - صباحاً",
+      "has_audio_guide": true,
+      "rating": 4.8,
+      "reviews_count": 150,
+      "price_range": "مجاني",
+      "opening_hours": "08:00 - 17:00",
+      "phone": null,
+      "image_local": "assets/images/mari_syria.jpg",
+      "image_search_query": "Mari archaeological site Syria"
+    },
+    {
+      "id": "deir_ez_zor_bridge",
+      "governorate_id": "deir_ez_zor",
+      "governorate_ar": "دير الزور",
+      "name_ar": "الجسر المعلق وكورنيش الفرات",
+      "name_en": "Deir ez-Zor Suspension Bridge",
+      "category_id": "nature_views",
+      "category_ar": "طبيعي وإطلالات",
+      "era": "معلم تاريخي حديث (1927 - 1931 م)",
+      "location": "وسط مدينة دير الزور فوق نهر الفرات",
+      "coordinates": {
+        "lat": 35.3442,
+        "lng": 40.1453
+      },
+      "short_description": "الرمز الأيقوني لمدينة دير الزور ونهر الفرات.",
+      "full_description": "جسر مشاة معلق يربط ضفتي الفرات وتحيط به المنتزهات والمقاهي النهرية.",
+      "highlights": [
+        "رمز دير الزور",
+        "إطلالة نهر الفرات"
+      ],
+      "best_time_to_visit": "وقت الغروب والمساء",
+      "has_audio_guide": false,
+      "rating": 4.8,
+      "reviews_count": 210,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح 24 ساعة",
+      "phone": null,
+      "image_local": "assets/images/deir_ez_zor_bridge.jpg",
+      "image_search_query": "Deir ez-Zor Suspension Bridge Euphrates"
+    },
+    {
+      "id": "euphrates_fish_restaurants_deir",
+      "governorate_id": "deir_ez_zor",
+      "governorate_ar": "دير الزور",
+      "name_ar": "مطاعم السمك المسكوف على ضفة الفرات",
+      "name_en": "Euphrates Masgouf Fish Restaurants",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "تراث غذائي فراتي",
+      "location": "كورنيش نهر الفرات، دير الزور",
+      "coordinates": {
+        "lat": 35.342,
+        "lng": 40.148
+      },
+      "short_description": "أشهر تجربة لتناول السمك النهري الفراتي المشوي على الحطب (المسكوف) والثرود.",
+      "full_description": "تشتهر مطاعم ضفة الفرات بشوي الأسماك النهرية الطازجة على الطريقة الفراتية التقليدية مع جلسات مسائية هادئة على النهر.",
+      "highlights": [
+        "السمك المسكوف على الحطب",
+        "إطلالة نهر الفرات",
+        "أطباق الثرود التراثية"
+      ],
+      "best_time_to_visit": "الغداء والمساء",
+      "has_audio_guide": false,
+      "rating": 4.8,
+      "reviews_count": 180,
+      "price_range": "$$",
+      "opening_hours": "11:00 - 23:30",
+      "phone": "+963-51-2210000",
+      "image_local": "assets/images/deir_masgouf.jpg",
+      "image_search_query": "Euphrates Masgouf grilled fish"
+    },
+    {
+      "id": "qalaat_jabar",
+      "governorate_id": "raqqa",
+      "governorate_ar": "الرقة",
+      "name_ar": "قلعة جعبر",
+      "name_en": "Qalaat Ja'bar",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "العصر الزنكي والأيوبي والمملوكي",
+      "location": "غرب الرقة بنحو 53 كم، داخل بحيرة الفرات",
+      "coordinates": {
+        "lat": 35.8967,
+        "lng": 38.4811
+      },
+      "short_description": "قلعة ساحرة مبنية بالآجر تتحول إلى جزيرة وسط مياه بحيرة الفرات.",
+      "full_description": "تشتهر بموقعها الجزيري المحاط بمياه البحيرة ومئذنتها الأسطوانية العالية وأبراجها الـ 35.",
+      "highlights": [
+        "الموقع الجزيري وسط البحيرة",
+        "المئذنة الأسطوانية",
+        "مشهد الغروب"
+      ],
+      "best_time_to_visit": "الربيع والخريف - الغروب",
+      "has_audio_guide": true,
+      "rating": 4.9,
+      "reviews_count": 240,
+      "price_range": "مجاني",
+      "opening_hours": "08:00 - 18:00",
+      "phone": null,
+      "image_local": "assets/images/qalaat_jabar.jpg",
+      "image_search_query": "Qalaat Jabar Raqqa Syria"
+    },
+    {
+      "id": "lake_euphrates",
+      "governorate_id": "raqqa",
+      "governorate_ar": "الرقة",
+      "name_ar": "بحيرة الفرات (بحيرة الأسد)",
+      "name_en": "Lake Euphrates",
+      "category_id": "nature_views",
+      "category_ar": "طبيعي وإطلالات",
+      "era": "معلم حديث (1974 م)",
+      "location": "قرب مدينة الطبقة، غرب الرقة",
+      "coordinates": {
+        "lat": 35.9833,
+        "lng": 38.3333
+      },
+      "short_description": "أكبر بحيرة في سوريا وموطن للطيور المهاجرة والسياحة المائية.",
+      "full_description": "تمتد البحيرة على مسافة تزيد عن 80 كم خلف سد الفرات وتضم شواطئ هادئة للتنزه وصيد الأسماك.",
+      "highlights": [
+        "المسطح المائي الواسع",
+        "الطيور المهاجرة",
+        "صيد الأسماك"
+      ],
+      "best_time_to_visit": "الربيع والصيف - العصر",
+      "has_audio_guide": false,
+      "rating": 4.7,
+      "reviews_count": 165,
+      "price_range": "مجاني",
+      "opening_hours": "مفتوح 24 ساعة",
+      "phone": null,
+      "image_local": "assets/images/lake_euphrates.jpg",
+      "image_search_query": "Lake Assad Euphrates Syria"
+    },
+    {
+      "id": "raqqa_euphrates_cafes",
+      "governorate_id": "raqqa",
+      "governorate_ar": "الرقة",
+      "name_ar": "مطاعم ومنتزهات ضفاف الفرات بالرقة",
+      "name_en": "Raqqa Euphrates Riverside Dining",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "تراثي وسياحي",
+      "location": "ضفة نهر الفرات وبحيرة الطبقة",
+      "coordinates": {
+        "lat": 35.939,
+        "lng": 39.012
+      },
+      "short_description": "مطاعم نهرية تقدم المشويات والسمك النهري وأطباق الرقة التراثية.",
+      "full_description": "توفر جلسات هادئة على ضفة الفرات لتناول السمك النهري والمشويات والمقاهي الشعبية.",
+      "highlights": [
+        "السمك النهري",
+        "جلسات ضفة الفرات",
+        "المقاهي الشعبية"
+      ],
+      "best_time_to_visit": "العصر والمساء",
+      "has_audio_guide": false,
+      "rating": 4.6,
+      "reviews_count": 130,
+      "price_range": "$",
+      "opening_hours": "10:00 - 23:00",
+      "phone": "+963-22-2210000",
+      "image_local": "assets/images/raqqa_cafes.jpg",
+      "image_search_query": "Euphrates riverfront restaurant Syria"
+    },
+    {
+      "id": "tell_halaf",
+      "governorate_id": "al_hasakah",
+      "governorate_ar": "الحسكة",
+      "name_ar": "تل حلف الأثري",
+      "name_en": "Tell Halaf",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "الألفية السادسة ق.م والعصر الآرامي",
+      "location": "قرب رأس العين على ضفاف نهر الخابور",
+      "coordinates": {
+        "lat": 36.8267,
+        "lng": 40.0394
+      },
+      "short_description": "موقع أثري عالمي أعطى اسمه لإحدى أهم حضارات عصور ما قبل التاريخ.",
+      "full_description": "اشتهر بفخاره الملون في الألفية السادسة ق.م، ثم أصبح عاصمة لمملكة غوزانا الآرامية وقصر الملك كابارا.",
+      "highlights": [
+        "مهد حضارة حلف",
+        "آثار مملكة غوزانا الآرامية"
+      ],
+      "best_time_to_visit": "الربيع - صباحاً",
+      "has_audio_guide": true,
+      "rating": 4.7,
+      "reviews_count": 115,
+      "price_range": "مجاني",
+      "opening_hours": "08:00 - 17:00",
+      "phone": null,
+      "image_local": "assets/images/tell_halaf.jpg",
+      "image_search_query": "Tell Halaf Syria archaeological site"
+    },
+    {
+      "id": "tell_brak",
+      "governorate_id": "al_hasakah",
+      "governorate_ar": "الحسكة",
+      "name_ar": "تل براك الأثري",
+      "name_en": "Tell Brak",
+      "category_id": "religious_historical",
+      "category_ar": "ديني وتاريخي",
+      "era": "الألفية الخامسة ق.م - العصر الأكادي",
+      "location": "شمال شرق مدينة الحسكة بنحو 45 كم",
+      "coordinates": {
+        "lat": 36.6675,
+        "lng": 41.0583
+      },
+      "short_description": "من أقدم المدن الحضرية في التاريخ وموطن معبد العيون الشهير.",
+      "full_description": "تل أثري ضخم كان يُعرف باسم ناجار، واكتُشف فيه معبد العيون وقصر نارام سين الأكادي.",
+      "highlights": [
+        "معبد العيون",
+        "قصر نارام سين"
+      ],
+      "best_time_to_visit": "الربيع والخريف",
+      "has_audio_guide": true,
+      "rating": 4.7,
+      "reviews_count": 105,
+      "price_range": "مجاني",
+      "opening_hours": "08:00 - 17:00",
+      "phone": null,
+      "image_local": "assets/images/tell_brak.jpg",
+      "image_search_query": "Tell Brak Syria"
+    },
+    {
+      "id": "qamishli_traditional_restaurants",
+      "governorate_id": "al_hasakah",
+      "governorate_ar": "الحسكة",
+      "name_ar": "مطاعم القامشلي والجزيرة التراثية",
+      "name_en": "Qamishli & Jazira Traditional Restaurants",
+      "category_id": "restaurants_cafes",
+      "category_ar": "مطاعم ومقاهي",
+      "era": "تراث غذائي جزراوي",
+      "location": "وسط مدينة القامشلي والحسكة",
+      "coordinates": {
+        "lat": 37.0522,
+        "lng": 41.2267
+      },
+      "short_description": "مزيج غني من المطبخ الجزراوي والسرياني والكردي والعربي.",
+      "full_description": "تقدم مطاعم الجزيرة أطباقاً تراثية فريدة مثل الكبة الجزراوية، القوزي، والمشويات المتنوعة بأجواء شعبية دافئة.",
+      "highlights": [
+        "المطبخ الجزراوي المتنوع",
+        "الكبة الجزراوية",
+        "الضيافة المحلية"
+      ],
+      "best_time_to_visit": "الغداء والعشاء",
+      "has_audio_guide": false,
+      "rating": 4.8,
+      "reviews_count": 190,
+      "price_range": "$$",
+      "opening_hours": "10:00 - 23:30",
+      "phone": "+963-52-2210000",
+      "image_local": "assets/images/qamishli_dining.jpg",
+      "image_search_query": "Traditional Middle Eastern feast Qamishli"
+    }
+  ]
+}

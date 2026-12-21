@@ -80,7 +80,7 @@ void main() {
     repo.onSearch = (_, __) async => page([1]);
     const filters = SearchFilters(
       query: 'sultan',
-      type: 'hotel',
+      category: 'heritage_souqs',
       provinceId: 3,
       sortBy: 'name',
       sortOrder: 'asc',
@@ -101,8 +101,8 @@ void main() {
     bloc.add(SearchStartedEvent());
     await settle(bloc, (s) => s.status.isSuccess);
 
-    bloc.add(SearchSubmittedEvent(bloc.state.filters.withType('hotel')));
-    await settle(bloc, (s) => s.filters.type == 'hotel' && s.status.isSuccess);
+    bloc.add(SearchSubmittedEvent(bloc.state.filters.withCategory('hotel')));
+    await settle(bloc, (s) => s.filters.category == 'hotel' && s.status.isSuccess);
 
     expect(repo.provinceCalls, 1);
   });
@@ -197,9 +197,9 @@ void main() {
   });
 
   group('SearchFilters', () {
-    test('withType(null) really clears the type', () {
-      final filters = const SearchFilters(type: 'hotel').withType(null);
-      expect(filters.type, isNull);
+    test('withCategory(null) really clears the type', () {
+      final filters = const SearchFilters(category: 'heritage_souqs').withCategory(null);
+      expect(filters.category, isNull);
       expect(filters.toQueryParameters().containsKey('type'), isFalse);
     });
 

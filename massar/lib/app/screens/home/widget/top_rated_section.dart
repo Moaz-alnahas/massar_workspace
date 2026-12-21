@@ -9,18 +9,16 @@ import 'package:massar/app/core/widget/helper_text.dart';
 import 'package:massar/app/screens/place_details/view/place_details_screen.dart';
 import 'package:massar/app/screens/place_details/widget/rating_stars.dart';
 
-/// "Top rated restaurants" / "Top rated hotels": a title and a horizontal
+/// "Top rated restaurants": a title and a horizontal
 /// strip of place cards, best rated first. Hidden when [places] is empty.
 class TopRatedSection extends StatelessWidget {
   final String title;
   final List<Place> places;
-  final IconData icon;
 
   const TopRatedSection({
     super.key,
     required this.title,
     required this.places,
-    required this.icon,
   });
 
   @override
@@ -47,7 +45,6 @@ class TopRatedSection extends StatelessWidget {
               separatorBuilder: (_, __) => SizedBox(width: AppSpacing.sm),
               itemBuilder: (context, i) => TopRatedCard(
                 place: places[i],
-                icon: icon,
               ),
             ),
           ),
@@ -60,9 +57,8 @@ class TopRatedSection extends StatelessWidget {
 /// One place in a top-rated strip: photo, name, city, stars and count.
 class TopRatedCard extends StatelessWidget {
   final Place place;
-  final IconData icon;
 
-  const TopRatedCard({super.key, required this.place, required this.icon});
+  const TopRatedCard({super.key, required this.place});
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +67,7 @@ class TopRatedCard extends StatelessWidget {
     final radius = BorderRadius.circular(18.h);
 
     return SizedBox(
-      width: 170.h,
+      width: 162.h,
       child: Material(
         color: colors.card,
         borderRadius: radius,
@@ -90,18 +86,7 @@ class TopRatedCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                place.images.isEmpty
-                    ? Container(
-                        height: 100.h,
-                        width: double.infinity,
-                        color: colors.accent.withValues(alpha: 0.12),
-                        child: Icon(icon, size: 36.h, color: colors.accent),
-                      )
-                    : AppNetworkImage(
-                        place.images.first,
-                        height: 100.h,
-                        width: double.infinity,
-                      ),
+                PlaceImage(place, height: 100.h, width: double.infinity),
                 Padding(
                   padding: EdgeInsets.all(AppSpacing.sm),
                   child: Column(
@@ -119,14 +104,26 @@ class TopRatedCard extends StatelessWidget {
                       ),
                       if (place.provinceName != null) ...[
                         SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          place.provinceNameFor(arabic: s.isArabic)!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.h,
-                            color: colors.muted,
-                          ),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.map_outlined,
+                              size: 13.h,
+                              color: colors.muted,
+                            ),
+                            SizedBox(width: AppSpacing.xxs),
+                            Expanded(
+                              child: Text(
+                                place.provinceNameFor(arabic: s.isArabic)!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.h,
+                                  color: colors.muted,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                       SizedBox(height: AppSpacing.xs),

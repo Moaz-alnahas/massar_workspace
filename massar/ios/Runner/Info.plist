@@ -50,7 +50,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Massar uses the camera so you can take a profile picture.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Massar uses your location to show the driving route to a restaurant or hotel.</string>
+	<string>Massar uses your location to show the driving route to a place.</string>
 	<key>GMSApiKey</key>
 	<string>$(MAPS_API_KEY)</string>
 	<key>LSApplicationQueriesSchemes</key>

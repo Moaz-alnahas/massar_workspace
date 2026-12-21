@@ -20,6 +20,12 @@ abstract final class AppConfig {
         '641717582206-gff1hv33uu6r17an3chu3suhcanftj93.apps.googleusercontent.com',
   );
 
+  /// Cities, places and offers come from the data file in the app
+  /// (`assets/data/massar_data.json`) instead of the server. Build with
+  /// `--dart-define=BUNDLED_CATALOG=false` to read them from the server.
+  static const useBundledCatalog =
+      bool.fromEnvironment('BUNDLED_CATALOG', defaultValue: true);
+
   static bool get hasGoogleSignIn => googleWebClientId.trim().isNotEmpty;
 
   static const _definedMapsKey = String.fromEnvironment('GOOGLE_MAPS_API_KEY');

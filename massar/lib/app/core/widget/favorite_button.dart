@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
 import 'package:massar/app/core/model/models.dart';
+import 'package:massar/app/core/resource/app_colors.dart';
 import 'package:massar/app/screens/favorites/bloc/favorites_bloc.dart';
 import 'package:massar/app/screens/favorites/bloc/favorites_event.dart';
 import 'package:massar/app/screens/favorites/bloc/favorites_state.dart';
 
 /// The heart for one place. Tap to add it to the user's favorites, tap again
-/// to remove it. It fills (red) at once and the backend is updated behind
+/// to remove it. It fills (gold) at once and the backend is updated behind
 /// it; if that fails the heart goes back and a message is shown.
 ///
 /// Only for signed-in users: show the login button to guests instead.
@@ -61,7 +62,7 @@ class FavoriteButton extends StatelessWidget {
               isFavorite ? Icons.favorite : Icons.favorite_border_outlined,
               key: ValueKey(isFavorite),
               size: size,
-              color: isFavorite ? Colors.red : color,
+              color: isFavorite ? context.appColors.accent : color,
             ),
           ),
         );

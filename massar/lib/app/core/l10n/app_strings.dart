@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:massar/app/core/model/models.dart';
 import 'package:massar/app/core/settings/settings_state.dart';
 
 /// Every word the app shows, in English and Arabic.
@@ -91,7 +92,8 @@ class AppStrings {
 
   // ---- home
   String get offers => _t('Offers', 'العروض');
-  String get cities => _t('Cities', 'المحافظات');
+  String get city => _t('Governorate', 'المحافظة');
+  String get cities => _t('Governorates', 'المحافظات');
   String get noOffers => _t('No offers available', 'لا توجد عروض');
   String get noCities => _t('No cities available', 'لا توجد محافظات');
   String price(Object value) => _t('Price: \$$value', 'السعر: \$$value');
@@ -107,20 +109,16 @@ class AppStrings {
   // ---- search
   String get searchPlaces => _t('Search places', 'ابحث عن أماكن');
   String get sortTopRated => _t('Top rated', 'الأعلى تقييماً');
-  String get sortPriceLow => _t('Price: low to high', 'السعر: من الأقل إلى الأعلى');
-  String get sortPriceHigh => _t('Price: high to low', 'السعر: من الأعلى إلى الأقل');
   String get sortName => _t('Name (A-Z)', 'الاسم (أ-ي)');
-  String get sortNewest => _t('Newest', 'الأحدث');
   String get all => _t('All', 'الكل');
   String get restaurants => _t('Restaurants', 'مطاعم');
-  String get hotels => _t('Hotels', 'فنادق');
   String get allCities => _t('All cities', 'كل المحافظات');
   String get noResults => _t('No results found', 'لا توجد نتائج');
   String get signInToViewPrice => _t('Sign in to view price', 'سجّل الدخول لعرض السعر');
-  String resultsCount(int n) => n == 1 ? _t('1 result', 'نتيجة واحدة') : _t('$n results', '$n نتائج');
+  String resultsCount(int n) => n == 1 ? _t('1 result', 'نتيجة واحدة') : _t('$n results', n > 10 ? '$n نتيجة' : '$n نتائج');
   String placeType(String type) => switch (type) {
         'restaurant' => _t('Restaurant', 'مطعم'),
-        'hotel' => _t('Hotel', 'فندق'),
+        'landmark' => _t('Landmark', 'معلم'),
         _ => type.isEmpty ? type : type[0].toUpperCase() + type.substring(1),
       };
   String get loadMore => _t('Load more', 'تحميل المزيد');
@@ -142,11 +140,6 @@ class AppStrings {
   String get nameUpdated => _t('Name updated', 'تم تحديث الاسم');
 
   // ---- city / place pages
-  String placesCount(int n) => _t('Places: $n', 'عدد الأماكن: $n');
-  String lastUpdated(String date) => _t('Last updated: $date', 'آخر تحديث: $date');
-  String aboutPlace(String name) => _t('About $name', 'عن $name');
-  String get touristPlaces => _t('Tourist places', 'الأماكن السياحية');
-  String get noPlacesYet => _t('No places added yet', 'لا توجد أماكن مضافة حالياً');
 
   // ---- delete account
   String get deleteAccount => _t('Delete account', 'حذف الحساب');
@@ -166,15 +159,14 @@ class AppStrings {
   String get passwordChanged => _t('Password changed', 'تم تغيير كلمة المرور');
 
   // ---- helper lines (short "what does this do" text near actions)
-  String get homeCitiesHelp => _t('Pick a city to see its restaurants, hotels and offers.', 'اختر محافظة لتصفح مطاعمها وفنادقها وعروضها.');
+  String get homeCitiesHelp => _t('Pick a governorate to explore its landmarks, souqs and restaurants.', 'اختر محافظة لاستكشاف معالمها، أسواقها، ومطاعمها.');
   String get homeOffersHelp => _t('Tap an offer to open the restaurant and see the full discount.', 'اضغط على العرض لفتح المطعم ومعرفة قيمة الخصم كاملة.');
-  String get cityPlacesHelp => _t('Tap a place to see its prices, opening hours and offers.', 'اضغط على أي مكان لعرض أسعاره وأوقات عمله وعروضه.');
-  String get cityOffersHelp => _t('Current discounts in this city.', 'الخصومات المتاحة حالياً في هذه المحافظة.');
   String get searchHelp => _t('Type a name, then narrow the results by type, city or order.', 'اكتب اسم المكان ثم صفِّ النتائج حسب النوع أو المحافظة أو الترتيب.');
   String get favoritesHelp => _t('Places you saved. Tap the heart to remove one.', 'الأماكن التي حفظتها. اضغط على القلب لإزالتها.');
   String get favoriteButtonHelp => _t('Save this place to find it quickly in Favorites.', 'احفظ هذا المكان لتجده بسرعة في المفضلة.');
-  String get callPlaceHelp => _t('Call to book a table or ask about an offer.', 'اتصل لحجز طاولة أو للاستفسار عن عرض.');
-  String get callHotelHelp => _t('Call to book a room or ask about an offer.', 'اتصل لحجز غرفة أو للاستفسار عن عرض.');
+  String callPlaceHelp(String type) => type == 'restaurant'
+      ? _t('Call to book a table or ask about an offer.', 'اتصل لحجز طاولة أو للاستفسار عن عرض.')
+      : _t('Call to ask about visiting.', 'اتصل للاستفسار عن الزيارة.');
   String get noPhoneHelp => _t('This place has not added a phone number yet.', 'لم يُضف هذا المكان رقم هاتف بعد.');
   String get loginHelp => _t('Use the phone number or email you signed up with.', 'استخدم رقم الهاتف أو البريد الإلكتروني الذي سجّلت به.');
   String get changePasswordHelp => _t('Enter your current password, then choose a new one of at least 6 characters.', 'أدخل كلمة المرور الحالية ثم اختر كلمة جديدة من 6 أحرف على الأقل.');
@@ -190,11 +182,11 @@ class AppStrings {
   String get changePasswordSub => _t('Keep your account secure', 'حافظ على أمان حسابك');
   String get aboutSub => _t('Version and app information', 'الإصدار ومعلومات التطبيق');
   String get deleteAccountSub => _t('Permanently remove your account and data', 'إزالة حسابك وبياناتك نهائياً');
-  String get aboutText => _t('Massar helps you discover cities, restaurants, hotels and their latest offers.', 'يساعدك مسار على اكتشاف المحافظات والمطاعم والفنادق وأحدث عروضها.');
+  String get aboutText => _t('Massar helps you discover the landmarks, souqs, restaurants and offers of every Syrian governorate.', 'يساعدك مسار على اكتشاف معالم المحافظات السورية وأسواقها ومطاعمها وأحدث العروض.');
 
   // ---- place details / offers
   String get call => _t('Call', 'اتصال');
-  String callPlace(String type) => type == 'hotel' ? _t('Call the hotel', 'اتصل بالفندق') : _t('Call the restaurant', 'اتصل بالمطعم');
+  String callPlace(String type) => type == 'restaurant' ? _t('Call the restaurant', 'اتصل بالمطعم') : _t('Call', 'اتصال');
   String get couldNotCall => _t('Could not open the phone app', 'تعذّر فتح تطبيق الهاتف');
   String get priceRange => _t('Price range', 'نطاق الأسعار');
   String get openingHours => _t('Opening hours', 'أوقات العمل');
@@ -231,7 +223,7 @@ class AppStrings {
   String get openSettings => _t('Open settings', 'فتح الإعدادات');
   String get locationError => _t("Couldn't get your location. Try again.", 'تعذّر تحديد موقعك. حاول مرة أخرى.');
   String get straightLineNote => _t('Driving route unavailable, showing a straight line. Open Google Maps for turn-by-turn directions.', 'طريق القيادة غير متاح، يظهر خط مستقيم. افتح خرائط Google للاتجاهات خطوة بخطوة.');
-  String get routeHelp => _t('The blue line is the driving route from you to the place.', 'الخط الأزرق هو طريق القيادة من موقعك إلى المكان.');
+  String get routeHelp => _t('The gold line is the driving route from you to the place.', 'الخط الذهبي هو طريق القيادة من موقعك إلى المكان.');
   String get showWholeRoute => _t('Show the whole route', 'عرض الطريق كاملاً');
   String distanceKm(String value) => _t('$value km', '$value كم');
   String distanceM(String value) => _t('$value m', '$value م');
@@ -267,25 +259,68 @@ class AppStrings {
 
   // ---- home: top rated, who we are
   String get topRatedRestaurants => _t('Top rated restaurants', 'أعلى المطاعم تقييماً');
-  String get topRatedHotels => _t('Top rated hotels', 'أعلى الفنادق تقييماً');
   String get topRatedHelp => _t('Ranked by the stars Massar users give.', 'مرتّبة حسب تقييمات مستخدمي مسار.');
   String get whoWeAre => _t('Who we are', 'من نحن');
   String get whoWeAreText => _t(
-        'Massar is a Syrian guide to restaurants and hotels in every governorate: find a place, see its prices and offers, call it, and get the route to it.',
-        'مسار دليل سوري للمطاعم والفنادق في كل المحافظات: ابحث عن المكان، اطّلع على أسعاره وعروضه، اتصل به، واحصل على الطريق إليه.',
+        'Massar is a guide to the history of Syria: the landmarks, souqs, nature and restaurants of every governorate, with their offers and the route to them.',
+        'مسار دليلك إلى تاريخ سوريا: معالم كل محافظة وأسواقها وطبيعتها ومطاعمها، مع العروض والطريق إليها.',
       );
   String get followUs => _t('Follow us', 'تابعنا');
   String get couldNotOpenLink => _t('Could not open the link', 'تعذّر فتح الرابط');
-  String get placesDataAttribution => _t('Restaurant and hotel data: © OpenStreetMap contributors', 'بيانات المطاعم والفنادق: © مساهمو OpenStreetMap');
 
-  // ---- city places (Show more)
-  String showAllPlaces(int n) => _t('Show all $n places', 'عرض كل الأماكن ($n)');
-  String placesIn(String city) => _t('Places in $city', 'أماكن في $city');
-  String allPlacesHelp(String city) => _t('Every restaurant and hotel in $city, best rated first.', 'كل مطاعم وفنادق $city، الأعلى تقييماً أولاً.');
-  String filterCount(String label, int n) => '$label ($n)';
-  String get searchInCity => _t('Search by name', 'ابحث بالاسم');
+  String get placesDataAttribution => _t('Places data: © OpenStreetMap contributors', 'بيانات الأماكن: © مساهمو OpenStreetMap');
+
+  // ---- home: header and the "advertise here" banner
+  String get notifications => _t('Notifications', 'الإشعارات');
+  String get noNotifications => _t('No notifications yet.', 'لا توجد إشعارات بعد.');
+  String get advertiseTitle => _t('Advertise your offers here', 'أعلن عن عروضك هنا');
+  String get advertiseText => _t('Reach travellers in Syria with Massar', 'وصل لمسافري سوريا عبر مسار');
+
+  // ---- categories
+  String categoryName(String? id) => switch (id) {
+        PlaceCategory.religiousHistorical => _t('Religious & Historical', 'ديني وتاريخي'),
+        PlaceCategory.palacesMuseums => _t('Palaces & Museums', 'قصور ومتاحف'),
+        PlaceCategory.heritageSouqs => _t('Heritage Souqs', 'أسواق تراثية'),
+        PlaceCategory.natureViews => _t('Nature & Views', 'طبيعي وإطلالات'),
+        PlaceCategory.restaurantsCafes => _t('Restaurants & Cafes', 'مطاعم ومقاهي'),
+        _ => '',
+      };
+
+  /// A place's tag: its category, or its type when it has none.
+  String placeTag(Place place) => place.category == null ? placeType(place.type) : categoryName(place.category);
+
+  // ---- a place's heritage details
+  String get details => _t('Details', 'التفاصيل');
+  String get eraLabel => _t('Period', 'العصر');
+  String get bestTimeLabel => _t('Best time to visit', 'أفضل وقت للزيارة');
+  String get highlights => _t('Highlights', 'أبرز المعالم');
+
+  /// Prices and hours the data file gives in Arabic words.
+  String dataLabel(String text) => isArabic
+      ? text
+      : switch (text) {
+          'مجاني' => 'Free',
+          'رمزي' => 'Small fee',
+          'رمزي (تذكرة القارب)' => 'Small fee (boat ticket)',
+          'مفتوح 24 ساعة' => 'Open 24 hours',
+          'مفتوح طوال اليوم' => 'Open all day',
+          'مفتوح نهاراً' => 'Open during the day',
+          _ => text,
+        };
+
+  // ---- city page
+  String get cityHeroHelp => _t('Landmarks, heritage souqs, restaurants and cafes', 'معالم تاريخية، أسواق تراثية، مطاعم ومقاهي');
+  String searchInCity(String city) => _t('Search $city for a landmark, souq or restaurant...', 'ابحث في $city عن معلم، سوق، أو مطعم...');
+  String get placeCategories => _t('Categories', 'أصناف الأماكن');
+  String placesIn(String city, int n) => _t('Places in $city ($n)', 'الأماكن السياحية في $city (${_arabicPlaces(n)})');
+  static String _arabicPlaces(int n) => switch (n) {
+        1 => 'مكان واحد',
+        2 => 'مكانان',
+        >= 3 && <= 10 => '$n أماكن',
+        _ => '$n مكاناً',
+      };
+  String get showOnMap => _t('Show on the map', 'عرض على الخريطة');
   String get noPlacesForFilter => _t('No places match this filter.', 'لا توجد أماكن تطابق هذا الاختيار.');
-  String callNumber(String number) => _t('Call $number', 'اتصال بالرقم $number');
 
   // ---- profile photo
   String get profilePhoto => _t('Profile photo', 'صورة الملف الشخصي');

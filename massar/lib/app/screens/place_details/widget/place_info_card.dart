@@ -4,9 +4,10 @@ import 'package:massar/app/core/model/models.dart';
 import 'package:massar/app/core/resource/app_colors.dart';
 import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
+import 'package:massar/app/core/widget/gold_chip.dart';
 import 'package:massar/app/core/widget/price_tag.dart';
 
-/// Type, rating, price range and opening hours, in one card.
+/// Category, period, price range and opening hours, in one card.
 class PlaceInfoCard extends StatelessWidget {
   final Place place;
 
@@ -44,12 +45,32 @@ class PlaceInfoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              _TypeChip(type: place.type),
-            ],
-          ),
+          GoldTag(s.placeTag(place)),
           Divider(height: AppSpacing.xl, color: colors.divider),
+          for (final (icon, label, text) in [
+            (Icons.history_edu_rounded, s.eraLabel, place.era),
+            (
+              Icons.wb_twilight_rounded,
+              s.bestTimeLabel,
+              place.bestTimeToVisit
+            ),
+          ])
+            if (text != null) ...[
+              _InfoRow(
+                icon: icon,
+                label: label,
+                child: Text(
+                  text,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 14.h,
+                    fontWeight: FontWeight.w500,
+                    color: colors.onCard,
+                  ),
+                ),
+              ),
+              SizedBox(height: AppSpacing.sm),
+            ],
           _InfoRow(
             icon: Icons.payments_outlined,
             label: s.priceRange,
@@ -60,7 +81,11 @@ class PlaceInfoCard extends StatelessWidget {
             icon: Icons.schedule_rounded,
             label: s.openingHours,
             child: Text(
-              _hours(context) ?? s.notSpecified,
+              _hours(context) ??
+                  (place.hoursLabel == null
+                      ? s.notSpecified
+                      : s.dataLabel(place.hoursLabel!)),
+              textAlign: TextAlign.end,
               style: TextStyle(
                 fontSize: 14.h,
                 fontWeight: FontWeight.w500,
@@ -112,7 +137,7 @@ class PlaceInfoCard extends StatelessWidget {
             SizedBox(height: AppSpacing.sm),
             _InfoRow(
               icon: Icons.location_on_outlined,
-              label: s.cities,
+              label: s.city,
               child: Text(
                 place.provinceNameFor(arabic: s.isArabic)!,
                 style: TextStyle(
@@ -143,7 +168,7 @@ class _InfoRow extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(icon, size: 20.h, color: colors.muted),
+        Icon(icon, size: 20.h, color: colors.accent),
         SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Text(
@@ -151,49 +176,14 @@ class _InfoRow extends StatelessWidget {
             style: TextStyle(fontSize: 13.h, color: colors.muted),
           ),
         ),
-        Flexible(child: child),
+        Expanded(
+          flex: 2,
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: child,
+          ),
+        ),
       ],
-    );
-  }
-}
-
-class _TypeChip extends StatelessWidget {
-  final String type;
-
-  const _TypeChip({required this.type});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xxs,
-      ),
-      decoration: BoxDecoration(
-        color: colors.accent.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20.h),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            type == 'hotel' ? Icons.hotel_outlined : Icons.restaurant_outlined,
-            size: 15.h,
-            color: colors.accent,
-          ),
-          SizedBox(width: AppSpacing.xxs),
-          Text(
-            context.s.placeType(type),
-            style: TextStyle(
-              fontSize: 13.h,
-              fontWeight: FontWeight.w600,
-              color: colors.accent,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

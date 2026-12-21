@@ -36,6 +36,7 @@ class DeleteAccountBloc extends Bloc<DeleteAccountEvent, DeleteAccountState> {
 
     try {
       await _authRepository.deleteAccount(event.password);
+      await secureStorage.deleteCatalogData();
       await secureStorage.logout();
 
       emit(state.copyWith(status: NetworkStatus.success, clearError: true));

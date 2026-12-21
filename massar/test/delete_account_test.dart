@@ -203,7 +203,7 @@ void main() {
       expect(deleteButton, findsOneWidget);
     });
 
-    testWidgets('the button is red (a destructive action)', (tester) async {
+    testWidgets('the button has the warning colour (a destructive action)', (tester) async {
       await openFromPrevious(tester, const DeleteAccountScreen());
 
       final style = tester.widget<ElevatedButton>(deleteButton).style!;

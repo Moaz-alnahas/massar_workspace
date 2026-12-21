@@ -4,7 +4,7 @@ import 'package:massar/app/screens/city_places/bloc/city_places_event.dart';
 import 'package:massar/app/screens/city_places/bloc/city_places_state.dart';
 import 'package:massar/app/screens/city_places/core/city_places_repository.dart';
 
-/// Every place of one city, 20 at a time, filtered by type and name.
+/// Every place of one city, 20 at a time, filtered by category and name.
 /// `locator<CityPlacesBloc>(param1: provinceId)`.
 class CityPlacesBloc extends Bloc<CityPlacesEvent, CityPlacesState> {
   final CityPlacesRepository _repository;
@@ -17,13 +17,12 @@ class CityPlacesBloc extends Bloc<CityPlacesEvent, CityPlacesState> {
   CityPlacesBloc({
     required CityPlacesRepository repository,
     required this.provinceId,
-    String? initialType,
   })  : _repository = repository,
-        super(CityPlacesState(type: initialType)) {
+        super(const CityPlacesState()) {
     on<CityPlacesStarted>((event, emit) => _loadFirst(emit));
-    on<CityPlacesTypeChanged>((event, emit) async {
-      if (event.type == state.type && state.status.isSuccess) return;
-      emit(state.copyWith(type: () => event.type));
+    on<CityPlacesCategoryChanged>((event, emit) async {
+      if (event.category == state.category && state.status.isSuccess) return;
+      emit(state.copyWith(category: () => event.category));
       await _loadFirst(emit);
     });
     on<CityPlacesQueryChanged>((event, emit) async {
@@ -48,7 +47,7 @@ class CityPlacesBloc extends Bloc<CityPlacesEvent, CityPlacesState> {
     try {
       final page = await _repository.getPage(
         provinceId,
-        type: state.type,
+        category: state.category,
         query: state.query,
       );
       if (generation != _generation) return;
@@ -79,7 +78,7 @@ class CityPlacesBloc extends Bloc<CityPlacesEvent, CityPlacesState> {
     try {
       final page = await _repository.getPage(
         provinceId,
-        type: state.type,
+        category: state.category,
         query: state.query,
         page: state.page + 1,
       );

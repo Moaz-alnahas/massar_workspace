@@ -6,7 +6,7 @@ import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/core/widget/custom_btn.dart';
 import 'package:massar/app/core/widget/place_phone_line.dart';
 
-/// "Call the restaurant" / "Call the hotel": opens the phone app with the
+/// "Call the restaurant" / "Call": opens the phone app with the
 /// place's number. Builds nothing when the place has no phone number, so the
 /// screen never shows a button that cannot work.
 class CallPlaceButton extends StatelessWidget {

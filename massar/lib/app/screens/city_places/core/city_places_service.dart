@@ -1,14 +1,14 @@
 import 'package:massar/app/core/model/models.dart';
 import 'package:massar/app/core/network/dio_service.dart';
 
-/// One page of a city's places, with how many there are of each type.
+/// One page of a city's places, with how many there are of each category.
 class CityPlacesPage {
   final List<Place> places;
   final int currentPage;
   final int lastPage;
   final int total;
 
-  /// `all`, `restaurant` and `hotel` counts for the whole city.
+  /// `all` and each category's count for the whole city.
   final Map<String, int> counts;
 
   const CityPlacesPage({
@@ -37,7 +37,7 @@ class CityPlacesPage {
   }
 }
 
-/// `GET /api/provinces/{id}/places?type=&q=&page=&per_page=`.
+/// `GET /api/provinces/{id}/places?category=&q=&page=&per_page=`.
 class CityPlacesService {
   final DioService dioService;
 
@@ -47,12 +47,12 @@ class CityPlacesService {
 
   Future<CityPlacesPage> fetchPage(
     int provinceId, {
-    String? type,
+    String? category,
     String? query,
     int page = 1,
   }) async {
     final params = <String, String>{
-      if (type != null) 'type': type,
+      if (category != null) 'category': category,
       if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
       'page': '$page',
       'per_page': '$perPage',

@@ -157,11 +157,15 @@ void main() {
     expect(find.text('Call the restaurant'), findsNothing);
   });
 
-  testWidgets('a hotel gets the Call button too, with its own helper line',
+  testWidgets('a landmark gets a plain Call button, its period and highlights',
       (tester) async {
     repo.onGet = (_) async => Place.fromJson({
           ..._restaurant().toJson(),
-          'type': 'hotel',
+          'type': 'landmark',
+          'category': 'religious_historical',
+          'era': 'Umayyad',
+          'price_label': 'مجاني',
+          'highlights': ['The mosaics'],
           'latitude': 33.51,
           'longitude': 36.29,
         });
@@ -170,9 +174,11 @@ void main() {
         brightness: Brightness.light);
     await settle(tester);
 
-    expect(find.text('Call the hotel'), findsOneWidget);
-    expect(find.text('Call to book a room or ask about an offer.'),
-        findsOneWidget);
+    expect(find.text('Call'), findsOneWidget);
+    expect(find.text('Call to ask about visiting.'), findsOneWidget);
+    expect(find.text('Umayyad'), findsOneWidget);
+    expect(find.text('The mosaics'), findsOneWidget);
+    expect(find.text('Free'), findsOneWidget, reason: 'guests see it too');
     expect(find.text('Directions'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
