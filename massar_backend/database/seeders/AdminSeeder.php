@@ -27,7 +27,7 @@ class AdminSeeder extends Seeder
             $password = $password ?: self::LOCAL_DEFAULT;
         }
 
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => $email],
             [
                 'name' => 'Admin User',
@@ -38,5 +38,10 @@ class AdminSeeder extends Seeder
                 'provider_id' => null,
             ]
         );
+
+        // The admin's address is set by us, not typed in a sign-up: no code needed.
+        if (!$admin->email_verified_at) {
+            $admin->forceFill(['email_verified_at' => now()])->save();
+        }
     }
 }

@@ -5,8 +5,8 @@ class LoginState extends Equatable {
   final NetworkStatus status;
   final String? errorMessage;
 
-  /// The password was right but the phone number was never confirmed:
-  /// the screen sends the user to the code screen for [phone].
+  /// The password was right but the phone number (or email) was never
+  /// confirmed: the screen sends the user to the code screen for [phone].
   final bool needsVerification;
   final String? phone;
 

@@ -9,7 +9,9 @@ import 'package:massar/app/core/network/dio_service.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/core/resource/theme_manager.dart';
 import 'package:massar/app/core/secure_storage/secure_storage.dart';
+import 'package:massar/app/core/config/app_config.dart';
 import 'package:massar/app/screens/edit_profile/bloc/edit_profile_bloc.dart';
+import 'package:massar/app/screens/google_sign_in/bloc/google_sign_in_bloc.dart';
 import 'package:massar/app/screens/login/bloc/login_bloc.dart';
 import 'package:massar/app/screens/login/view/login_screen.dart';
 import 'package:massar/app/screens/otp/bloc/otp_bloc.dart';
@@ -24,6 +26,7 @@ void main() {
   late FakeAuthRepository repo;
   late AppBloc appBloc;
   late DateTime fakeNow;
+  late FakeGoogleSignInClient google;
 
   setUpAll(loadAppFonts);
 
@@ -34,7 +37,12 @@ void main() {
     fakeNow = DateTime(2026, 10, 31, 12, 0, 0);
     repo = FakeAuthRepository();
 
+    google = FakeGoogleSignInClient();
+    AppConfig.debugShowGoogleSignIn = true;
+
     locator.registerFactory<LoginBloc>(() => LoginBloc(authRepository: repo));
+    locator.registerFactory<GoogleSignInBloc>(
+        () => GoogleSignInBloc(authRepository: repo, google: google));
     locator.registerFactory<SignUpBloc>(() => SignUpBloc(authRepository: repo));
     locator.registerFactory<EditProfileBloc>(() =>
         EditProfileBloc(authRepository: repo, photoPicker: FakePhotoPicker()));
@@ -48,6 +56,7 @@ void main() {
   });
 
   tearDown(() async {
+    AppConfig.debugShowGoogleSignIn = null;
     await locator.reset();
   });
 
@@ -232,32 +241,18 @@ void main() {
       expect(find.byType(OtpScreen), findsNothing);
     });
 
-    testWidgets('an email account signs in, then picks a name and photo',
-        (tester) async {
+    testWidgets('an email is refused and points to Google', (tester) async {
       await openFromPreviousScreen(tester, const SignUpScreen());
 
       await typeCredentials(
           tester, identifier: 'jane@example.com', password: 'secret1');
       await tester.tap(find.widgetWithText(ElevatedButton, 'Sign up'));
       await settle(tester);
-      await settle(tester);
 
-      expect(repo.registerEmailCalls.single.email, 'jane@example.com');
-      expect(await secureStorage.getToken(), 'token-email');
+      expect(find.text('To sign up with an email, use "Continue with Google".'),
+          findsOneWidget);
       expect(find.byType(OtpScreen), findsNothing);
-      expect(find.byType(ProfileSetupScreen), findsOneWidget);
-      expect(appBloc.state, isNot(isA<IsLoggedIn>()),
-          reason: 'the app is told once the profile step is done');
-
-      // The name made from the email is offered; keep it.
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
-      await settle(tester);
-      await settle(tester);
-
-      expect(find.byType(ProfileSetupScreen), findsNothing);
-      expect(find.byType(SignUpScreen), findsNothing);
-      expect(find.text('previous screen'), findsOneWidget);
-      expect(appBloc.state, isA<IsLoggedIn>());
+      expect(repo.registerPhoneCalls, isEmpty);
     });
 
     testWidgets('an already-registered number shows the message',
@@ -286,6 +281,97 @@ void main() {
 
       expect(find.byType(SignUpScreen), findsNothing);
       expect(find.byType(LoginScreen), findsOneWidget);
+    });
+  });
+
+  // ------------------------------------------------------------------ Google
+
+  group('Continue with Google', () {
+    final googleButton = find.byKey(const Key('google-sign-in'));
+
+    testWidgets('a new account signs in, then picks a name and photo',
+        (tester) async {
+      await openFromPreviousScreen(tester, const LoginScreen());
+      await tester.ensureVisible(googleButton);
+      await tester.tap(googleButton);
+      await settle(tester);
+      await settle(tester);
+
+      expect(repo.googleCalls, ['google-id-token']);
+      expect(await secureStorage.getToken(), 'token-google');
+      expect(find.byType(OtpScreen), findsNothing, reason: 'Google needs no code');
+      expect(find.byType(ProfileSetupScreen), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Continue'));
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.byType(LoginScreen), findsNothing);
+      expect(find.text('previous screen'), findsOneWidget);
+      expect(appBloc.state, isA<IsLoggedIn>());
+    });
+
+    testWidgets('an existing account goes straight in', (tester) async {
+      repo.onGoogle = (_) async =>
+          ('token-google', testUser(email: 'jane@gmail.com'), false);
+      await openFromPreviousScreen(tester, const LoginScreen());
+      await tester.ensureVisible(googleButton);
+      await tester.tap(googleButton);
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.byType(ProfileSetupScreen), findsNothing);
+      expect(find.byType(LoginScreen), findsNothing);
+      expect(appBloc.state, isA<IsLoggedIn>());
+    });
+
+    testWidgets('it is offered on the sign-up screen too, and closes it',
+        (tester) async {
+      repo.onGoogle = (_) async =>
+          ('token-google', testUser(email: 'jane@gmail.com'), false);
+      await openFromPreviousScreen(tester, const SignUpScreen());
+      await tester.ensureVisible(googleButton);
+      await tester.tap(googleButton);
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.byType(SignUpScreen), findsNothing);
+      expect(appBloc.state, isA<IsLoggedIn>());
+    });
+
+    testWidgets('closing Google\'s account picker changes nothing',
+        (tester) async {
+      google.next = null;
+      await openFromPreviousScreen(tester, const LoginScreen());
+      await tester.ensureVisible(googleButton);
+      await tester.tap(googleButton);
+      await settle(tester);
+
+      expect(repo.googleCalls, isEmpty);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.text('Google sign-in failed. Please try again.'), findsNothing);
+    });
+
+    testWidgets('a refused sign-in shows the message', (tester) async {
+      repo.onGoogle = (_) async =>
+          throw const ApiException('Google sign-in failed. Please try again.',
+              statusCode: 401);
+      await openFromPreviousScreen(tester, const LoginScreen());
+      await tester.ensureVisible(googleButton);
+      await tester.tap(googleButton);
+      await settle(tester);
+
+      expect(find.text('Google sign-in failed. Please try again.'), findsOneWidget);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(await secureStorage.getToken(), isNull);
+    });
+
+    testWidgets('without a Google client ID the button is hidden',
+        (tester) async {
+      AppConfig.debugShowGoogleSignIn = false;
+      await openFromPreviousScreen(tester, const LoginScreen());
+
+      expect(googleButton, findsNothing);
     });
   });
 

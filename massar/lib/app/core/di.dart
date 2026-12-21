@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:massar/app/core/auth/auth_repository.dart';
+import 'package:massar/app/core/auth/google_sign_in_client.dart';
+import 'package:massar/app/screens/google_sign_in/bloc/google_sign_in_bloc.dart';
 import 'package:massar/app/core/auth/auth_service.dart';
 import 'package:massar/app/core/media/photo_picker.dart';
 import 'package:massar/app/core/network/api_interceptor.dart';
@@ -86,6 +88,10 @@ Future<void> setupLocator() async {
       () => AuthRepository(service: locator<AuthService>()));
   locator.registerFactory<LoginBloc>(
       () => LoginBloc(authRepository: locator<AuthRepository>()));
+  locator.registerLazySingleton<GoogleSignInClient>(() => GoogleSignInClient());
+  locator.registerFactory<GoogleSignInBloc>(() => GoogleSignInBloc(
+      authRepository: locator<AuthRepository>(),
+      google: locator<GoogleSignInClient>()));
   locator.registerFactory<SignUpBloc>(
       () => SignUpBloc(authRepository: locator<AuthRepository>()));
   // The code screen is created for one phone number: locator<OtpBloc>(param1: phone)

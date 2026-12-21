@@ -3,6 +3,8 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EmailAuthController;
+use App\Http\Controllers\Api\GoogleAuthController;
 use App\Http\Controllers\Api\PhoneAuthController;
 use App\Http\Controllers\Api\ProvinceController;
 use App\Http\Controllers\Api\PlaceController;
@@ -17,11 +19,17 @@ Route::prefix('auth')->middleware(['api.rate_limit:10,1', 'sanitize.input'])->gr
     Route::post('register', [AuthController::class, 'register']);
     Route::post('guest', [AuthController::class, 'guestLogin']);
 
+    // An email sign-up is confirmed with a code sent to that address.
+    Route::post('email/verify', [EmailAuthController::class, 'verify']);
+    Route::post('email/resend', [EmailAuthController::class, 'resend']);
+
     Route::post('phone/register', [PhoneAuthController::class, 'register']);
     Route::post('phone/verify', [PhoneAuthController::class, 'verify']);
     Route::post('phone/resend', [PhoneAuthController::class, 'resend']);
     Route::post('phone/login', [PhoneAuthController::class, 'login']);
 
+    // "Continue with Google" in the app (sends Google's ID token).
+    Route::post('google', [GoogleAuthController::class, 'signIn']);
     Route::get('google', [AuthController::class, 'redirectToGoogle']);
     Route::get('google/callback', [AuthController::class, 'handleGoogleCallback']);
     

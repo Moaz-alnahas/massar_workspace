@@ -58,4 +58,15 @@ return [
         'api_version' => env('WHATSAPP_API_VERSION', 'v21.0'),
     ],
 
+    /*
+    | Codes for email sign-ups:
+    |   "mail"  - Laravel's mailer (MAIL_* settings). Needs SMTP, which
+    |             Render's free plan blocks.
+    |   "brevo" - Brevo's HTTP API (BREVO_API_KEY). Works on Render free.
+    */
+    'email' => [
+        'driver' => env('EMAIL_CODE_DRIVER', 'mail'),
+        'brevo_key' => env('BREVO_API_KEY'),
+    ],
+
 ];

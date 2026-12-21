@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Api\Concerns\SendsEmailCode;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Models\EmailOtp;
 use App\Models\PhoneOtp;
 use App\Models\Place;
 use App\Models\User;
+use App\Services\Otp\EmailOtpService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,7 +22,7 @@ use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
-    use ApiResponse;
+    use ApiResponse, SendsEmailCode;
 
     public function login(Request $request)
     {
@@ -37,6 +40,17 @@ class AuthController extends Controller
         }
 
         $user = Auth::user();
+
+        // An email sign-up that never entered its code: the app sends a new
+        // one and opens the code screen.
+        if ($user->needsEmailCode()) {
+            return $this->errorResponse(
+                'Please confirm your email first.',
+                403,
+                ['requires_verification' => true, 'email' => $user->email]
+            );
+        }
+
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return $this->successResponse([
@@ -46,13 +60,17 @@ class AuthController extends Controller
         ], 'Login successful');
     }
 
-    public function register(Request $request)
+    /**
+     * Email sign-up: the account is created unconfirmed and a code is sent to
+     * the address. POST /api/auth/email/verify with that code logs it in.
+     */
+    public function register(Request $request, EmailOtpService $codes)
     {
         // `name` and `password_confirmation` are optional so a simple
         // email + password form works; the old full payload still does too.
         $validator = Validator::make($request->all(), [
-            'name' => 'nullable|string|max:255|unique:users',
-            'email' => 'required|email|max:255|unique:users',
+            'name' => 'nullable|string|max:255',
+            'email' => 'required|email|max:255',
             'password' => 'required|string|min:6',
             'password_confirmation' => 'nullable|same:password',
         ]);
@@ -61,19 +79,39 @@ class AuthController extends Controller
             return $this->validationErrorResponse($validator->errors());
         }
 
-        $user = User::create([
-            'name' => $request->filled('name') ? $request->name : $this->uniqueNameFromEmail($request->email),
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+        $existing = User::where('email', $request->email)->first();
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        // Taken, unless it is an earlier sign-up that never entered its code:
+        // that person may start over (new password, new code).
+        if ($existing && !$existing->needsEmailCode()) {
+            return $this->validationErrorResponse(['email' => ['The email has already been taken.']]);
+        }
 
-        return $this->successResponse([
-            'user' => new UserResource($user),
-            'token' => $token,
-            'token_type' => 'Bearer'
-        ], 'Registration successful', 201);
+        if ($request->filled('name')) {
+            $nameTaken = User::where('name', $request->name)
+                ->when($existing, fn ($q) => $q->where('id', '!=', $existing->id))
+                ->exists();
+
+            if ($nameTaken) {
+                return $this->validationErrorResponse(['name' => ['The name has already been taken.']]);
+            }
+        }
+
+        if ($existing) {
+            $existing->update(array_filter([
+                'password' => $request->password,
+                'name' => $request->filled('name') ? $request->name : null,
+            ]));
+            $user = $existing;
+        } else {
+            $user = User::create([
+                'name' => $request->filled('name') ? $request->name : $this->uniqueNameFromEmail($request->email),
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+            ]);
+        }
+
+        return $this->sendEmailCode($codes, $user->email, 'Verification code sent', 201);
     }
 
     // Display names are unique in this app: derive one from the email's
@@ -301,6 +339,10 @@ class AuthController extends Controller
 
             if ($user->phone) {
                 PhoneOtp::where('phone', $user->phone)->delete();
+            }
+
+            if ($user->email) {
+                EmailOtp::where('email', $user->email)->delete();
             }
 
             $user->tokens()->delete();

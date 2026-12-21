@@ -110,6 +110,25 @@ void main() {
     expect(await secureStorage.getToken(), isNull);
   });
 
+  test('right password but unconfirmed email -> needsVerification + the email',
+      () async {
+    repo.onLogin = (_, __) async => throw const ApiException(
+          'Please confirm your email first.',
+          statusCode: 403,
+          data: {
+            'status': false,
+            'message': 'Please confirm your email first.',
+            'data': {'requires_verification': true, 'email': 'jane@example.com'},
+          },
+        );
+
+    await submit('jane@example.com', 'secret');
+
+    expect(bloc.state.needsVerification, isTrue);
+    expect(bloc.state.phone, 'jane@example.com');
+    expect(await secureStorage.getToken(), isNull);
+  });
+
   test('a 403 that is not about verification is just an error', () async {
     repo.onLogin = (_, __) async => throw const ApiException(
           'Forbidden',

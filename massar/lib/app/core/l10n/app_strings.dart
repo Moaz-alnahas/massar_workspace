@@ -44,22 +44,29 @@ class AppStrings {
   String get login => _t('Login', 'تسجيل الدخول');
   String get noAccountQuestion => _t("Don't have an account? ", 'ليس لديك حساب؟ ');
   String get signUp => _t('Sign up', 'إنشاء حساب');
-  String get registerGoogle => _t('Register Google', 'التسجيل عبر Google');
+  String get registerGoogle => _t('Continue with Google', 'المتابعة باستخدام Google');
+  String get orDivider => _t('or', 'أو');
   String get registerFacebook => _t('Register Facebook', 'التسجيل عبر Facebook');
 
   // ---- sign up
   String get createAccount => _t('Create account', 'إنشاء حساب');
+  String get phoneNumber => _t('Phone number', 'رقم الهاتف');
   String get passwordMin => _t('Password (at least 6 characters)', 'كلمة المرور (6 أحرف على الأقل)');
   String get confirmPassword => _t('Confirm password', 'تأكيد كلمة المرور');
   String get signUpHint => _t(
-        'Syrian number: we send a code on WhatsApp to confirm it. Outside Syria: use your email.',
-        'رقم سوري: نرسل رمز تأكيد على واتساب. من خارج سوريا: استخدم بريدك الإلكتروني.',
+        'Syrian number: we send a code on WhatsApp to confirm it. No Syrian number? Use "Continue with Google" below.',
+        'رقم سوري: نرسل رمز تأكيد على واتساب. ليس لديك رقم سوري؟ استخدم "المتابعة باستخدام Google" في الأسفل.',
       );
   String get haveAccountQuestion => _t('Already have an account? ', 'لديك حساب بالفعل؟ ');
 
   // ---- verification code
   String get verifyNumber => _t('Verify number', 'تأكيد الرقم');
   String get codeSentTo => _t('We sent a 6-digit code to your WhatsApp number', 'أرسلنا رمزاً من 6 أرقام إلى رقمك على واتساب');
+  String get verifyEmail => _t('Verify email', 'تأكيد البريد الإلكتروني');
+  String get codeSentToEmail => _t(
+        'We sent a 6-digit code to your email. Check your spam folder if you cannot find it.',
+        'أرسلنا رمزاً من 6 أرقام إلى بريدك الإلكتروني. إذا لم تجده فتحقق من مجلد الرسائل غير المرغوب فيها.',
+      );
   String get sendingNewCode => _t('Sending a new code...', 'جارٍ إرسال رمز جديد...');
   String get codeExpired => _t('The code has expired', 'انتهت صلاحية الرمز');
   String codeValidFor(String time) => _t('Code valid for $time', 'الرمز صالح لمدة $time');
@@ -323,6 +330,12 @@ class AppStrings {
     'Please confirm your phone number first.': 'الرجاء تأكيد رقم هاتفك أولاً.',
     'This number is already registered. Please log in.': 'هذا الرقم مسجّل بالفعل. الرجاء تسجيل الدخول.',
     'This number is already verified. Please log in.': 'تم تأكيد هذا الرقم بالفعل. الرجاء تسجيل الدخول.',
+    'To sign up with an email, use "Continue with Google".': 'للتسجيل بالبريد الإلكتروني استخدم "المتابعة باستخدام Google".',
+    'Google sign-in failed. Please try again.': 'فشل تسجيل الدخول باستخدام Google. حاول مرة أخرى.',
+    'No account found with this email': 'لا يوجد حساب بهذا البريد الإلكتروني',
+    'Please confirm your email first.': 'الرجاء تأكيد بريدك الإلكتروني أولاً.',
+    'This email is already verified. Please log in.': 'تم تأكيد هذا البريد الإلكتروني بالفعل. الرجاء تسجيل الدخول.',
+    'Too many codes requested for this email. Try again later.': 'طلبتَ رموزاً كثيرة لهذا البريد الإلكتروني. حاول لاحقاً.',
     'The code is incorrect.': 'الرمز غير صحيح.',
     'The code has expired. Request a new one.': 'انتهت صلاحية الرمز. اطلب رمزاً جديداً.',
     'Too many wrong attempts. Request a new code.': 'محاولات خاطئة كثيرة. اطلب رمزاً جديداً.',

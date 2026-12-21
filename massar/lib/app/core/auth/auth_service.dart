@@ -32,15 +32,16 @@ class AuthService {
     return _sessionFrom(response, 'Invalid login response');
   }
 
-  /// Email sign-up: the account is created and logged in straight away.
-  Future<(String token, AuthUser user)> registerWithEmail(
-      String email, String password) async {
-    final response = await dioService.post('/api/auth/register', {
-      'email': email.trim(),
-      'password': password,
-    });
+  /// "Continue with Google": the server checks Google's ID token and signs
+  /// up (first time) or logs in. [isNew] is true for a brand-new account.
+  Future<(String token, AuthUser user, bool isNew)> loginWithGoogle(
+      String idToken) async {
+    final response =
+        await dioService.post('/api/auth/google', {'id_token': idToken});
 
-    return _sessionFrom(response, 'Invalid registration response');
+    final (token, user) = _sessionFrom(response, 'Google sign-in failed. Please try again.');
+
+    return (token, user, response['data']['is_new'] == true);
   }
 
   /// Phone sign-up: the account is created unconfirmed and a code is sent
@@ -54,20 +55,27 @@ class AuthService {
     return _challengeFrom(response);
   }
 
+  /// Confirms a sign-up with its code. [identifier] is the phone number
+  /// (code sent on WhatsApp) or the email address (code sent by email).
   Future<(String token, AuthUser user)> verifyOtp(
-      String phone, String code) async {
-    final response = await dioService.post('/api/auth/phone/verify', {
-      'phone': phone,
-      'code': code,
-    });
+      String identifier, String code) async {
+    final response = isEmailIdentifier(identifier)
+        ? await dioService.post('/api/auth/email/verify', {
+            'email': identifier,
+            'code': code,
+          })
+        : await dioService.post('/api/auth/phone/verify', {
+            'phone': identifier,
+            'code': code,
+          });
 
     return _sessionFrom(response, 'Invalid verification response');
   }
 
-  Future<OtpChallenge> resendOtp(String phone) async {
-    final response = await dioService.post('/api/auth/phone/resend', {
-      'phone': phone,
-    });
+  Future<OtpChallenge> resendOtp(String identifier) async {
+    final response = isEmailIdentifier(identifier)
+        ? await dioService.post('/api/auth/email/resend', {'email': identifier})
+        : await dioService.post('/api/auth/phone/resend', {'phone': identifier});
 
     return _challengeFrom(response);
   }

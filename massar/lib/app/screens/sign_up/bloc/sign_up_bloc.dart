@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:massar/app/core/auth/auth_repository.dart';
 import 'package:massar/app/core/auth/auth_service.dart';
 import 'package:massar/app/core/network/network_status.dart';
-import 'package:massar/app/core/secure_storage/secure_storage.dart';
 import 'package:massar/app/screens/sign_up/bloc/sign_up_event.dart';
 import 'package:massar/app/screens/sign_up/bloc/sign_up_state.dart';
 
@@ -23,6 +22,17 @@ class SignUpBloc extends Bloc<SignUpEvent, SignUpState> {
       emit(state.copyWith(
         status: NetworkStatus.failure,
         errorMessage: "Please enter your phone number or email, and password",
+        clearVerification: true,
+      ));
+      return;
+    }
+
+    // Email accounts are made with "Continue with Google" (Google has
+    // already confirmed the address); this form is for phone numbers.
+    if (isEmailIdentifier(identifier)) {
+      emit(state.copyWith(
+        status: NetworkStatus.failure,
+        errorMessage: 'To sign up with an email, use "Continue with Google".',
         clearVerification: true,
       ));
       return;
@@ -54,25 +64,16 @@ class SignUpBloc extends Bloc<SignUpEvent, SignUpState> {
     ));
 
     try {
-      if (isEmailIdentifier(identifier)) {
-        // Outside Syria: no WhatsApp step, the account is ready right away.
-        final (token, user) =
-            await _authRepository.registerWithEmail(identifier, event.password);
+      // The number is confirmed with a code sent on WhatsApp.
+      final challenge =
+          await _authRepository.registerWithPhone(identifier, event.password);
 
-        await secureStorage.saveSession(token, user);
-
-        emit(state.copyWith(status: NetworkStatus.success, clearError: true));
-      } else {
-        final challenge =
-            await _authRepository.registerWithPhone(identifier, event.password);
-
-        emit(state.copyWith(
-          status: NetworkStatus.success,
-          verificationPhone: challenge.phone,
-          expiresIn: challenge.expiresIn,
-          clearError: true,
-        ));
-      }
+      emit(state.copyWith(
+        status: NetworkStatus.success,
+        verificationPhone: challenge.phone,
+        expiresIn: challenge.expiresIn,
+        clearError: true,
+      ));
     } catch (e) {
       emit(state.copyWith(
         status: NetworkStatus.failure,

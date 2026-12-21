@@ -46,6 +46,19 @@ services:
         value: "*"
       - key: OTP_DRIVER
         sync: false
+      # Email sign-up codes. Render free blocks SMTP, so they go through
+      # Brevo's HTTP API (see massar_backend/.env.example).
+      - key: EMAIL_CODE_DRIVER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: Massar
+      # "Continue with Google": the OAuth Web client ID.
+      - key: GOOGLE_CLIENT_ID
+        sync: false
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

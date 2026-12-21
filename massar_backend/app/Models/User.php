@@ -28,6 +28,14 @@ class User extends Authenticatable
         return $this->hasMany(Favorite::class);
     }
 
+    /** A password account whose email sign-up was never confirmed with a code. */
+    public function needsEmailCode(): bool
+    {
+        return $this->provider === null
+            && $this->email !== null
+            && $this->email_verified_at === null;
+    }
+
     public function hasRatedPlace(int $placeId): bool
     {
         return $this->ratings()->where('place_id', $placeId)->exists();

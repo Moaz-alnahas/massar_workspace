@@ -38,7 +38,6 @@ void main() {
     expect(bloc.state.status, NetworkStatus.failure);
     expect(bloc.state.errorMessage,
         'Please enter your phone number or email, and password');
-    expect(repo.registerEmailCalls, isEmpty);
     expect(repo.registerPhoneCalls, isEmpty);
   });
 
@@ -57,29 +56,25 @@ void main() {
       expect(bloc.state.status, NetworkStatus.failure);
       expect(bloc.state.errorMessage, 'The passwords do not match');
       expect(repo.registerPhoneCalls, isEmpty);
-      expect(repo.registerEmailCalls, isEmpty);
-    });
+      });
 
     test('an empty confirmation does not match either', () async {
-      await submit('jane@example.com', 'secret1', confirm: '');
+      await submit('0981174823', 'secret1', confirm: '');
 
       expect(bloc.state.errorMessage, 'The passwords do not match');
-      expect(repo.registerEmailCalls, isEmpty);
-    });
+      });
 
     test('the match is exact: case counts', () async {
-      await submit('jane@example.com', 'Secret1', confirm: 'secret1');
+      await submit('0981174823', 'Secret1', confirm: 'secret1');
 
       expect(bloc.state.errorMessage, 'The passwords do not match');
-      expect(repo.registerEmailCalls, isEmpty);
-    });
+      });
 
     test('the match is exact: a trailing space counts', () async {
-      await submit('jane@example.com', 'secret1', confirm: 'secret1 ');
+      await submit('0981174823', 'secret1', confirm: 'secret1 ');
 
       expect(bloc.state.errorMessage, 'The passwords do not match');
-      expect(repo.registerEmailCalls, isEmpty);
-    });
+      });
 
     test('empty fields and short passwords are still reported first', () async {
       await submit('', '', confirm: 'x');
@@ -107,8 +102,7 @@ void main() {
       await submit('0981174823', 'secret1');
 
       expect(repo.registerPhoneCalls.single.phone, '0981174823');
-      expect(repo.registerEmailCalls, isEmpty);
-      expect(bloc.state.status, NetworkStatus.success);
+        expect(bloc.state.status, NetworkStatus.success);
       expect(bloc.state.verificationPhone, '963981174823');
       expect(bloc.state.expiresIn, 60);
       expect(await secureStorage.getToken(), isNull,
@@ -141,26 +135,14 @@ void main() {
   });
 
   group('email (outside Syria)', () {
-    test('creates the account and logs in at once, with no code step',
-        () async {
-      await submit('  jane@example.com ', 'secret1');
-
-      expect(repo.registerEmailCalls.single.email, 'jane@example.com');
-      expect(repo.registerPhoneCalls, isEmpty);
-      expect(bloc.state.status, NetworkStatus.success);
-      expect(bloc.state.verificationPhone, isNull,
-          reason: 'null on success = an email account, already logged in');
-      expect(await secureStorage.getToken(), 'token-email');
-      expect(await secureStorage.getLoggedIn(), isTrue);
-    });
-
-    test('an email that is taken shows the server message', () async {
-      repo.onRegisterEmail = (_, __) async =>
-          throw const ApiException('Validation failed', statusCode: 422);
-
+    test('is refused: email accounts are made with Google', () async {
       await submit('jane@example.com', 'secret1');
 
+      expect(repo.registerPhoneCalls, isEmpty);
       expect(bloc.state.status, NetworkStatus.failure);
+      expect(bloc.state.errorMessage,
+          'To sign up with an email, use "Continue with Google".');
+      expect(bloc.state.verificationPhone, isNull);
       expect(await secureStorage.getToken(), isNull);
     });
   });

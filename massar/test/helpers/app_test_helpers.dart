@@ -6,6 +6,7 @@ import 'package:massar/app/core/media/photo_picker.dart';
 import 'package:massar/app/core/auth/auth_repository.dart';
 import 'package:massar/app/core/auth/auth_service.dart';
 import 'package:massar/app/core/auth/auth_user.dart';
+import 'package:massar/app/core/auth/google_sign_in_client.dart';
 import 'package:massar/app/core/auth/otp_challenge.dart';
 import 'package:massar/app/core/network/dio_service.dart';
 
@@ -16,7 +17,7 @@ class FakeAuthRepository extends AuthRepository {
   FakeAuthRepository() : super(service: AuthService(DioService(Dio())));
 
   final List<({String identifier, String password})> loginCalls = [];
-  final List<({String email, String password})> registerEmailCalls = [];
+  final List<String> googleCalls = [];
   final List<({String phone, String password})> registerPhoneCalls = [];
   final List<({String phone, String code})> verifyCalls = [];
   final List<String> resendCalls = [];
@@ -24,8 +25,8 @@ class FakeAuthRepository extends AuthRepository {
   Future<(String, AuthUser)> Function(String identifier, String password)
       onLogin = (_, __) async => ('token-123', testUser());
 
-  Future<(String, AuthUser)> Function(String email, String password)
-      onRegisterEmail = (_, __) async => ('token-email', testUser());
+  Future<(String, AuthUser, bool)> Function(String idToken) onGoogle =
+      (_) async => ('token-google', testUser(email: 'jane@gmail.com'), true);
 
   Future<OtpChallenge> Function(String phone, String password)
       onRegisterPhone = (phone, _) async => OtpChallenge(
@@ -50,10 +51,9 @@ class FakeAuthRepository extends AuthRepository {
   }
 
   @override
-  Future<(String token, AuthUser user)> registerWithEmail(
-      String email, String password) async {
-    registerEmailCalls.add((email: email, password: password));
-    return onRegisterEmail(email, password);
+  Future<(String, AuthUser, bool)> loginWithGoogle(String idToken) async {
+    googleCalls.add(idToken);
+    return onGoogle(idToken);
   }
 
   @override
@@ -198,4 +198,16 @@ Future<void> loadAppFonts() async {
     loader.addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-$file.ttf'));
   }
   await loader.load();
+}
+
+/// Google's account picker, answered by [next] (null = the person closed it).
+class FakeGoogleSignInClient extends GoogleSignInClient {
+  String? next = 'google-id-token';
+  int calls = 0;
+
+  @override
+  Future<String?> idToken() async {
+    calls++;
+    return next;
+  }
 }

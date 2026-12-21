@@ -39,6 +39,13 @@ return [
     // Google Places API (New), used only by: php artisan places:enrich-phones
     // A server key (no Android/iOS app restriction) with the Places API (New)
     // enabled. Every request is billed to that Google Cloud project.
+    // "Continue with Google" in the app: the OAuth *Web* client ID(s) whose
+    // ID tokens are accepted (comma-separated). The app passes the same ID
+    // as serverClientId.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+    ],
+
     'google_places' => [
         'key' => env('GOOGLE_PLACES_API_KEY'),
     ],

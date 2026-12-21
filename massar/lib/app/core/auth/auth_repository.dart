@@ -14,9 +14,9 @@ class AuthRepository {
     return await service.login(identifier, password);
   }
 
-  Future<(String token, AuthUser user)> registerWithEmail(
-      String email, String password) async {
-    return await service.registerWithEmail(email, password);
+  Future<(String token, AuthUser user, bool isNew)> loginWithGoogle(
+      String idToken) async {
+    return await service.loginWithGoogle(idToken);
   }
 
   Future<OtpChallenge> registerWithPhone(String phone, String password) async {

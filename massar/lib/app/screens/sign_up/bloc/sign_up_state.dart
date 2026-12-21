@@ -5,8 +5,8 @@ class SignUpState extends Equatable {
   final NetworkStatus status;
   final String? errorMessage;
 
-  /// Set when a phone sign-up succeeded: the number a code was sent to.
-  /// Null on success means an email account was created and logged in.
+  /// Set when a sign-up succeeded: the phone number or email address the
+  /// confirmation code was sent to.
   final String? verificationPhone;
   final int expiresIn;
 

@@ -44,13 +44,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     } on ApiException catch (e) {
       final payload = e.payload;
 
-      // Right password, but the phone number was never confirmed.
+      // Right password, but the phone number or email was never confirmed.
       if (e.statusCode == 403 && payload?['requires_verification'] == true) {
         emit(state.copyWith(
           status: NetworkStatus.failure,
           errorMessage: e.message,
           needsVerification: true,
-          phone: payload?['phone'] as String?,
+          phone: (payload?['phone'] ?? payload?['email']) as String?,
         ));
         return;
       }

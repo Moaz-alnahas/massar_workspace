@@ -3,6 +3,7 @@ import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:massar/app/core/bloc/app_bloc.dart';
 import 'package:massar/app/core/bloc/app_event.dart';
+import 'package:massar/app/core/config/app_config.dart';
 import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/network/network_status.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
@@ -11,19 +12,15 @@ import 'package:massar/app/core/resource/sizer_utils.dart';
 import 'package:massar/app/screens/login/bloc/login_bloc.dart';
 import 'package:massar/app/screens/login/bloc/login_event.dart';
 import 'package:massar/app/screens/login/bloc/login_state.dart';
-import 'package:massar/app/screens/login/widget/login_widget.dart';
+import 'package:massar/app/screens/google_sign_in/widget/google_sign_in_button.dart';
 import 'package:massar/app/screens/otp/view/otp_screen.dart';
 import 'package:massar/app/screens/sign_up/view/sign_up_screen.dart';
 import 'package:massar/app/core/widget/auth_scaffold.dart';
-import 'package:massar/app/core/widget/custom_btn.dart';
 import 'package:massar/app/core/widget/custom_text_input.dart';
 import 'package:massar/app/core/widget/curtain_slide_route.dart';
 import 'package:massar/app/core/widget/form_error_text.dart';
 import 'package:massar/app/core/widget/primary_button.dart';
 import 'package:massar/app/core/widget/helper_text.dart';
-
-/// Google / Facebook buttons on the login screen (not wired up yet).
-const bool _socialLoginEnabled = false;
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -152,31 +149,23 @@ class _LoginViewState extends State<LoginView> {
               ),
             ),
           ),
-          // Google / Facebook sign-in is not built yet: the buttons did
-          // nothing, which a store review counts as broken. Hidden until the
-          // sign-in itself exists (then set `_socialLoginEnabled` to true).
-          if (_socialLoginEnabled) ...[
-            SizedBox(height: AppSpacing.md),
-            Container(
-              width: double.infinity,
-              height: 1.5.h,
-              decoration: BoxDecoration(
-                color: context.appColors.onSheet,
-                borderRadius: BorderRadius.circular(18.h),
-              ),
-            ),
-            SizedBox(height: AppSpacing.xxl),
-            CustomButton(
-              backgroundColor: context.appColors.field,
-              widget: loginGoogle(context),
-              onPressed: () {},
-            ),
+          if (AppConfig.hasGoogleSignIn) ...[
             SizedBox(height: AppSpacing.lg),
-            CustomButton(
-              widget: loginFacebook(context),
-              onPressed: () {},
-              backgroundColor: const Color.fromARGB(255, 8, 122, 215),
+            Row(
+              children: [
+                Expanded(child: Divider(color: context.appColors.muted)),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  child: Text(
+                    context.s.orDivider,
+                    style: TextStyle(color: context.appColors.muted, fontSize: 13.h),
+                  ),
+                ),
+                Expanded(child: Divider(color: context.appColors.muted)),
+              ],
             ),
+            SizedBox(height: AppSpacing.md),
+            const GoogleSignInButton(),
           ],
           SizedBox(height: AppSpacing.lg),
         ],

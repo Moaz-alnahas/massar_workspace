@@ -18,6 +18,11 @@ const _sessionJson = '''
   "token":"1|abcdefghijklmnopqrstuvwxyz","token_type":"Bearer"}}
 ''';
 
+// An email sign-up made before Google sign-in replaced it, still unconfirmed.
+const _emailChallengeJson = '''
+{"status":true,"message":"Verification code sent","data":{"email":"jane@example.com","expires_in":300}}
+''';
+
 const _challengeJson = '''
 {"status":true,"message":"Verification code sent","data":{"phone":"963981174823","expires_in":60}}
 ''';
@@ -116,14 +121,23 @@ void main() {
   });
 
   group('sign up', () {
-    test('email: only email + password are sent (no name, no confirmation)',
+    test('Google: the ID token is sent and a new account is reported',
         () async {
-      final adapter = FakeHttpAdapter(_sessionJson, status: 201);
-      await _service(adapter).registerWithEmail('jane@example.com', 'secret1');
+      final adapter = FakeHttpAdapter(
+        '{"status":true,"message":"Google login successful","data":{'
+        '"user":{"id":12,"name":"Jane Doe","email":"jane@gmail.com","phone":null,'
+        '"provider":"google","profile_image":"https://lh3.googleusercontent.com/a/x"},'
+        '"token":"5|abc","token_type":"Bearer","is_new":true}}',
+        status: 201,
+      );
+      final (token, user, isNew) =
+          await _service(adapter).loginWithGoogle('google-id-token');
 
-      final request = adapter.requests.single;
-      expect(request.uri.path, '/api/auth/register');
-      expect(request.data, {'email': 'jane@example.com', 'password': 'secret1'});
+      expect(adapter.requests.single.uri.path, '/api/auth/google');
+      expect(adapter.requests.single.data, {'id_token': 'google-id-token'});
+      expect(token, '5|abc');
+      expect(user.email, 'jane@gmail.com');
+      expect(isNew, isTrue);
     });
 
     test('phone: returns the number a code was sent to and its lifetime',
@@ -164,6 +178,24 @@ void main() {
         throwsA(isA<ApiException>()
             .having((e) => e.message, 'message', 'The code is incorrect.')),
       );
+    });
+
+    test('an email is verified at the email endpoint', () async {
+      final adapter = FakeHttpAdapter(_sessionJson);
+      await _service(adapter).verifyOtp('jane@example.com', '482913');
+
+      expect(adapter.requests.single.uri.path, '/api/auth/email/verify');
+      expect(adapter.requests.single.data,
+          {'email': 'jane@example.com', 'code': '482913'});
+    });
+
+    test('resend for an email asks the email endpoint', () async {
+      final adapter = FakeHttpAdapter(_emailChallengeJson);
+      final challenge = await _service(adapter).resendOtp('jane@example.com');
+
+      expect(adapter.requests.single.uri.path, '/api/auth/email/resend');
+      expect(adapter.requests.single.data, {'email': 'jane@example.com'});
+      expect(challenge.phone, 'jane@example.com');
     });
 
     test('resend asks for a new code for the number', () async {

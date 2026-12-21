@@ -3,6 +3,7 @@ import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:massar/app/core/bloc/app_bloc.dart';
 import 'package:massar/app/core/bloc/app_event.dart';
+import 'package:massar/app/core/auth/auth_service.dart';
 import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/network/network_status.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
@@ -18,8 +19,9 @@ import 'package:massar/app/core/widget/curtain_slide_route.dart';
 import 'package:massar/app/core/widget/form_error_text.dart';
 import 'package:massar/app/core/widget/primary_button.dart';
 
-/// Asks for the code sent to [phone]. Pops with `true` once the number is
-/// confirmed and the user is logged in.
+/// Asks for the code sent to [phone]: a phone number (code on WhatsApp) or
+/// an email address (code by email). Pops with `true` once it is confirmed
+/// and the user is logged in.
 class OtpScreen extends StatelessWidget {
   final String phone;
 
@@ -76,13 +78,17 @@ class _OtpViewState extends State<OtpView> {
     final navigator = Navigator.of(context);
     final appBloc = context.read<AppBloc>();
 
-    if (state.needsProfileSetup) {
+    // An email sign-up has a name made from the address but no photo yet,
+    // so it gets the same "complete your profile" step.
+    if (state.needsProfileSetup || _isEmail) {
       await navigator.push(CurtainSlideRoute(page: const ProfileSetupScreen()));
     }
 
     appBloc.add(LoginRequested());
     if (mounted) navigator.pop(true);
   }
+
+  bool get _isEmail => isEmailIdentifier(widget.phone);
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +100,7 @@ class _OtpViewState extends State<OtpView> {
           previous.status != NetworkStatus.success,
       listener: (context, state) => _onConfirmed(state),
       child: AuthScaffold(
-        title: context.s.verifyNumber,
+        title: _isEmail ? context.s.verifyEmail : context.s.verifyNumber,
         children: [
           Center(
             child: Container(
@@ -103,7 +109,9 @@ class _OtpViewState extends State<OtpView> {
               decoration:
                   BoxDecoration(color: colors.field, shape: BoxShape.circle),
               child: Icon(
-                Icons.mark_chat_read_outlined,
+                _isEmail
+                    ? Icons.mark_email_read_outlined
+                    : Icons.mark_chat_read_outlined,
                 size: 34.h,
                 color: colors.onSheet,
               ),
@@ -111,7 +119,7 @@ class _OtpViewState extends State<OtpView> {
           ),
           SizedBox(height: AppSpacing.md),
           Text(
-            context.s.codeSentTo,
+            _isEmail ? context.s.codeSentToEmail : context.s.codeSentTo,
             textAlign: TextAlign.center,
             style: TextStyle(color: colors.muted, fontSize: 14.h),
           ),
@@ -127,7 +135,7 @@ class _OtpViewState extends State<OtpView> {
                 borderRadius: BorderRadius.circular(20.h),
               ),
               child: Text(
-                formatPhone(widget.phone),
+                _isEmail ? widget.phone : formatPhone(widget.phone),
                 textDirection: TextDirection.ltr,
                 style: TextStyle(
                   color: colors.onSheet,

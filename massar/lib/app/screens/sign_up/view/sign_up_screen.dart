@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:massar/app/core/resource/app_spacing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:massar/app/core/bloc/app_bloc.dart';
-import 'package:massar/app/core/bloc/app_event.dart';
+import 'package:massar/app/core/config/app_config.dart';
 import 'package:massar/app/core/di.dart';
 import 'package:massar/app/core/network/network_status.dart';
 import 'package:massar/app/core/l10n/app_strings.dart';
 import 'package:massar/app/core/resource/app_colors.dart';
 import 'package:massar/app/core/resource/sizer_utils.dart';
+import 'package:massar/app/screens/google_sign_in/widget/google_sign_in_button.dart';
 import 'package:massar/app/screens/otp/view/otp_screen.dart';
-import 'package:massar/app/screens/profile_setup/view/profile_setup_screen.dart';
 import 'package:massar/app/screens/sign_up/bloc/sign_up_bloc.dart';
 import 'package:massar/app/screens/sign_up/bloc/sign_up_event.dart';
 import 'package:massar/app/screens/sign_up/bloc/sign_up_state.dart';
@@ -61,19 +60,8 @@ class _SignUpViewState extends State<SignUpView> {
         );
   }
 
-  /// An email account is created and already signed in: it picks a name and
-  /// photo, then the app is told and the sign-up screen closes.
-  Future<void> _finishEmailSignUp() async {
-    final navigator = Navigator.of(context);
-    final appBloc = context.read<AppBloc>();
-
-    await navigator.push(CurtainSlideRoute(page: const ProfileSetupScreen()));
-
-    appBloc.add(LoginRequested());
-    if (mounted) navigator.pop(true);
-  }
-
-  Future<void> _confirmPhone(String phone, int expiresIn) async {
+  /// The code screen for the number or email the code was sent to.
+  Future<void> _confirmCode(String phone, int expiresIn) async {
     final loggedIn = await Navigator.of(context).push(
       CurtainSlideRoute(page: OtpScreen(phone: phone, expiresIn: expiresIn)),
     );
@@ -89,21 +77,17 @@ class _SignUpViewState extends State<SignUpView> {
           current.status == NetworkStatus.success &&
           previous.status != NetworkStatus.success,
       listener: (context, state) {
-        final phone = state.verificationPhone;
+        final sentTo = state.verificationPhone;
 
-        if (phone != null) {
-          _confirmPhone(phone, state.expiresIn);
-        } else {
-          _finishEmailSignUp();
-        }
+        if (sentTo != null) _confirmCode(sentTo, state.expiresIn);
       },
       child: AuthScaffold(
         title: context.s.createAccount,
         children: [
           CustomTextInput(
-            hint: context.s.phoneOrEmail,
+            hint: context.s.phoneNumber,
             controller: _identifierController,
-            keyboardType: TextInputType.emailAddress,
+            keyboardType: TextInputType.phone,
           ),
           SizedBox(height: AppSpacing.md),
           CustomTextInput(
@@ -134,6 +118,25 @@ class _SignUpViewState extends State<SignUpView> {
               onPressed: _submit,
             ),
           ),
+          // No Syrian number: sign up with Google (no code needed).
+          if (AppConfig.hasGoogleSignIn) ...[
+            SizedBox(height: AppSpacing.lg),
+            Row(
+              children: [
+                Expanded(child: Divider(color: context.appColors.muted)),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  child: Text(
+                    context.s.orDivider,
+                    style: TextStyle(color: context.appColors.muted, fontSize: 13.h),
+                  ),
+                ),
+                Expanded(child: Divider(color: context.appColors.muted)),
+              ],
+            ),
+            SizedBox(height: AppSpacing.md),
+            const GoogleSignInButton(),
+          ],
           SizedBox(height: AppSpacing.md),
           Center(
             child: GestureDetector(

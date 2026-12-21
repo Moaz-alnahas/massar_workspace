@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Services\Otp\EmailCodeSender;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\DatabaseTestCase;
+use Tests\Support\FakeEmailCodeSender;
 
 /**
  * Passwords must reach the hasher exactly as typed. The input sanitizer used
@@ -13,6 +15,13 @@ use Tests\DatabaseTestCase;
  */
 class PasswordCharactersTest extends DatabaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->app->instance(EmailCodeSender::class, new FakeEmailCodeSender());
+    }
+
     /** @return array<string, array{string}> */
     public static function passwords(): array
     {
@@ -34,6 +43,9 @@ class PasswordCharactersTest extends DatabaseTestCase
         ])->assertSuccessful();
 
         $this->assertTrue(Hash::check($password, User::firstOrFail()->password));
+
+        // Sign-up is confirmed with an emailed code before login works.
+        User::firstOrFail()->forceFill(['email_verified_at' => now()])->save();
 
         $this->postJson('/api/auth/login', [
             'email' => 'jane@example.com',
