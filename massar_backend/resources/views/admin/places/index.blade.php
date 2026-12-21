@@ -11,12 +11,20 @@
             </a>
         </div>
         <div class="flex space-x-2">
-            <!-- Filter by Type -->
+            <!-- Filter by category -->
             <form action="{{ route('admin.places.index') }}" method="GET" class="flex space-x-2">
-                <select name="type" class="border rounded px-3 py-2" onchange="this.form.submit()">
-                    <option value="">All Types</option>
-                    <option value="restaurant" {{ request('type') == 'restaurant' ? 'selected' : '' }}>Restaurants</option>
-                    <option value="hotel" {{ request('type') == 'hotel' ? 'selected' : '' }}>Hotels</option>
+                <select name="category" class="border rounded px-3 py-2" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    @foreach(\App\Models\Place::CATEGORIES as $id => $title)
+                        <option value="{{ $id }}" @selected(request('category') === $id)>{{ $title }}</option>
+                    @endforeach
+                </select>
+
+                <!-- In the app or hidden -->
+                <select name="visible" class="border rounded px-3 py-2" onchange="this.form.submit()">
+                    <option value="">Shown and hidden</option>
+                    <option value="1" @selected(request('visible') === '1')>Shown in the app</option>
+                    <option value="0" @selected(request('visible') === '0')>Hidden</option>
                 </select>
                 
                 <!-- Filter by Province -->
@@ -63,7 +71,7 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Images</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phone</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Province</th>
@@ -81,7 +89,7 @@
     $images = $place->images ?? [];
 @endphp
                                 @if(!empty($images))
-                                    <img src="{{ asset('storage/' . $images[0]) }}" alt="{{ $place->name }}" class="h-10 w-10 rounded object-cover">
+                                    <img src="{{ asset(\App\Models\Place::imageUrl($images[0])) }}" alt="{{ $place->name }}" class="h-10 w-10 rounded object-cover">
                                 @else
                                     <div class="h-10 w-10 bg-gray-200 rounded flex items-center justify-center">
                                         <span class="text-gray-400 text-xs">No img</span>
@@ -96,8 +104,11 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 py-1 text-xs rounded-full {{ $place->type == 'restaurant' ? 'bg-orange-100 text-orange-800' : 'bg-blue-100 text-blue-800' }}">
-                                    {{ ucfirst($place->type) }}
+                                    {{ \App\Models\Place::CATEGORIES[$place->category] ?? ucfirst($place->type) }}
                                 </span>
+                                @unless($place->is_visible)
+                                    <span class="px-2 py-1 text-xs rounded-full bg-gray-200 text-gray-700">Hidden</span>
+                                @endunless
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 {{-- Quick edit: type the number and press Enter or Save. --}}
@@ -119,7 +130,9 @@
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">{{ $place->province?->name ?? 'No Province' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                @if($place->min_price !== null && $place->max_price !== null)
+                                @if($place->price_label)
+                                    {{ $place->price_label }}
+                                @elseif($place->min_price !== null && $place->max_price !== null)
                                     ${{ number_format($place->min_price, 0) }} - ${{ number_format($place->max_price, 0) }}
                                 @else
                                     <span class="text-gray-400">Not set</span>

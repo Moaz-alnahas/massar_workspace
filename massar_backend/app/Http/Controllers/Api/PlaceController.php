@@ -18,7 +18,8 @@ class PlaceController extends Controller
         // signed-in users get their own is_favorite flags.
         $userId = $request->user('sanctum')?->id;
 
-        $query = Place::with(['province'])
+        $query = Place::visible()
+            ->with(['province'])
             ->withMyRating($userId)
             ->withExists([
                 'favorites as is_favorite' => function ($query) use ($userId) {
@@ -44,14 +45,14 @@ class PlaceController extends Controller
     }
 
     /**
-     * GET /api/places/top-rated?type=restaurant|hotel&limit=10&min_ratings=0
+     * GET /api/places/top-rated?type=restaurant|landmark&limit=10&min_ratings=0
      * Highest average first, then the most rated. With min_ratings=0 (the
      * default) places nobody rated yet fill the list after the rated ones.
      */
     public function topRated(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'type' => 'nullable|in:restaurant,hotel',
+            'type' => 'nullable|in:restaurant,landmark,hotel',
             'limit' => 'nullable|integer|min:1|max:30',
             'min_ratings' => 'nullable|integer|min:0|max:1000',
         ]);
@@ -62,7 +63,8 @@ class PlaceController extends Controller
 
         $userId = $request->user('sanctum')?->id;
 
-        $places = Place::with('province')
+        $places = Place::visible()
+            ->with('province')
             ->withMyRating($userId)
             ->withExists([
                 'favorites as is_favorite' => fn ($q) => $q->where('user_id', $userId ?? 0),
@@ -87,9 +89,9 @@ class PlaceController extends Controller
         // signed-in users get their own is_favorite flags.
         $userId = $request->user('sanctum')?->id;
 
-        $place = Place::withMyRating($userId)->with([
+        $place = Place::visible()->withMyRating($userId)->with([
             'province',
-            'offers' => fn ($query) => $query->latest(),
+            'offers' => fn ($query) => $query->running()->latest(),
         ])
         ->withExists([
             'favorites as is_favorite' => function ($query) use ($userId) {

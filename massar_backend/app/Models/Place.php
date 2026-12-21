@@ -11,12 +11,48 @@ class Place extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['osm_id', 'name', 'name_en', 'description_en', 'address', 'type', 'description', 'phone', 'latitude', 'longitude', 'images', 'min_price', 'max_price', 'opening_time', 'closing_time', 'province_id'];
+    /** The kinds of place the app filters by: id => name on the dashboard. */
+    public const CATEGORIES = [
+        'religious_historical' => 'Religious & Historical (ديني وتاريخي)',
+        'palaces_museums' => 'Palaces & Museums (قصور ومتاحف)',
+        'heritage_souqs' => 'Heritage Souqs (أسواق تراثية)',
+        'nature_views' => 'Nature & Views (طبيعي وإطلالات)',
+        'restaurants_cafes' => 'Restaurants & Cafes (مطاعم ومقاهي)',
+    ];
+
+    /** Prices and hours in words. The app has the English for exactly these. */
+    public const PRICE_LABELS = ['مجاني', 'رمزي', 'رمزي (تذكرة القارب)', '$', '$$', '$$$'];
+    public const HOURS_LABELS = ['مفتوح 24 ساعة', 'مفتوح طوال اليوم', 'مفتوح نهاراً'];
+
+    protected $fillable = [
+        'slug', 'category', 'era', 'era_en', 'address_en', 'short_description', 'short_description_en',
+        'highlights', 'highlights_en', 'best_time_to_visit', 'best_time_to_visit_en', 'price_label',
+        'hours_label', 'base_rating', 'base_ratings_count', 'is_visible',
+        'osm_id', 'name', 'name_en', 'description_en', 'address', 'type', 'description', 'phone', 'latitude', 'longitude', 'images', 'min_price', 'max_price', 'opening_time', 'closing_time', 'province_id',
+    ];
+
+    protected static function booted(): void
+    {
+        // The category decides the type; a restaurant saved without a category
+        // (the OpenStreetMap import) gets its own.
+        static::saving(function (Place $place) {
+            if ($place->category !== null) {
+                $place->type = $place->category === 'restaurants_cafes' ? 'restaurant' : 'landmark';
+            } elseif ($place->type === 'restaurant') {
+                $place->category = 'restaurants_cafes';
+            }
+        });
+    }
 
     protected function casts(): array
     {
         return [
             'images' => 'array',
+            'highlights' => 'array',
+            'highlights_en' => 'array',
+            'base_rating' => 'decimal:2',
+            'base_ratings_count' => 'integer',
+            'is_visible' => 'boolean',
             'min_price' => 'decimal:2',
             'max_price' => 'decimal:2',
             'rating' => 'decimal:2',
@@ -66,12 +102,72 @@ class Place extends Model
         return $this->hasMany(Offer::class);
     }
 
-    /** Refreshes the cached average (`rating`) and `ratings_count`. */
+    /**
+     * Refreshes the cached average (`rating`) and `ratings_count`: the rating
+     * the place started with, plus the stars app users gave.
+     */
     public function updateRating(): void
     {
-        $this->rating = round((float) ($this->ratings()->avg('rating') ?? 0), 2);
-        $this->ratings_count = $this->ratings()->count();
+        $base = (int) $this->base_ratings_count;
+        $count = $base + $this->ratings()->count();
+        $stars = $base * (float) $this->base_rating + (float) $this->ratings()->sum('rating');
+
+        $this->rating = $count > 0 ? round($stars / $count, 2) : 0;
+        $this->ratings_count = $count;
         $this->save();
+    }
+
+    /** What the app may show. */
+    public function scopeVisible($query)
+    {
+        return $query->where('places.is_visible', true);
+    }
+
+    /**
+     * Places whose name, address or short text contains [text] in either
+     * language, ignoring case and the spellings people mix up (أ/ا, ة/ه, ى/ي).
+     */
+    public function scopeMatching($query, string $text)
+    {
+        // "!" escapes LIKE's wildcards: it works the same on every database.
+        $term = '%' . strtr(self::normalizeText($text), ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+        $columns = ['name', 'name_en', 'address', 'address_en', 'short_description', 'short_description_en'];
+
+        return $query->where(function ($q) use ($columns, $term) {
+            foreach ($columns as $column) {
+                $sql = "LOWER(COALESCE(places.{$column}, ''))";
+                foreach (self::SAME_LETTERS as $from => $to) {
+                    $sql = "REPLACE({$sql}, '{$from}', '{$to}')";
+                }
+                $q->orWhereRaw("{$sql} LIKE ? ESCAPE '!'", [$term]);
+            }
+        });
+    }
+
+    /** Letters treated as the same one in a search; tatweel is dropped. */
+    private const SAME_LETTERS = ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ة' => 'ه', 'ى' => 'ي', 'ـ' => ''];
+
+    public static function normalizeText(string $text): string
+    {
+        $text = preg_replace('/[\x{064B}-\x{0652}]/u', '', mb_strtolower(trim($text)));
+
+        return strtr($text, self::SAME_LETTERS);
+    }
+
+    /** A photo kept on another website, saved as its full link. */
+    public static function isImageLink(string $path): bool
+    {
+        return str_starts_with($path, 'https://') || str_starts_with($path, 'http://');
+    }
+
+    /** Where an image is served: a link, the catalogue's own or an upload. */
+    public static function imageUrl(string $path): string
+    {
+        if (self::isImageLink($path)) {
+            return $path;
+        }
+
+        return str_starts_with($path, 'catalog/') ? '/' . $path : '/storage/' . $path;
     }
 
     /**

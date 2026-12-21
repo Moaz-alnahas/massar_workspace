@@ -97,7 +97,7 @@ class AdminPlacePhoneTest extends DatabaseTestCase
         $this->put("/admin/places/{$place->id}", [
             'name' => 'نارنج',
             'name_en' => 'Naranj',
-            'type' => 'restaurant',
+            'category' => 'restaurants_cafes',
             'description' => 'مطعم في دمشق.',
             'description_en' => 'Restaurant in Damascus.',
             'phone' => '+963 11 222 3333',

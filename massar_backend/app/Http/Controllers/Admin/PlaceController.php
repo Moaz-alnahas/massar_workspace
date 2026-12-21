@@ -7,6 +7,7 @@ use App\Models\Place;
 use App\Models\Province;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class PlaceController extends Controller
 {
@@ -20,8 +21,11 @@ class PlaceController extends Controller
     {
         $query = Place::with('province');
 
-        if ($request->filled('type')) {
-            $query->where('type', $request->input('type'));
+        if ($request->filled('category')) {
+            $query->where('category', $request->input('category'));
+        }
+        if ($request->filled('visible')) {
+            $query->where('is_visible', $request->boolean('visible'));
         }
         if ($request->filled('province_id')) {
             $query->where('province_id', $request->input('province_id'));
@@ -44,7 +48,7 @@ class PlaceController extends Controller
 
         $places = $query->latest()->paginate(20)->withQueryString();
         $provinces = Province::orderBy('name')->get();
-        $missingPhones = Place::where(fn ($q) => $q->whereNull('phone')->orWhere('phone', ''))->count();
+        $missingPhones = Place::visible()->where(fn ($q) => $q->whereNull('phone')->orWhere('phone', ''))->count();
 
         return view('admin.places.index', compact('places', 'provinces', 'missingPhones'));
     }
@@ -75,33 +79,15 @@ class PlaceController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => 'required|in:restaurant,hotel',
-            'description' => 'required|string',
-            'name_en' => 'nullable|string|max:255',
-            'description_en' => 'nullable|string',
-            'address' => 'nullable|string|max:255',
-            'phone' => 'nullable|string|max:30',
-            'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
-            'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
-            'images' => 'nullable|array',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
-            'min_price' => 'nullable|numeric|min:0',
-            'max_price' => 'nullable|numeric|min:0',
-            'opening_time' => 'nullable|string',
-            'closing_time' => 'nullable|string',
-            'province_id' => 'required|exists:provinces,id',
-        ]);
-
-        $data = $request->only(['name', 'name_en', 'type', 'description', 'description_en', 'address', 'phone', 'latitude', 'longitude', 'min_price', 'max_price', 'opening_time', 'closing_time', 'province_id']);
+        $data = $this->validated($request);
 
         // Place::images is cast to an array, so pass a plain array (encoding it
         // here would store it twice-encoded). The column has no default, so a
         // place without photos still needs an empty list.
-        $data['images'] = $request->hasFile('images')
-            ? $this->storeImages($request)
-            : [];
+        $data['images'] = [
+            ...$this->imageLinks($request),
+            ...($request->hasFile('images') ? $this->storeImages($request) : []),
+        ];
 
         Place::create($data);
 
@@ -117,36 +103,22 @@ class PlaceController extends Controller
 
     public function update(Request $request, Place $place)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => 'required|in:restaurant,hotel',
-            'description' => 'required|string',
-            'name_en' => 'nullable|string|max:255',
-            'description_en' => 'nullable|string',
-            'address' => 'nullable|string|max:255',
-            'phone' => 'nullable|string|max:30',
-            'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
-            'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
-            'images' => 'nullable|array',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
-            'min_price' => 'nullable|numeric|min:0',
-            'max_price' => 'nullable|numeric|min:0',
-            'opening_time' => 'nullable|string',
-            'closing_time' => 'nullable|string',
-            'province_id' => 'required|exists:provinces,id',
-        ]);
+        $data = $this->validated($request);
 
-        $data = $request->only(['name', 'name_en', 'type', 'description', 'description_en', 'address', 'phone', 'latitude', 'longitude', 'min_price', 'max_price', 'opening_time', 'closing_time', 'province_id']);
-
-        // Handle multiple images
+        // Links come from their own box; files stay until new ones are uploaded.
+        [$links, $files] = collect($place->images)->partition(Place::isImageLink(...))->all();
+        if ($request->has('image_links')) {
+            $links = $this->imageLinks($request);
+        }
         if ($request->hasFile('images')) {
             // Save the new files first, so a failed upload keeps the old images.
             $newImages = $this->storeImages($request);
 
-            Storage::disk('public')->delete($place->images);
+            Storage::disk('public')->delete($files->all());
 
-            $data['images'] = $newImages;
+            $files = $newImages;
         }
+        $data['images'] = [...$links, ...$files];
 
         $place->update($data);
 
@@ -156,12 +128,77 @@ class PlaceController extends Controller
 
     public function destroy(Place $place)
     {
-        Storage::disk('public')->delete($place->images);
+        Storage::disk('public')->delete(array_filter($place->images, fn ($path) => !Place::isImageLink($path)));
 
         $place->delete();
 
         return redirect()->route('admin.places.index')
             ->with('success', 'Place deleted successfully.');
+    }
+
+    /** The form's fields, checked and ready to save (photos aside). */
+    private function validated(Request $request): array
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'name_en' => 'nullable|string|max:255',
+            'category' => ['required', Rule::in(array_keys(Place::CATEGORIES))],
+            'province_id' => 'required|exists:provinces,id',
+            'description' => 'required|string',
+            'description_en' => 'nullable|string',
+            'short_description' => 'nullable|string|max:255',
+            'short_description_en' => 'nullable|string|max:255',
+            'era' => 'nullable|string|max:255',
+            'era_en' => 'nullable|string|max:255',
+            'best_time_to_visit' => 'nullable|string|max:255',
+            'best_time_to_visit_en' => 'nullable|string|max:255',
+            'highlights' => 'nullable|string|max:2000',
+            'highlights_en' => 'nullable|string|max:2000',
+            'address' => 'nullable|string|max:255',
+            'address_en' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:30',
+            'latitude' => 'nullable|numeric|between:-90,90|required_with:longitude',
+            'longitude' => 'nullable|numeric|between:-180,180|required_with:latitude',
+            'min_price' => 'nullable|numeric|min:0',
+            'max_price' => 'nullable|numeric|min:0',
+            'price_label' => ['nullable', Rule::in(Place::PRICE_LABELS)],
+            'opening_time' => 'nullable|string',
+            'closing_time' => 'nullable|string',
+            'hours_label' => ['nullable', Rule::in(Place::HOURS_LABELS)],
+            'is_visible' => 'sometimes|boolean',
+            'image_links' => ['nullable', 'string', 'max:5000', function ($attribute, $value, $fail) {
+                foreach (self::lines($value) as $link) {
+                    // Phones refuse plain http pictures.
+                    if (!str_starts_with($link, 'https://') || !filter_var($link, FILTER_VALIDATE_URL)) {
+                        $fail("Not a photo link (it must start with https://): {$link}");
+                    }
+                }
+            }],
+            'images' => 'nullable|array',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+        unset($data['images'], $data['image_links']);
+
+        // One highlight per line.
+        foreach (['highlights', 'highlights_en'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $data[$field] = self::lines($data[$field]);
+            }
+        }
+
+        return $data;
+    }
+
+    /** @return list<string> the non-empty lines of a text box */
+    private static function lines(?string $text): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $text)), 'strlen'));
+    }
+
+    /** @return list<string> */
+    private function imageLinks(Request $request): array
+    {
+        return self::lines($request->input('image_links'));
     }
 
     /**

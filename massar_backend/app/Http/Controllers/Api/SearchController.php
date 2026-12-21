@@ -21,7 +21,8 @@ class SearchController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'query' => 'sometimes|string|max:255',
-            'type' => 'sometimes|in:restaurant,hotel',
+            'category' => 'nullable|in:' . implode(',', array_keys(Place::CATEGORIES)),
+            'type' => 'sometimes|in:restaurant,landmark,hotel',
             'province_id' => 'sometimes|integer|exists:provinces,id',
             'min_rating' => 'sometimes|numeric|min:0|max:5',
             'max_rating' => 'sometimes|numeric|min:0|max:5',
@@ -37,14 +38,18 @@ class SearchController extends Controller
             return $this->validationErrorResponse($validator->errors());
         }
 
-        $query = Place::with(['province', 'ratings']);
+        // Public route: the Bearer token (if any) only adds the user's hearts.
+        $userId = $request->user('sanctum')?->id;
+        $query = Place::visible()
+            ->with('province')
+            ->withExists(['favorites as is_favorite' => fn ($q) => $q->where('user_id', $userId ?? 0)]);
 
         if ($request->filled('query')) {
-            $searchTerm = $request->input('query');
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('name', 'LIKE', "%{$searchTerm}%")
-                  ->orWhere('description', 'LIKE', "%{$searchTerm}%");
-            });
+            $query->matching($request->input('query'));
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->input('category'));
         }
 
         if ($request->filled('type')) {
@@ -86,9 +91,10 @@ class SearchController extends Controller
                 break;
             case 'rating':
             default:
-                $query->orderBy('rating', $sortOrder);
+                $query->orderBy('rating', $sortOrder)->orderBy('ratings_count', $sortOrder);
                 break;
         }
+        $query->orderBy('id'); // equal places keep their order between pages
 
         $perPage = $request->get('per_page', 15);
         $places = $query->paginate($perPage);

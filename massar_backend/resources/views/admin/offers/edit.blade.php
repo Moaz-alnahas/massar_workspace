@@ -102,6 +102,8 @@
 
                 </div>
 
+                @include('admin.offers._app_fields')
+
                 {{-- Current Image --}}
                 <div class="mb-4">
 
@@ -112,7 +114,7 @@
                     @if($offer->image)
 
                         <img
-                            src="{{ asset('storage/' . $offer->image) }}"
+                            src="{{ asset(\App\Models\Place::imageUrl($offer->image)) }}"
                             alt="{{ $offer->title }}"
                             class="h-20 w-20 rounded object-cover mb-2"
                         >
@@ -147,6 +149,13 @@
                         class="w-full border rounded-lg px-3 py-2 @error('image') border-red-500 @enderror"
                     >
 
+                    <input type="url" name="image_link" value="{{ old('image_link', isset($offer) && $offer->image && \App\Models\Place::isImageLink($offer->image) ? $offer->image : '') }}"
+                           placeholder="https://..." dir="ltr"
+                           class="w-full border rounded-lg px-3 py-2 mt-2 @error('image_link') border-red-500 @enderror">
+                    <p class="text-sm text-gray-500 mt-1">Or paste a direct link to an online photo (https://...). The app opens it from there. (أو الصق رابط صورة)</p>
+                    @error('image_link')
+                        <span class="text-red-500 text-sm">{{ $message }}</span>
+                    @enderror
                     @error('image')
                         <span class="text-red-500 text-sm">
                             {{ $message }}
@@ -228,7 +237,7 @@
                                         data-province="{{ $place->province_id }}"
                                         {{ old('place_id', $offer->place_id) == $place->id ? 'selected' : '' }}
                                     >
-                                        {{ $place->name }} ({{ ucfirst($place->type) }})
+                                        {{ $place->name }}
                                     </option>
 
                                 @endforeach

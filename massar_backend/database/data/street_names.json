@@ -1,0 +1,362 @@
+{
+ "29th May Street": [
+  "شارع 29 أيار",
+  "29 May Street"
+ ],
+ "60 Rd": [
+  "شارع الستين",
+  "60th Street"
+ ],
+ "Al-Hamra Street": [
+  "شارع الحمراء",
+  "Al-Hamra Street"
+ ],
+ "Syria Road": [
+  "طريق سوريا",
+  "Syria Road"
+ ],
+ "Thirtieth District Neighborhood St": [
+  "شارع حي الثلاثين",
+  "Thirtieth District Street"
+ ],
+ "almahaba hospital": [
+  "مشفى المحبة",
+  "Al-Mahabba Hospital"
+ ],
+ "اتوستراد دمشق درعا": [
+  "أوتوستراد دمشق درعا",
+  "Damascus-Daraa Highway"
+ ],
+ "البياض": [
+  "البياض",
+  "Al-Bayad"
+ ],
+ "الحطانية": [
+  "الحطانية",
+  "Al-Hattaniyeh"
+ ],
+ "الدوار المائل": [
+  "الدوار المائل",
+  "Al-Dawwar Al-Mael"
+ ],
+ "السلمية": [
+  "السلمية",
+  "Salamiyah"
+ ],
+ "الشارع الرئيسي اتجاه داريا": [
+  "الشارع الرئيسي اتجاه داريا",
+  "Main Street towards Daraya"
+ ],
+ "الضبيط": [
+  "الضبيط",
+  "Al-Dabit"
+ ],
+ "العزيزية": [
+  "العزيزية",
+  "Al-Aziziyeh"
+ ],
+ "الكاردينيا": [
+  "الكاردينيا",
+  "Gardenia"
+ ],
+ "الكورنيش": [
+  "الكورنيش",
+  "The Corniche"
+ ],
+ "الكورنيش البحري": [
+  "الكورنيش البحري",
+  "Sea Corniche"
+ ],
+ "المحطة": [
+  "المحطة",
+  "Al-Mahatta"
+ ],
+ "المزيريب": [
+  "المزيريب",
+  "Muzayrib"
+ ],
+ "المشبكة - دوار الساعة": [
+  "المشبكة - دوار الساعة",
+  "Al-Mashbaka - Clock Roundabout"
+ ],
+ "الميدان": [
+  "الميدان",
+  "Al-Midan"
+ ],
+ "النبك": [
+  "النبك",
+  "Al-Nabek"
+ ],
+ "الوليد بن عبد الملك": [
+  "الوليد بن عبد الملك",
+  "Al-Walid bin Abd Al-Malik Street"
+ ],
+ "باب سريجة": [
+  "باب سريجة",
+  "Bab Sreijeh"
+ ],
+ "جسر الهامة": [
+  "جسر الهامة",
+  "Al-Hameh Bridge"
+ ],
+ "جمعية النسور": [
+  "جمعية النسور",
+  "Al-Nusour Association"
+ ],
+ "حمص - طرطوس - اللاذقية": [
+  "حمص - طرطوس - اللاذقية",
+  "Homs - Tartus - Latakia Road"
+ ],
+ "حي الاتحاد": [
+  "حي الاتحاد",
+  "Al-Ittihad District"
+ ],
+ "حي الخالدية": [
+  "حي الخالدية",
+  "Al-Khalidiyeh District"
+ ],
+ "حي الناصرة طريق المحلج": [
+  "حي الناصرة طريق المحلج",
+  "Al-Nasra District, Al-Mahlaj Road"
+ ],
+ "حي تل حجر Tall Hajjar": [
+  "حي تل حجر",
+  "Tall Hajar District"
+ ],
+ "دوار الشعار": [
+  "دوار الشعار",
+  "Al-Shaar Roundabout"
+ ],
+ "دوار الكرة": [
+  "دوار الكرة",
+  "Al-Kura Roundabout"
+ ],
+ "دوار المحراب": [
+  "دوار المحراب",
+  "Al-Mihrab Roundabout"
+ ],
+ "دوار المساكن": [
+  "دوار المساكن",
+  "Al-Masaken Roundabout"
+ ],
+ "دوار النخلة": [
+  "دوار النخلة",
+  "Al-Nakhla Roundabout"
+ ],
+ "دوار شمعات": [
+  "دوار شمعات",
+  "Shamaat Roundabout"
+ ],
+ "رعاية الشباب (الفيلات)": [
+  "رعاية الشباب (الفيلات)",
+  "Riayat Al-Shabab (Villas)"
+ ],
+ "زقاق 23": [
+  "زقاق 23",
+  "Alley 23"
+ ],
+ "ساحة الأمل": [
+  "ساحة الأمل",
+  "Al-Amal Square"
+ ],
+ "ساحة العاصي": [
+  "ساحة العاصي",
+  "Al-Assi Square"
+ ],
+ "ساحة العزيزية": [
+  "ساحة العزيزية",
+  "Al-Aziziyeh Square"
+ ],
+ "ساحة كفر سوسه": [
+  "ساحة كفرسوسة",
+  "Kafr Sousa Square"
+ ],
+ "سعد بن معاذ": [
+  "سعد بن معاذ",
+  "Saad bin Muadh Street"
+ ],
+ "سعيد العاص": [
+  "سعيد العاص",
+  "Said Al-Aas Street"
+ ],
+ "شارع 17 نيسان": [
+  "شارع 17 نيسان",
+  "17 April Street"
+ ],
+ "شارع أمين": [
+  "شارع أمين",
+  "Amin Street"
+ ],
+ "شارع الأرمن": [
+  "شارع الأرمن",
+  "Armenians Street"
+ ],
+ "شارع الإتحاد": [
+  "شارع الاتحاد",
+  "Al-Ittihad Street"
+ ],
+ "شارع الارجنتين": [
+  "شارع الأرجنتين",
+  "Argentina Street"
+ ],
+ "شارع البحتري": [
+  "شارع البحتري",
+  "Al-Buhturi Street"
+ ],
+ "شارع التوحيد": [
+  "شارع التوحيد",
+  "Al-Tawhid Street"
+ ],
+ "شارع الدوحة": [
+  "شارع الدوحة",
+  "Al-Doha Street"
+ ],
+ "شارع الرحمة": [
+  "شارع الرحمة",
+  "Al-Rahma Street"
+ ],
+ "شارع السياحي": [
+  "الشارع السياحي",
+  "Tourist Street"
+ ],
+ "شارع العابد": [
+  "شارع العابد",
+  "Al-Abed Street"
+ ],
+ "شارع العريض": [
+  "الشارع العريض",
+  "Al-Areed Street"
+ ],
+ "شارع القصاع": [
+  "شارع القصاع",
+  "Al-Qassaa Street"
+ ],
+ "شارع القوتلي": [
+  "شارع القوتلي",
+  "Al-Quwatli Street"
+ ],
+ "شارع الكورنيش": [
+  "شارع الكورنيش",
+  "Corniche Street"
+ ],
+ "شارع الملك فيصل": [
+  "شارع الملك فيصل",
+  "King Faisal Street"
+ ],
+ "شارع الهجرة والجوازات": [
+  "شارع الهجرة والجوازات",
+  "Immigration and Passports Street"
+ ],
+ "شارع باب توما": [
+  "شارع باب توما",
+  "Bab Touma Street"
+ ],
+ "شارع بدر": [
+  "شارع بدر",
+  "Badr Street"
+ ],
+ "شارع بستان القصر": [
+  "شارع بستان القصر",
+  "Bustan Al-Qasr Street"
+ ],
+ "شارع بور سعيد": [
+  "شارع بور سعيد",
+  "Port Said Street"
+ ],
+ "شارع حمص": [
+  "شارع حمص",
+  "Homs Street"
+ ],
+ "شارع خالد ابن الوليد": [
+  "شارع خالد بن الوليد",
+  "Khalid bin Al-Walid Street"
+ ],
+ "شارع ركن الدين": [
+  "شارع ركن الدين",
+  "Rukn Al-Din Street"
+ ],
+ "شارع زياد بن ابي سفيان": [
+  "شارع زياد بن أبي سفيان",
+  "Ziyad bin Abi Sufyan Street"
+ ],
+ "شارع سوق الشعلان": [
+  "شارع سوق الشعلان",
+  "Shaalan Market Street"
+ ],
+ "شارع صلاح الدين": [
+  "شارع صلاح الدين",
+  "Salah Al-Din Street"
+ ],
+ "شارع فايز منصور": [
+  "شارع فايز منصور",
+  "Fayez Mansour Street"
+ ],
+ "شارع قنوات": [
+  "شارع قنوات",
+  "Qanawat Street"
+ ],
+ "شارع ميسلون": [
+  "شارع ميسلون",
+  "Maysaloun Street"
+ ],
+ "ضاحيد قدسيا - قدسيا": [
+  "ضاحية قدسيا",
+  "Qudsaya Suburb"
+ ],
+ "طريق الدفاع المدني": [
+  "طريق الدفاع المدني",
+  "Civil Defence Road"
+ ],
+ "طريق الشام": [
+  "طريق الشام",
+  "Damascus Road"
+ ],
+ "طريق المالكية": [
+  "طريق المالكية",
+  "Al-Malikiyah Road"
+ ],
+ "طريق المجمع": [
+  "طريق المجمع",
+  "Al-Mujammaa Road"
+ ],
+ "طريق حلب": [
+  "طريق حلب",
+  "Aleppo Road"
+ ],
+ "طريق حلب دمشق الدولي": [
+  "طريق حلب دمشق الدولي",
+  "Aleppo-Damascus International Highway"
+ ],
+ "طريق ضاحية الاسد": [
+  "طريق ضاحية الأسد",
+  "Dahiyat Al-Assad Road"
+ ],
+ "طريق يبرود-النبك": [
+  "طريق يبرود-النبك",
+  "Yabroud-Al-Nabek Road"
+ ],
+ "عفرين": [
+  "عفرين",
+  "Afrin"
+ ],
+ "قرية سنديانكة": [
+  "قرية سنديانكة",
+  "Sindianka Village"
+ ],
+ "محمود الفاكهاني": [
+  "محمود الفاكهاني",
+  "Mahmoud Al-Fakahani Street"
+ ],
+ "معضمية الشام": [
+  "معضمية الشام",
+  "Muadamiyat Al-Sham"
+ ],
+ "مقابل ضريح الجندي المجهول": [
+  "مقابل ضريح الجندي المجهول",
+  "Opposite the Tomb of the Unknown Soldier"
+ ],
+ "نزلة حي السبيل": [
+  "نزلة حي السبيل",
+  "Al-Sabil District Slope"
+ ]
+}

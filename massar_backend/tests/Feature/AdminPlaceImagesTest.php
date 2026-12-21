@@ -38,7 +38,7 @@ class AdminPlaceImagesTest extends DatabaseTestCase
     {
         return array_merge([
             'name' => 'Sultan',
-            'type' => 'restaurant',
+            'category' => 'restaurants_cafes',
             'description' => 'Old city dining',
             'min_price' => 10,
             'max_price' => 50,

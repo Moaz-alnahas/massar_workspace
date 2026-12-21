@@ -30,14 +30,15 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="type" class="block text-sm font-medium text-gray-700 mb-2">Type *</label>
-                        <select id="type" name="type" required
-                                class="w-full border rounded-lg px-3 py-2 @error('type') border-red-500 @enderror">
-                            <option value="">Select Type</option>
-                            <option value="restaurant" {{ old('type', $place->type) == 'restaurant' ? 'selected' : '' }}>Restaurant</option>
-                            <option value="hotel" {{ old('type', $place->type) == 'hotel' ? 'selected' : '' }}>Hotel</option>
+                        <label for="category" class="block text-sm font-medium text-gray-700 mb-2">Category *</label>
+                        <select id="category" name="category" required
+                                class="w-full border rounded-lg px-3 py-2 @error('category') border-red-500 @enderror">
+                            <option value="">Select Category</option>
+                            @foreach(\App\Models\Place::CATEGORIES as $id => $title)
+                                <option value="{{ $id }}" @selected(old('category', $place->category) === $id)>{{ $title }}</option>
+                            @endforeach
                         </select>
-                        @error('type')
+                        @error('category')
                             <span class="text-red-500 text-sm">{{ $message }}</span>
                         @enderror
                     </div>
@@ -81,6 +82,15 @@
                         <input type="text" id="address" name="address" value="{{ old('address', $place->address) }}" maxlength="255"
                                class="w-full border rounded-lg px-3 py-2 @error('address') border-red-500 @enderror">
                         @error('address')
+                            <span class="text-red-500 text-sm">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="address_en" class="block text-sm font-medium text-gray-700 mb-2">Address (English)</label>
+                        <input type="text" id="address_en" name="address_en" dir="ltr" value="{{ old('address_en', $place->address_en) }}" maxlength="255"
+                               class="w-full border rounded-lg px-3 py-2 @error('address_en') border-red-500 @enderror">
+                        @error('address_en')
                             <span class="text-red-500 text-sm">{{ $message }}</span>
                         @enderror
                     </div>
@@ -152,19 +162,23 @@
                     @enderror
                 </div>
 
+                @include('admin.places._heritage')
+
+                @include('admin.places._image_links')
+
                 <div class="mb-6">
                     <label for="images" class="block text-sm font-medium text-gray-700 mb-2">Current Images</label>
                     <div class="grid grid-cols-3 gap-2 mb-4">
                         @if(!empty($place->images))
                             @foreach($place->images as $image)
-                                <img src="{{ asset('storage/' . $image) }}" alt="Place image" class="h-20 w-20 rounded object-cover">
+                                <img src="{{ asset(\App\Models\Place::imageUrl($image)) }}" alt="Place image" class="h-20 w-20 rounded object-cover">
                             @endforeach
                         @else
                             <div class="col-span-3 text-gray-500">No images uploaded</div>
                         @endif
                     </div>
                     
-                    <label class="block text-sm font-medium text-gray-700 mb-2">New Images (will replace all current images)</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload new images (replace the uploaded ones)</label>
                     <input type="file" id="images" name="images[]" accept="image/*" multiple
                            class="w-full border rounded-lg px-3 py-2 @error('images') border-red-500 @enderror">
                     @error('images')
