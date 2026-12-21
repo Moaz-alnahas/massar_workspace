@@ -17,6 +17,7 @@ import 'package:massar/app/screens/place_rating/core/place_rating_service.dart';
 import 'package:massar/app/screens/search/core/search_model.dart';
 import 'package:massar/app/screens/search/core/search_service.dart';
 
+import 'package:massar/app/core/secure_storage/secure_storage.dart';
 import 'helpers/fake_http_adapter.dart';
 
 /// The real data file, read through the app's real services.
@@ -25,10 +26,13 @@ void main() {
   late CatalogDioService api;
   late FakeHttpAdapter server;
 
-  void signIn(int id) => FlutterSecureStorage.setMockInitialValues({
-        'token': 't',
-        'cached_user': jsonEncode({'id': id, 'name': 'QA'}),
-      });
+  void signIn(int id) {
+    FlutterSecureStorage.setMockInitialValues({
+      'token': 't',
+      'cached_user': jsonEncode({'id': id, 'name': 'QA'}),
+    });
+    SecureStorage().clearCache();
+  }
 
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});

@@ -57,50 +57,51 @@ class FavoritesBloc extends Bloc<FavoritesEvent, FavoritesState> {
     }
   }
 
+  /// The heart changes at once, on every tap. The saving happens behind it,
+  /// one request at a time per place; taps made meanwhile are sent after it.
   Future<void> _onToggled(
     FavoriteToggled event,
     Emitter<FavoritesState> emit,
   ) async {
     final place = event.place;
-    if (state.pending.contains(place.id)) return;
-
+    final id = place.id;
     final wasFavorite = state.isFavorite(place);
-    final oldIndex = state.places.indexWhere((p) => p.id == place.id);
+    final oldIndex = state.places.indexWhere((p) => p.id == id);
+    final saving = state.pending.contains(id);
 
-    // Show the new state right away, like Instagram.
     place.isFavorite = !wasFavorite;
+    final others = state.places.where((p) => p.id != id);
     emit(
       state.copyWith(
-        known: {...state.known, place.id: !wasFavorite},
-        places: wasFavorite
-            ? state.places.where((p) => p.id != place.id).toList()
-            : [place, ...state.places.where((p) => p.id != place.id)],
-        pending: {...state.pending, place.id},
+        known: {...state.known, id: !wasFavorite},
+        places: wasFavorite ? others.toList() : [place, ...others],
+        pending: {...state.pending, id},
       ),
     );
+    if (saving) return; // the handler already saving this place sends it
 
+    var saved = wasFavorite;
     try {
-      if (wasFavorite) {
-        await repository.remove(place.id);
-      } else {
-        await repository.add(place.id);
+      // Not pending any more: the user logged out meanwhile.
+      while (state.pending.contains(id) && state.known[id] != saved) {
+        final wanted = !saved;
+        wanted ? await repository.add(id) : await repository.remove(id);
+        saved = wanted;
       }
-      emit(state.copyWith(pending: {...state.pending}..remove(place.id)));
+      emit(state.copyWith(pending: {...state.pending}..remove(id)));
     } catch (e) {
-      // Put it back the way it was and tell the user.
-      place.isFavorite = wasFavorite;
-      final places = state.places.where((p) => p.id != place.id).toList();
-      if (wasFavorite) {
-        places.insert(
-          oldIndex < 0 ? 0 : oldIndex.clamp(0, places.length),
-          place,
-        );
+      if (!state.pending.contains(id)) return;
+      // Put it back to what is really saved and tell the user.
+      place.isFavorite = saved;
+      final places = state.places.where((p) => p.id != id).toList();
+      if (saved) {
+        places.insert(oldIndex < 0 ? 0 : oldIndex.clamp(0, places.length), place);
       }
       emit(
         state.copyWith(
-          known: {...state.known, place.id: wasFavorite},
+          known: {...state.known, id: saved},
           places: places,
-          pending: {...state.pending}..remove(place.id),
+          pending: {...state.pending}..remove(id),
           toggleError: e is ApiException ? e.displayMessage : e.toString(),
           toggleErrorCount: state.toggleErrorCount + 1,
         ),

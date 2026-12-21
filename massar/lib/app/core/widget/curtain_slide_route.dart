@@ -5,8 +5,8 @@ class CurtainSlideRoute extends PageRouteBuilder {
 
   CurtainSlideRoute({required this.page})
       : super(
-          transitionDuration: const Duration(milliseconds: 400),
-          reverseTransitionDuration: const Duration(milliseconds: 400),
+          transitionDuration: const Duration(milliseconds: 250),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
           pageBuilder: (_, __, ___) => page,
           transitionsBuilder: (_, animation, __, child) {
             final offset = Tween(
@@ -14,7 +14,7 @@ class CurtainSlideRoute extends PageRouteBuilder {
               end: Offset.zero,
             ).animate(CurvedAnimation(
               parent: animation,
-              curve: Curves.easeInOutCubic,
+              curve: Curves.easeOutCubic,
             ));
 
             return SlideTransition(

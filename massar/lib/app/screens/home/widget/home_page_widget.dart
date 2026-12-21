@@ -145,27 +145,14 @@ class _OffersState extends State<Offers> {
 // PROVINCES
 // ============================================================
 
-/// The governorates, three in a row. The one opened last (the capital at
-/// first) is gold.
-class Provinces extends StatefulWidget {
+/// The governorates, three in a row, the capital in gold. Opening one changes
+/// nothing here, so Home looks the same on the way back.
+class Provinces extends StatelessWidget {
   /// Shown instead of the bloc's provinces: the loading skeleton passes
   /// stand-in provinces here.
   final List<ProvinceData>? provinces;
 
   const Provinces({super.key, this.provinces});
-
-  @override
-  State<Provinces> createState() => _ProvincesState();
-}
-
-class _ProvincesState extends State<Provinces> {
-  int? _lastOpened;
-
-  void _open(ProvinceData province) {
-    setState(() => _lastOpened = province.id);
-    Navigator.of(context)
-        .push(CurtainSlideRoute(page: CitiesScreen(id: province.id)));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +169,7 @@ class _ProvincesState extends State<Provinces> {
         SizedBox(height: AppSpacing.sm),
         BlocBuilder<HomePageBloc, HomePageState>(
           builder: (context, state) {
-            final provinces = widget.provinces ?? state.provinces;
+            final provinces = this.provinces ?? state.provinces;
 
             if (provinces.isEmpty) {
               return Padding(
@@ -192,7 +179,6 @@ class _ProvincesState extends State<Provinces> {
               );
             }
 
-            final gold = _lastOpened ?? provinces.first.id;
             return Padding(
               padding: AppSpacing.screenH,
               child: LayoutBuilder(
@@ -211,10 +197,14 @@ class _ProvincesState extends State<Provinces> {
                             key: ValueKey('province_${province.id}'),
                             label: province.nameFor(arabic: s.isArabic),
                             icon: Icons.location_on_outlined,
-                            selected: widget.provinces == null &&
-                                province.id == gold,
-                            onTap: widget.provinces == null
-                                ? () => _open(province)
+                            selected: this.provinces == null &&
+                                province == provinces.first,
+                            onTap: this.provinces == null
+                                ? () => Navigator.of(context).push(
+                                      CurtainSlideRoute(
+                                        page: CitiesScreen(id: province.id),
+                                      ),
+                                    )
                                 : null,
                           ),
                         ),

@@ -14,6 +14,10 @@ class AppNetworkImage extends StatelessWidget {
   final BoxFit fit;
   final IconData icon;
 
+  /// The height it is drawn at, for small pictures: a photo of the app is then
+  /// decoded at about that size, which opens a list of cards faster.
+  final double? decodeHeight;
+
   const AppNetworkImage(
     this.path, {
     super.key,
@@ -21,6 +25,7 @@ class AppNetworkImage extends StatelessWidget {
     this.height,
     this.fit = BoxFit.cover,
     this.icon = Icons.image_outlined,
+    this.decodeHeight,
   });
 
   @override
@@ -35,6 +40,9 @@ class AppNetworkImage extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        cacheHeight: decodeHeight == null
+            ? null
+            : (decodeHeight! * MediaQuery.devicePixelRatioOf(context)).ceil(),
         errorBuilder: (context, error, stackTrace) => missing(),
       );
     }
@@ -62,13 +70,23 @@ class PlaceImage extends StatelessWidget {
   final double? width;
   final double? height;
 
-  const PlaceImage(this.place, {super.key, this.width, this.height});
+  /// See [AppNetworkImage.decodeHeight].
+  final double? decodeHeight;
+
+  const PlaceImage(
+    this.place, {
+    super.key,
+    this.width,
+    this.height,
+    this.decodeHeight,
+  });
 
   @override
   Widget build(BuildContext context) => AppNetworkImage(
         place.images.isEmpty ? '' : place.images.first,
         width: width,
         height: height,
+        decodeHeight: decodeHeight ?? height,
         icon: PlaceCategory.icon(place.category),
       );
 }

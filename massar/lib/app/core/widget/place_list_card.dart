@@ -137,7 +137,7 @@ class PlaceListCard extends StatelessWidget {
               bottom: 0,
               end: 0,
               width: photo,
-              child: PlaceImage(place),
+              child: PlaceImage(place, decodeHeight: 160.h),
             ),
             PositionedDirectional(
               top: 0,

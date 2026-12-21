@@ -51,10 +51,11 @@ class FavoriteButton extends StatelessWidget {
           onPressed: () =>
               context.read<FavoritesBloc>().add(FavoriteToggled(place)),
           icon: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
+            duration: const Duration(milliseconds: 160),
+            reverseDuration: Duration.zero,
             transitionBuilder: (child, animation) => ScaleTransition(
               scale: Tween<double>(begin: 0.6, end: 1).animate(
-                CurvedAnimation(parent: animation, curve: Curves.elasticOut),
+                CurvedAnimation(parent: animation, curve: Curves.easeOutBack),
               ),
               child: child,
             ),
